@@ -17,10 +17,12 @@
 		"database:studio": "drizzle-kit studio"
 	},
 	"dependencies": {
+		"@headlessui/react": "^2.2.10",
 		"@libsql/client": "^0",
 		"@mantine/core": "^9.8.1",
 		"@mantine/hooks": "^9.8.1",
 		"drizzle-orm": "^1.0.0-rc.5",
+		"motion": "^14.14.0",
 		"next": "^16",
 		"react": "^19",
 		"react-dom": "^19",
