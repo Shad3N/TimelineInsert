@@ -17,7 +17,13 @@
 		"eslint"
 	],
 	"categories": { "correctness": "error" },
-	"ignorePatterns": [".next/**", "out/**", "build/**", "next-env.d.ts"],
+	"ignorePatterns": [
+		".next/**",
+		"out/**",
+		"build/**",
+		"next-env.d.ts",
+		"prototype/**"
+	],
 	"rules": {
 		"no-var": "error",
 		"no-template-curly-in-string": "error",
@@ -41,7 +47,10 @@
 				"caughtErrorsIgnorePattern": "^_"
 			}
 		],
-		"unicorn/catch-error-name": ["error", { "name": "err", "ignore": ["^error$"] }],
+		"unicorn/catch-error-name": [
+			"error",
+			{ "name": "err", "ignore": ["^error$"] }
+		],
 		"unicorn/no-array-reverse": "error",
 		"unicorn/no-array-sort": "error",
 		"promise/avoid-new": "error",
