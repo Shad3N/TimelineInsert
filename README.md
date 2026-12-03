@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TimelineInsert
 
-## Getting Started
+Webová hra, v ktorej hráč zaraďuje karty s historickými udalosťami na časovú os. Hrať sa dá aj bez účtu, účet slúži na ukladanie výsledkov. Správca spravuje katalóg kariet, audituje systémom generované budúce kvízy. Každý deň sa ukáže nová výzva a je možné hrať aj predošlé dni. Každý deň sa vytvára rebríček odpovedí.
 
-First, run the development server:
+Tímový projekt na predmet PV247 TypeScript Full-Stack Web Development. Nižšie je odovzdaná špecifikácia, ktorú musí projekt splniť; je to záväzný zdroj pravdy. Podrobnejší návrh od Shad3N je v [docs/spec.md](docs/spec.md) a jeho rozpory s touto špecifikáciou sú tam vypísané ako otvorené rozhodnutia.
+
+## Špecifikácia
+
+### Role
+
+- **Guest** – hrá bez prihlásenia, vidí rebríček, úvodnú stránku a verejné stránky výsledkov
+- **User** – prihlásený používateľ; jeho denné výzvy sa ukladajú a má na účte štatistiku
+- **Admin** – spravuje katalóg kariet
+
+### Pravidlá hry
+
+- Hra začína jednou kartou, ktorá je už na časovej osi aj s dátumom (prípadne iba rokom)
+- Postupne prichádzajú ďalšie karty s názvom a obrázkom, ale bez dátumu
+- Hráč kartu presunie do medzery na časovej osi, kam podľa neho patrí
+- Správne zaradenie: karta sa otočí, ukáže dátum a zostane na osi
+- Nesprávne zaradenie: hráčovi sa pripočíta chyba
+- Karty s rovnakým rokom/dátumom možno zaradiť pred aj za sebou
+- Skóre odvodené z počtu potrebných ťahov a chýb
+- Hra končí po vyčerpaní kariet zo sekvencie (prípadne budú aj nastavené „životy“ vo forme maximálneho počtu chýb)
+
+### Účty, profil a história
+
+- Používateľ sa prihlási a vytvorí si zobrazované meno
+- Profil zobrazuje osobné štatistiky a achievementy
+- História hier zobrazuje dátumy a štatistiky za každú hru
+- Ak hosť dohrá hru a potom sa prihlási, môže si jej výsledok uložiť
+
+### Rebríček a komunita
+
+- Celkové globálne štatistiky a zaujímavé údaje
+- Štatistiky za posledné obdobie alebo predošlú dennú výzvu
+
+### Katalóg kariet (správca)
+
+- Systém má predgenerované karty z datasetu (veľa)
+- Možnosť bulk importovať karty nahratím súboru
+- Systém každý deň nachystá vygenerovanú hru – self-sustainable
+- Admin môže rozvrhnúť budúce hry vopred a kompletne upraviť ich obsah
+- Admin môže upravovať obsah kariet
+
+### Denná výzva
+
+- Každý deň je pre všetkých hráčov rovnaká sada kariet v rovnakom poradí
+- Prihlásený hráč môže dennú výzvu odohrať raz za deň
+- (možné rozšírenie) Weekly výzva – zložitejšia tematická sekvencia, napr. jednotlivé bitky v americkej občianskej vojne
+
+### Archív
+
+- Užívateľ si po prihlásení môže zahrať aj predošlé dni
+
+### Technické poznámky
+
+- Web sa stará o bezpečné posielanie údajov, backend neprezradí správnu odpoveď v API dotaze
+- Server si drží a validuje stav každej hry – užívateľ môže pracovať iba so svojou aktuálnou kartou, nemôže podvádzať
+- Hra bude plne adaptovaná aj pre dotykové obrazovky
+- Ťahy hráčov sú ukladané do eventovej databázy pre analytiku
+- Karty budú generované z datasetu, napr. [Wikidata](https://www.wikidata.org)
+
+## Vývoj
+
+Projekt používa Next.js 16, React 19, TypeScript, Tailwind CSS 4, Drizzle ORM s databázou Turso a pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env   # doplň prístupové údaje k databáze
+pnpm dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ďalšie príkazy:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `pnpm build` – produkčný build
+- `pnpm fmt-lint` – formátovanie (oxfmt) a lint (oxlint)
