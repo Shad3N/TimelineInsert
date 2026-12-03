@@ -16,5 +16,5 @@ export async function mediawikiGet(
 		url.searchParams.set(name, value);
 	}
 	const response = await fetchWithRetry(url.toString());
-	return response.json();
+	return await response.json();
 }

@@ -56,7 +56,9 @@ export async function fetchVitalTitles(area: Area): Promise<string[]> {
 	return [...titles];
 }
 
-const titleMappingSchema = z.array(z.object({ from: z.string(), to: z.string() }));
+const titleMappingSchema = z.array(
+	z.object({ from: z.string(), to: z.string() })
+);
 
 const pagepropsResponseSchema = z.object({
 	query: z
@@ -86,7 +88,10 @@ const titlesPerRequest = 50;
 export async function fetchWikidataIds(
 	titles: readonly string[]
 ): Promise<Map<string, { item: WikidataId; wikipediaTitle: string }>> {
-	const result = new Map<string, { item: WikidataId; wikipediaTitle: string }>();
+	const result = new Map<
+		string,
+		{ item: WikidataId; wikipediaTitle: string }
+	>();
 	for (let start = 0; start < titles.length; start += titlesPerRequest) {
 		const batch = titles.slice(start, start + titlesPerRequest);
 		const { query } = pagepropsResponseSchema.parse(

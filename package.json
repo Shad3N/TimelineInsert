@@ -16,7 +16,8 @@
 		"database:migrate": "drizzle-kit migrate",
 		"database:studio": "drizzle-kit studio",
 		"storybook": "storybook dev -p 6006",
-		"build-storybook": "storybook build"
+		"build-storybook": "storybook build",
+		"cards:fetch": "tsx scripts/card-bank/fetch-candidates.ts"
 	},
 	"dependencies": {
 		"@headlessui/react": "^2.2.10",
@@ -48,6 +49,7 @@
 		"oxlint": "^1",
 		"oxlint-tsgolint": "^7",
 		"storybook": "^11",
+		"sharp": "^0.35.6",
 		"tailwindcss": "^4",
 		"tsx": "^4.23.15",
 		"typescript": "^7",

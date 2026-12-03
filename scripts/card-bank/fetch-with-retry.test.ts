@@ -4,27 +4,25 @@ import { fetchWithRetry } from './fetch-with-retry';
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	vi.useRealTimers();
 });
+
+function throttled(status: number): Response {
+	return new Response('', { status, headers: { 'Retry-After': '1' } });
+}
 
 describe('fetchWithRetry', () => {
 	it('waits Retry-After seconds after a 429 and retries', async () => {
-		vi.useFakeTimers();
 		const fetchMock = vi
 			.fn()
-			.mockResolvedValueOnce(
-				new Response('', { status: 429, headers: { 'Retry-After': '1' } })
-			)
+			.mockResolvedValueOnce(throttled(429))
 			.mockResolvedValueOnce(new Response('ok'));
 		vi.stubGlobal('fetch', fetchMock);
+		const wait = vi.fn(async () => {});
 
-		const pending = fetchWithRetry('https://example.org/');
-		await vi.advanceTimersByTimeAsync(999);
-		expect(fetchMock).toHaveBeenCalledTimes(1);
-		await vi.advanceTimersByTimeAsync(1);
-		const response = await pending;
+		const response = await fetchWithRetry('https://example.org/', {}, { wait });
 
 		expect(await response.text()).toBe('ok');
+		expect(wait).toHaveBeenCalledExactlyOnceWith(1000);
 		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
@@ -37,18 +35,14 @@ describe('fetchWithRetry', () => {
 	});
 
 	it('gives up after five retries', async () => {
-		vi.useFakeTimers();
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(
-				async () =>
-					new Response('', { status: 503, headers: { 'Retry-After': '1' } })
-			)
-		);
-		const pending = fetchWithRetry('https://example.org/');
-		const assertion = expect(pending).rejects.toThrow(/503/);
-		await vi.advanceTimersByTimeAsync(10_000);
-		await assertion;
+		const fetchMock = vi.fn(async () => throttled(503));
+		vi.stubGlobal('fetch', fetchMock);
+		const wait = vi.fn(async () => {});
+
+		await expect(
+			fetchWithRetry('https://example.org/', {}, { wait })
+		).rejects.toThrow(/503/);
+		expect(fetchMock).toHaveBeenCalledTimes(6);
 	});
 
 	it('throws on another error status without retrying', async () => {

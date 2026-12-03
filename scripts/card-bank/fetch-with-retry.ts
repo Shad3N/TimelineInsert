@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+
 import { wikimediaUserAgent } from '@/const';
 
 const retryStatuses = new Set([429, 503]);
@@ -22,7 +24,13 @@ function retryDelayMilliseconds(response: Response): number {
 export async function fetchWithRetry(
 	url: string,
 	init: RequestInit = {},
-	{ retries = 5 }: { retries?: number } = {}
+	{
+		retries = 5,
+		wait = sleep
+	}: {
+		retries?: number;
+		wait?: (milliseconds: number) => Promise<unknown>;
+	} = {}
 ): Promise<Response> {
 	const headers = new Headers(init.headers);
 	headers.set('User-Agent', wikimediaUserAgent);
@@ -32,10 +40,10 @@ export async function fetchWithRetry(
 			return response;
 		}
 		if (!retryStatuses.has(response.status) || attempt >= retries) {
-			throw new Error(`Request to ${url} failed with status ${response.status}`);
+			throw new Error(
+				`Request to ${url} failed with status ${response.status}`
+			);
 		}
-		await new Promise(resolve =>
-			setTimeout(resolve, retryDelayMilliseconds(response))
-		);
+		await wait(retryDelayMilliseconds(response));
 	}
 }
