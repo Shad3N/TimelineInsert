@@ -37,8 +37,10 @@ async function fetchImage(file: string) {
 	if (!image) {
 		return null;
 	}
-	const response = await fetchWithRetry(image.thumbUrl);
-	const webp = await toCardWebp(Buffer.from(await response.arrayBuffer()));
+	const webp = await runWithRetry(async () => {
+		const response = await fetchWithRetry(image.thumbUrl);
+		return await toCardWebp(Buffer.from(await response.arrayBuffer()));
+	});
 	downloaded++;
 	if (downloaded % 50 === 0) {
 		console.log(`${downloaded} images downloaded`);

@@ -91,15 +91,19 @@ export async function importBank(
 				.filter(file => !imageIdByFile.has(file))
 		)
 	];
-	const downloads = await limitConcurrency(
-		missingFiles,
-		parallelDownloads,
-		async file => ({ file, result: await dependencies.fetchImage(file) })
-	);
-	for (const { file, result } of downloads) {
-		if (!result) {
-			continue;
+	const failedDownloads = new Map<string, string>();
+	await limitConcurrency(missingFiles, parallelDownloads, async file => {
+		let result: Awaited<ReturnType<ImportDependencies['fetchImage']>>;
+		try {
+			result = await dependencies.fetchImage(file);
+		} catch (error) {
+			failedDownloads.set(file, `image download failed: ${String(error)}`);
+			return;
 		}
+		if (!result) {
+			return;
+		}
+		// Stored right away, so a later failure does not lose downloaded images.
 		const id = randomUUID();
 		await database.insert(images).values({
 			id,
@@ -110,7 +114,7 @@ export async function importBank(
 			commonsFile: file
 		});
 		imageIdByFile.set(file, id);
-	}
+	});
 
 	for (const card of plan.upsert) {
 		const entry = entryByFact.get(factKey(card.wikidataItem, card.dateSource));
@@ -125,7 +129,9 @@ export async function importBank(
 		if (!imageId) {
 			summary.skipped.push({
 				item: card.wikidataItem,
-				reason: 'image is not freely licensed'
+				reason:
+					failedDownloads.get(card.commonsFile) ??
+					'image is not freely licensed'
 			});
 			continue;
 		}

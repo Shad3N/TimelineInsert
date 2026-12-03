@@ -116,6 +116,30 @@ describe('importBank', () => {
 		expect(await database.select().from(cards)).toHaveLength(0);
 	});
 
+	it('skips a card whose image download fails and keeps the others', async () => {
+		const database = await createTestDatabase();
+		const dependencies = fakeDependencies();
+		const working = dependencies.fetchImage.getMockImplementation();
+		dependencies.fetchImage.mockImplementation(async (file: string) => {
+			if (file === 'Q2.jpg') {
+				throw new Error('ECONNRESET');
+			}
+			return await working!(file);
+		});
+
+		const summary = await importBank(
+			database,
+			[bankCard('Q1'), bankCard('Q2')],
+			dependencies
+		);
+
+		expect(summary.inserted).toBe(1);
+		expect(summary.skipped).toEqual([
+			{ item: 'Q2', reason: 'image download failed: Error: ECONNRESET' }
+		]);
+		expect(await database.select().from(images)).toHaveLength(1);
+	});
+
 	it('skips a card whose date is gone from Wikidata', async () => {
 		const database = await createTestDatabase();
 		const dependencies = fakeDependencies();
