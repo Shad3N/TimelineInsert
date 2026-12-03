@@ -41,6 +41,9 @@ importers:
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      uuid:
+        specifier: ^14.0.3
+        version: 14.0.3
       zod:
         specifier: ^4
         version: 4.6.7
@@ -2424,6 +2427,10 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
+  uuid@14.0.3:
+    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
+    hasBin: true
+
   vite-plugin-storybook-nextjs@11.0.0:
     resolution: {integrity: sha512-EhUydzcxCi5gJD+DLtXi2QNI2kXSRQw9jIhw3oUK6y6ZBOSTStW8IhD6TKx434g2PUFO9pQRSy/6aRMnmEuWWw==}
     peerDependencies:
@@ -4228,6 +4235,8 @@ snapshots:
   use-sync-external-store@1.7.0(react@19.3.1):
     dependencies:
       react: 19.3.1
+
+  uuid@14.0.3: {}
 
   vite-plugin-storybook-nextjs@11.0.0(next@16.4.5(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(storybook@11.0.0(@types/react@19.3.0)(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)):
     dependencies:

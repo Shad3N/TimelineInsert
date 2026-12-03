@@ -30,6 +30,7 @@
 		"react-dom": "^19",
 		"server-only": "^0",
 		"sonner": "^2.0.8",
+		"uuid": "^14.0.3",
 		"zod": "^4"
 	},
 	"devDependencies": {
