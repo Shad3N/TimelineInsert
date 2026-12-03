@@ -4,6 +4,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { Arrowhead } from '@/components/ornaments/arrowhead';
+import { PointerTriangle } from '@/components/ornaments/pointer-triangle';
+import { TearShade } from '@/components/ornaments/tear-shade';
+import { TimelineGlyph } from '@/components/ornaments/timeline-glyph';
+
 const links = [
 	{ href: '/', label: 'Today' },
 	{ href: '/weekly', label: 'Weekly' },
@@ -14,14 +19,7 @@ const links = [
 function Wordmark() {
 	return (
 		<Link href="/" className="font-display flex items-center gap-2.5 text-xl">
-			<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
-				<path d="M0 7h26" stroke="currentColor" strokeWidth="1.5" />
-				<path
-					d="M2 3v8M13 1v12M24 3v8"
-					stroke="currentColor"
-					strokeWidth="1.5"
-				/>
-			</svg>
+			<TimelineGlyph className="h-3.5 w-6.5" />
 			TimelineInsert
 		</Link>
 	);
@@ -40,17 +38,14 @@ function SelectedMarker() {
 			transition={{ duration: 0.35 }}
 			className="font-display text-ink-muted absolute top-[calc(100%+5px)] left-1/2 flex -translate-x-1/2 flex-col items-center text-xs leading-none"
 		>
-			<motion.svg
-				width="12"
-				height="7"
-				viewBox="0 0 12 7"
+			<motion.span
 				initial={{ clipPath: 'inset(0 0 100% 0)' }}
 				animate={{ clipPath: 'inset(0 0 0% 0)' }}
 				transition={{ duration: 0.12, ease: 'easeOut' }}
-				className="fill-accent"
+				className="text-accent flex"
 			>
-				<path d="M6 0L12 7H0Z" />
-			</motion.svg>
+				<PointerTriangle className="h-[7px] w-3" />
+			</motion.span>
 			<motion.span
 				initial={{ clipPath: 'inset(0 100% 0 0)' }}
 				animate={{ clipPath: 'inset(0 0% 0 0)' }}
@@ -64,23 +59,9 @@ function SelectedMarker() {
 }
 
 /** Darkens the paper fibres along the torn notch in the sheet's right edge. */
-function TearShade() {
+function TornEdgeShade() {
 	return (
-		<svg
-			aria-hidden="true"
-			width="62"
-			height="16"
-			viewBox="0 0 62 16"
-			className="absolute top-[calc(2rem-4px)] right-0"
-		>
-			<polygon
-				points="62 4 52 5 41 5.5 30 7 18 8.5 4 10 17 10.3 29 10.1 41 10.6 52 10.9 62 11.5"
-				fill="none"
-				stroke="rgb(90 58 25 / 0.55)"
-				strokeWidth="1.5"
-				strokeLinejoin="miter"
-			/>
-		</svg>
+		<TearShade className="absolute top-[calc(2rem-4px)] right-0 h-4 w-[62px] text-[rgb(90_58_25/0.55)]" />
 	);
 }
 
@@ -91,28 +72,20 @@ function TimelineRule() {
 			aria-hidden="true"
 			className="bg-rule font-display text-ink-muted absolute right-10 bottom-8 left-14 h-0.5 text-sm sm:left-10"
 		>
-			<svg
-				width="8"
-				height="10"
-				viewBox="0 0 8 10"
-				className="fill-rule absolute top-1/2 right-full -translate-y-1/2"
-			>
-				<path d="M0 5L8 0V10Z" />
-			</svg>
+			<Arrowhead
+				direction="left"
+				className="text-rule absolute top-1/2 right-full h-2.5 w-2 -translate-y-1/2"
+			/>
 			<span className="absolute top-1/2 right-[calc(100%+0.75rem)] -translate-y-1/2">
 				BC
 			</span>
 			<span className="absolute top-1/2 left-[calc(100%+0.75rem)] -translate-y-1/2">
 				AD
 			</span>
-			<svg
-				width="8"
-				height="10"
-				viewBox="0 0 8 10"
-				className="fill-rule absolute top-1/2 left-full -translate-y-1/2"
-			>
-				<path d="M8 5L0 0V10Z" />
-			</svg>
+			<Arrowhead
+				direction="right"
+				className="text-rule absolute top-1/2 left-full h-2.5 w-2 -translate-y-1/2"
+			/>
 		</div>
 	);
 }
@@ -155,7 +128,7 @@ export function AppHeader() {
 					</nav>
 				</div>
 				<TimelineRule />
-				<TearShade />
+				<TornEdgeShade />
 			</div>
 		</header>
 	);
