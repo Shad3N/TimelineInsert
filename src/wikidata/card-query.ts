@@ -1,17 +1,15 @@
 import type { WikidataId } from '@/types';
 import { runCatalogueQuery } from '@/wikidata/catalogue';
-import type {
-	CatalogueDateSource,
-	CatalogueEntry
-} from '@/wikidata/catalogue-types';
+import type { CatalogueEntry } from '@/wikidata/catalogue-types';
 import {
 	type DateSourceName,
 	dateSourceNames,
 	dateSourcesByName
 } from '@/wikidata/date-sources';
-
-/** Statement qualifier marking a date as approximate: sourcing circumstances = circa. */
-const approximateDateQualifier = 'pq:P1480 wd:Q5727902';
+import {
+	approximateDateQualifier,
+	buildDateSourcePattern
+} from '@/wikidata/sparql-patterns';
 
 const wikidataIdPattern = /^Q\d+$/;
 
@@ -55,32 +53,6 @@ function yearStartLiteral(astronomicalYear: number): string {
 	const sign = astronomicalYear < 0 ? '-' : '';
 	const digits = String(Math.abs(astronomicalYear)).padStart(4, '0');
 	return `"${sign}${digits}-01-01T00:00:00Z"^^xsd:dateTime`;
-}
-
-/**
- * Builds the SPARQL pattern matching one date source. Every match binds `?statement`,
- * `?dateNode` and `?sourceIndex`; a date on another statement also binds `?statementValue`
- * and, when it has an English label, `?statementValueLabel`.
- */
-function buildDateSourcePattern(
-	dateSource: CatalogueDateSource,
-	sourceIndex: number
-): string {
-	if (dateSource.type === 'item') {
-		return `{
-		?item p:${dateSource.property} ?statement .
-		?statement a wikibase:BestRank ; psv:${dateSource.property} ?dateNode .
-		BIND(${sourceIndex} AS ?sourceIndex)
-	}`;
-	}
-	return `{
-		?item p:${dateSource.statementProperty} ?statement .
-		?statement a wikibase:BestRank ;
-			ps:${dateSource.statementProperty} ?statementValue ;
-			pqv:${dateSource.qualifierProperty} ?dateNode .
-		OPTIONAL { ?statementValue rdfs:label ?statementValueLabel . FILTER(LANG(?statementValueLabel) = "en") }
-		BIND(${sourceIndex} AS ?sourceIndex)
-	}`;
 }
 
 /**
