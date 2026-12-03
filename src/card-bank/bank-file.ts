@@ -30,13 +30,14 @@ const dateSourceSchema: z.ZodType<CardDateSource> = z.union([
 	})
 ]);
 
-/** One approved card in `data/cards.json`. Dates and descriptions are re-read from Wikidata on import. */
+/** One approved card in `data/cards.json`. Dates, descriptions and sitelinks are re-read from Wikidata on import. */
 export const bankCardSchema = z.object({
 	wikidataItem: wikidataIdSchema,
 	dateSource: dateSourceSchema,
 	title: z.string().min(1),
 	area: z.enum(areas),
-	commonsFile: z.string().min(1)
+	commonsFile: z.string().min(1),
+	wikipediaTitle: z.string().min(1)
 });
 
 export type BankCard = z.infer<typeof bankCardSchema>;
@@ -75,7 +76,6 @@ export const candidateSchema = bankCardSchema.extend({
 	description: z.string().nullable(),
 	date: timelineDateSchema,
 	sitelinks: z.number().int(),
-	wikipediaTitle: z.string(),
 	coarse: z.boolean()
 });
 

@@ -17,7 +17,8 @@ const card: BankCard = {
 	dateSource: { type: 'item', property: 'P585' },
 	title: 'Battle of Waterloo',
 	area: 'history',
-	commonsFile: 'Battle of Waterloo 1815.PNG'
+	commonsFile: 'Battle of Waterloo 1815.PNG',
+	wikipediaTitle: 'Battle_of_Waterloo'
 };
 
 describe('bankCardSchema', () => {

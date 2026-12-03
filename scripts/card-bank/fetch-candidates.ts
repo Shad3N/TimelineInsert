@@ -1,5 +1,4 @@
 import { writeFile } from 'node:fs/promises';
-import { setTimeout as sleep } from 'node:timers/promises';
 
 import { z } from 'zod';
 
@@ -17,27 +16,10 @@ import { buildItemsDateQuery } from '@/wikidata/items-date-query';
 import { parseCatalogueRows } from '@/wikidata/parse-catalogue';
 import { runSparqlQuery } from '@/wikidata/query-service';
 
+import { runWithRetry } from './run-with-retry';
 import { fetchVitalTitles, fetchWikidataIds } from './vital-articles';
 
 const itemsPerQuery = 100;
-
-const queryAttempts = 4;
-
-/** Runs a query, retrying after a pause when the connection drops or the service times out. */
-async function runQueryWithRetry(query: string) {
-	for (let attempt = 1; ; attempt++) {
-		try {
-			return await runSparqlQuery(query);
-		} catch (error) {
-			if (attempt >= queryAttempts) {
-				throw error;
-			}
-			console.warn(`
-query failed (${String(error)}), retrying`);
-			await sleep(attempt * 15_000);
-		}
-	}
-}
 
 async function fetchEntries(
 	items: readonly WikidataId[]
@@ -45,9 +27,8 @@ async function fetchEntries(
 	const entries: CatalogueEntry[] = [];
 	for (let start = 0; start < items.length; start += itemsPerQuery) {
 		const batch = items.slice(start, start + itemsPerQuery);
-		const rows = await runQueryWithRetry(
-			buildItemsDateQuery(batch, fetchDateSourceNames)
-		);
+		const query = buildItemsDateQuery(batch, fetchDateSourceNames);
+		const rows = await runWithRetry(() => runSparqlQuery(query));
 		entries.push(...parseCatalogueRows(rows, fetchDateSourceNames));
 		process.stdout.write('.');
 	}

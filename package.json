@@ -17,7 +17,9 @@
 		"database:studio": "drizzle-kit studio",
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
-		"cards:fetch": "tsx scripts/card-bank/fetch-candidates.ts"
+		"cards:fetch": "tsx scripts/card-bank/fetch-candidates.ts",
+		"cards:fetch": "tsx scripts/card-bank/fetch-candidates.ts",
+		"cards:import": "tsx scripts/card-bank/import.ts"
 	},
 	"dependencies": {
 		"@headlessui/react": "^2.2.10",

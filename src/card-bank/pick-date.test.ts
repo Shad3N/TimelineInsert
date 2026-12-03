@@ -56,7 +56,8 @@ describe('buildCandidates', () => {
 			dateSource: pointInTime,
 			title: 'Four',
 			area: 'history',
-			commonsFile: 'Q4.jpg'
+			commonsFile: 'Q4.jpg',
+			wikipediaTitle: 'Four'
 		}
 	];
 
