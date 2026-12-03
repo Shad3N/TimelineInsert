@@ -240,11 +240,11 @@ export class CardQuery {
 					])
 		];
 
-		return `SELECT ?item ?sourceIndex ?statementValue ?statementValueLabel ?date ?precision ?approximate ?label ?description ?image ?sitelinks WHERE {
+		return `SELECT ?item ?sourceIndex ?statementValue ?statementValueLabel ?date ?precision ?calendar ?approximate ?label ?description ?image ?sitelinks WHERE {
 	hint:Query hint:optimizer "None" .
 	${itemFilters.join('\n\t')}
 	${dateSourcePatterns.join('\n\tUNION\n\t')}
-	?dateNode wikibase:timeValue ?date ; wikibase:timePrecision ?precision .
+	?dateNode wikibase:timeValue ?date ; wikibase:timePrecision ?precision ; wikibase:timeCalendarModel ?calendar .
 	${dateFilters.join('\n\t')}
 	OPTIONAL { ?statement ${approximateDateQualifier} . BIND(true AS ?approximate) }
 	?item rdfs:label ?label . FILTER(LANG(?label) = "en")

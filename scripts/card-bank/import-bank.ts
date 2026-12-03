@@ -56,7 +56,11 @@ export async function importBank(
 	dependencies: ImportDependencies
 ): Promise<ImportSummary> {
 	const storedCards = await database
-		.select({ id: cards.id, retiredAt: cards.retiredAt })
+		.select({
+			id: cards.id,
+			retiredAt: cards.retiredAt,
+			wikidataItem: cards.wikidataItem
+		})
 		.from(cards);
 	const plan = planImport(bankCards, storedCards);
 	const storedIds = new Set(storedCards.map(card => card.id));

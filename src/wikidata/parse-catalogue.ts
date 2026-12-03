@@ -40,27 +40,73 @@ function parseEntityId(uri: string | undefined): WikidataId | null {
 	return match ? (match[1] as WikidataId) : null;
 }
 
+/** Wikidata item of the proleptic Julian calendar model. */
+const julianCalendarUri = 'http://www.wikidata.org/entity/Q1985786';
+
+/**
+ * Converts a proleptic Gregorian date to the Julian calendar through its Julian day number.
+ * Years are astronomical.
+ */
+function gregorianToJulian(
+	year: number,
+	month: number,
+	day: number
+): { year: number; month: number; day: number } {
+	const shift = Math.floor((14 - month) / 12);
+	const shiftedYear = year + 4800 - shift;
+	const shiftedMonth = month + 12 * shift - 3;
+	const julianDay =
+		day +
+		Math.floor((153 * shiftedMonth + 2) / 5) +
+		365 * shiftedYear +
+		Math.floor(shiftedYear / 4) -
+		Math.floor(shiftedYear / 100) +
+		Math.floor(shiftedYear / 400) -
+		32_045;
+	const c = julianDay + 32_082;
+	const d = Math.floor((4 * c + 3) / 1461);
+	const e = c - Math.floor((1461 * d) / 4);
+	const m = Math.floor((5 * e + 2) / 153);
+	return {
+		year: d - 4800 + Math.floor(m / 10),
+		month: m + 3 - 12 * Math.floor(m / 10),
+		day: e - Math.floor((153 * m + 2) / 5) + 1
+	};
+}
+
 /**
  * Converts a Wikidata time value to a timeline date.
  * Wikidata counts years astronomically, with year 0 as 1 BCE; the result has no year 0.
+ * The query service gives every value in the proleptic Gregorian calendar; a date whose
+ * statement uses the Julian calendar is converted back, so it matches the historical record.
  */
 export function parseTimelineDate(
 	timeValue: string,
 	precisionNumber: number,
-	approximate: boolean
+	approximate: boolean,
+	julian = false
 ): TimelineDate | null {
 	const match = timeValue.match(timeValuePattern);
 	const precision = datePrecisionByWikidataNumber[precisionNumber];
 	if (!match || !precision) {
 		return null;
 	}
-	const astronomicalYear = Number(match[1]);
-	const year = astronomicalYear <= 0 ? astronomicalYear - 1 : astronomicalYear;
 	const hasMonth = precision === 'month' || precision === 'day';
+	let astronomicalYear = Number(match[1]);
+	let month = Number(match[2]);
+	let day = Number(match[3]);
+	if (julian && hasMonth) {
+		({
+			year: astronomicalYear,
+			month,
+			day
+		} = gregorianToJulian(astronomicalYear, month, Math.max(day, 1)));
+	}
+	const year = astronomicalYear <= 0 ? astronomicalYear - 1 : astronomicalYear;
 	return {
 		year,
-		...(hasMonth && { month: Number(match[2]) }),
-		...(precision === 'day' && { day: Number(match[3]) }),
+		...(hasMonth && { month }),
+		...(precision === 'day' && { day }),
 		precision,
 		approximate
 	};
@@ -87,7 +133,8 @@ function parseEntry(
 	const date = parseTimelineDate(
 		timeValue,
 		Number(row['precision']?.value),
-		row['approximate']?.value === 'true'
+		row['approximate']?.value === 'true',
+		row['calendar']?.value === julianCalendarUri
 	);
 	if (!date) {
 		return null;

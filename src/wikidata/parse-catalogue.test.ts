@@ -38,6 +38,32 @@ describe('parseTimelineDate', () => {
 		});
 	});
 
+	it('converts a Julian-calendar day back from the proleptic Gregorian value', () => {
+		expect(parseTimelineDate('+1452-04-24T00:00:00Z', 11, false, true)).toEqual(
+			{
+				year: 1452,
+				month: 4,
+				day: 15,
+				precision: 'day',
+				approximate: false
+			}
+		);
+	});
+
+	it('moves the month when the Julian conversion crosses it', () => {
+		expect(
+			parseTimelineDate('+1517-11-10T00:00:00Z', 11, false, true)
+		).toMatchObject({ year: 1517, month: 10, day: 31 });
+	});
+
+	it('leaves a Julian-calendar year untouched', () => {
+		expect(parseTimelineDate('+1066-01-01T00:00:00Z', 9, false, true)).toEqual({
+			year: 1066,
+			precision: 'year',
+			approximate: false
+		});
+	});
+
 	it('accepts a year without a sign', () => {
 		expect(parseTimelineDate('1969-07-20T00:00:00Z', 9, false)?.year).toBe(
 			1969
@@ -95,6 +121,21 @@ describe('parseCatalogueRows', () => {
 			row('Q1', 0, '+1816-06-18T00:00:00Z')
 		];
 		expect(parseCatalogueRows(rows, names)).toEqual([]);
+	});
+
+	it('reads the calendar model of a row', () => {
+		const rows = [
+			row('Q762', 0, '+1452-04-24T00:00:00Z', {
+				calendar: {
+					type: 'uri',
+					value: 'http://www.wikidata.org/entity/Q1985786'
+				}
+			})
+		];
+		expect(parseCatalogueRows(rows, names)[0]?.date).toMatchObject({
+			month: 4,
+			day: 15
+		});
 	});
 
 	it('keeps only the point in time when start and end are the same day', () => {

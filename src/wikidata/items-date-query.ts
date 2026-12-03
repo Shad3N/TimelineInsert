@@ -31,12 +31,12 @@ export function buildItemsDateQuery(
 	const dateSourcePatterns = names.map((name, index) =>
 		buildDateSourcePattern(dateSourcesByName[name], index)
 	);
-	return `SELECT ?item ?sourceIndex ?statementValue ?statementValueLabel ?date ?precision ?approximate ?label ?description ?image ?sitelinks WHERE {
+	return `SELECT ?item ?sourceIndex ?statementValue ?statementValueLabel ?date ?precision ?calendar ?approximate ?label ?description ?image ?sitelinks WHERE {
 	hint:Query hint:optimizer "None" .
 	VALUES ?item { ${values} }
 	?item wikibase:sitelinks ?sitelinks .
 	${dateSourcePatterns.join('\n\tUNION\n\t')}
-	?dateNode wikibase:timeValue ?date ; wikibase:timePrecision ?precision .
+	?dateNode wikibase:timeValue ?date ; wikibase:timePrecision ?precision ; wikibase:timeCalendarModel ?calendar .
 	OPTIONAL { ?statement ${approximateDateQualifier} . BIND(true AS ?approximate) }
 	?item rdfs:label ?label . FILTER(LANG(?label) = "en")
 	OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description) = "en") }
