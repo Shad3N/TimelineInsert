@@ -1,0 +1,125 @@
+{
+	"id": "5e42fcc8-ce02-4ba1-ac1b-3e6dfafe3ba2",
+	"theme": {
+		"id": "Q11772",
+		"label": "Ancient"
+	},
+	"era": "ancient",
+	"yearOnly": true,
+	"anchor": {
+		"id": "93f21433-913c-4e1f-b402-918b2d6a56d2",
+		"title": "Archimedes is born",
+		"date": {
+			"year": -287,
+			"precision": "year",
+			"approximate": true
+		},
+		"imageSource": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Retrato_de_un_erudito_%28%C2%BFArqu%C3%ADmedes%3F%29%2C_por_Domenico_Fetti.jpg",
+		"image": {
+			"id": "22acb89c-f5ad-4341-a6ea-8f72d24d97a2",
+			"author": "Domenico Fetti",
+			"license": "Public domain",
+			"sourceUrl": "https://commons.wikimedia.org/wiki/File:Retrato_de_un_erudito_(%C2%BFArqu%C3%ADmedes%3F),_por_Domenico_Fetti.jpg",
+			"width": 640,
+			"height": 480
+		}
+	},
+	"hand": [
+		{
+			"id": "f42e84bc-eecc-4c2a-8373-13b4ab30fa17",
+			"title": "Battle of Marathon takes place",
+			"date": {
+				"year": -490,
+				"month": 9,
+				"day": 7,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Scene_of_the_Battle_of_Marathon.jpg/960px-Scene_of_the_Battle_of_Marathon.jpg",
+			"image": {
+				"id": "f2a87cab-1431-4c0f-87c3-653525c8ee8a",
+				"author": "John Steeple Davis",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Scene_of_the_Battle_of_Marathon.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "e530f79a-0db2-44b6-a1b7-e72a289295aa",
+			"title": "Battle of Gaugamela takes place",
+			"date": {
+				"year": -331,
+				"month": 9,
+				"day": 26,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Battle_of_Gaugamela.jpg/960px-Battle_of_Gaugamela.jpg",
+			"image": {
+				"id": "0ff59b58-ed21-42d3-8b1e-e4e23b880098",
+				"author": "Jan Brueghel the Elder",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Battle_of_Gaugamela.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "9c137ef6-0750-4302-850c-e24dd622834e",
+			"title": "Peloponnesian War begins",
+			"date": {
+				"year": -431,
+				"precision": "year",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Map_Peloponnesian_War_431_BC-en.svg/960px-Map_Peloponnesian_War_431_BC-en.svg.png",
+			"image": {
+				"id": "afc01409-af9e-4f11-bdfc-d359e951091f",
+				"author": "Map_Peloponnesian_War_431_BC-fr.svg: Marsyas derivative work: Aeonx (talk)",
+				"license": "CC BY-SA 3.0",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Map_Peloponnesian_War_431_BC-en.svg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "27c63feb-79c5-4758-8a9f-e3724a558692",
+			"title": "Qin dynasty is founded",
+			"date": {
+				"year": -221,
+				"precision": "year",
+				"approximate": true
+			},
+			"imageSource": "https://upload.wikimedia.org/wikipedia/commons/1/11/Qin_empire_210_BCE.png",
+			"image": {
+				"id": "affe75cd-a4dd-483a-81d5-4875d22f80c7",
+				"author": "Itsmine",
+				"license": "CC BY-SA 3.0",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Qin_empire_210_BCE.png",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "39281171-62cc-4682-b12d-36f8f6566cbd",
+			"title": "Battle of Actium takes place",
+			"date": {
+				"year": -31,
+				"month": 8,
+				"day": 31,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Castro_Battle_of_Actium.jpg/960px-Castro_Battle_of_Actium.jpg",
+			"image": {
+				"id": "f665e911-b733-4bae-b69a-599727fadc36",
+				"author": "Laureys a Castro",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Castro_Battle_of_Actium.jpg",
+				"width": 640,
+				"height": 480
+			}
+		}
+	]
+}

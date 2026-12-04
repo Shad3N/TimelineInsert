@@ -1,0 +1,131 @@
+{
+	"id": "4c4d4084-c5eb-464a-bcb4-4fb067773c38",
+	"theme": {
+		"id": "Q8683",
+		"label": "Modern"
+	},
+	"era": "modern",
+	"yearOnly": false,
+	"anchor": {
+		"id": "8af9f80b-15b1-4539-aaa2-f25401bf7104",
+		"title": "World War II begins",
+		"date": {
+			"year": 1939,
+			"month": 9,
+			"day": 1,
+			"precision": "day",
+			"approximate": false
+		},
+		"imageSource": "https://upload.wikimedia.org/wikipedia/commons/5/54/Infobox_collage_for_WWII.PNG",
+		"image": {
+			"id": "8358323c-f98c-4b93-bb5f-60b3c4ca3c5a",
+			"author": "User:Staberinde",
+			"license": "CC BY-SA 3.0 de",
+			"sourceUrl": "https://commons.wikimedia.org/wiki/File:Infobox_collage_for_WWII.PNG",
+			"width": 640,
+			"height": 480
+		}
+	},
+	"hand": [
+		{
+			"id": "ef5f596f-1ece-4a10-86d1-1ab5b27f3f60",
+			"title": "World War I begins",
+			"date": {
+				"year": 1914,
+				"month": 7,
+				"day": 28,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/WWImontage.jpg/960px-WWImontage.jpg",
+			"image": {
+				"id": "e8ffa4f6-14a6-4ec5-bbfc-aa9e54dee770",
+				"author": "User:Hohum",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:WWImontage.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "22ed2407-8787-4f79-b4de-9622eae27711",
+			"title": "Treaty of Versailles takes place",
+			"date": {
+				"year": 1919,
+				"month": 6,
+				"day": 28,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Treaty_of_Versailles%2C_English_version.jpg/960px-Treaty_of_Versailles%2C_English_version.jpg",
+			"image": {
+				"id": "bfcd761f-de1a-4f50-82be-63e1fcc42cbf",
+				"author": "David Lloyd George, Woodrow Wilson and Georges Clemenceau",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Treaty_of_Versailles,_English_version.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "c226bfec-54a9-47e7-a131-044a20739eda",
+			"title": "Golden Gate Bridge opens",
+			"date": {
+				"year": 1937,
+				"month": 5,
+				"day": 28,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/960px-GoldenGateBridge-001.jpg",
+			"image": {
+				"id": "7a8c1842-f9fe-4efb-87df-76eac499919c",
+				"author": "Rich Niewiroski Jr.",
+				"license": "CC BY 2.5",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:GoldenGateBridge-001.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "a4923a2c-96f7-447c-a8f7-11dc1b0c89f5",
+			"title": "Attack on Pearl Harbor takes place",
+			"date": {
+				"year": 1941,
+				"month": 12,
+				"day": 7,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/USS_SHAW_exploding_Pearl_Harbor_Nara_80-G-16871_2.jpg/960px-USS_SHAW_exploding_Pearl_Harbor_Nara_80-G-16871_2.jpg",
+			"image": {
+				"id": "69ea16de-a339-41ea-8d22-e7c3628e64c8",
+				"author": "Unknown navy photographer",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:USS_SHAW_exploding_Pearl_Harbor_Nara_80-G-16871_2.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "45b970c0-ce6c-42f8-b7ef-43adce8e75d7",
+			"title": "Apollo 11 is launched",
+			"date": {
+				"year": 1969,
+				"month": 7,
+				"day": 16,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Apollo_11_Crew.jpg/960px-Apollo_11_Crew.jpg",
+			"image": {
+				"id": "8314466f-e0f7-4d37-9e65-c2294ca0e7d3",
+				"author": "NASA",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Apollo_11_Crew.jpg",
+				"width": 640,
+				"height": 480
+			}
+		}
+	]
+}

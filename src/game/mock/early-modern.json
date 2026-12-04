@@ -1,0 +1,131 @@
+{
+	"id": "212fcc93-e975-4dde-9bb8-380871b1c9fe",
+	"theme": {
+		"id": "Q4407",
+		"label": "Early Modern"
+	},
+	"era": "early-modern",
+	"yearOnly": false,
+	"anchor": {
+		"id": "4b06f1ab-aa16-42ed-81be-27d33df18eca",
+		"title": "Isaac Newton is born",
+		"date": {
+			"year": 1643,
+			"month": 1,
+			"day": 4,
+			"precision": "day",
+			"approximate": false
+		},
+		"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/GodfreyKneller-IsaacNewton-1689.jpg/960px-GodfreyKneller-IsaacNewton-1689.jpg",
+		"image": {
+			"id": "566ec4d5-4f64-4dce-99a5-400370896d41",
+			"author": "Godfrey Kneller",
+			"license": "Public domain",
+			"sourceUrl": "https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg",
+			"width": 640,
+			"height": 480
+		}
+	},
+	"hand": [
+		{
+			"id": "3dc92fab-8092-4463-b02e-441fe787c8e4",
+			"title": "Galileo Galilei is born",
+			"date": {
+				"year": 1564,
+				"month": 2,
+				"day": 25,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Galileo.arp.300pix.jpg/960px-Galileo.arp.300pix.jpg",
+			"image": {
+				"id": "83a9c56d-5e1d-49f1-85d7-ce19a6060db9",
+				"author": "Justus Sustermans",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Galileo.arp.300pix.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "eb2e6b94-3e4d-4f21-8baf-b8c671aa65f9",
+			"title": "Benjamin Franklin is born",
+			"date": {
+				"year": 1706,
+				"month": 1,
+				"day": 17,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg/960px-Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg",
+			"image": {
+				"id": "b811b841-b541-4c20-b846-8e47fb583fb9",
+				"author": "Joseph-Siffred Duplessis",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "3864e00f-151d-4bb4-b6e7-7f31b5d746ee",
+			"title": "Battle of Waterloo takes place",
+			"date": {
+				"year": 1815,
+				"month": 6,
+				"day": 18,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Battle_of_Waterloo_1815.PNG/960px-Battle_of_Waterloo_1815.PNG",
+			"image": {
+				"id": "7563fd7e-0813-4895-96dd-ef09ae24eb2f",
+				"author": "William Sadler",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Battle_of_Waterloo_1815.PNG",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "c4a86769-6360-4aee-abed-c59b1756d245",
+			"title": "Nikola Tesla is born",
+			"date": {
+				"year": 1856,
+				"month": 7,
+				"day": 10,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://upload.wikimedia.org/wikipedia/commons/7/79/Tesla_circa_1890.jpeg",
+			"image": {
+				"id": "ba0ff7fd-5b54-4f7f-9fc8-461ee347faf7",
+				"author": "Napoleon Sarony",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Tesla_circa_1890.jpeg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "9a8c58b0-b07f-4876-b588-ea9803eadfdb",
+			"title": "Albert Einstein is born",
+			"date": {
+				"year": 1879,
+				"month": 3,
+				"day": 14,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Albert_Einstein_Head_cleaned.jpg/960px-Albert_Einstein_Head_cleaned.jpg",
+			"image": {
+				"id": "23894232-261d-4989-8f9f-aeb0455dd54c",
+				"author": "Oren Jack Turner",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",
+				"width": 640,
+				"height": 480
+			}
+		}
+	]
+}
