@@ -4,13 +4,12 @@ import { eq } from 'drizzle-orm';
 
 import type { BankCard } from '@/card-bank/bank-file';
 import { cardIdFor } from '@/card-bank/card-id';
+import type { CommonsImage } from '@/card-bank/commons/commons';
+import { limitConcurrency } from '@/card-bank/commons/limit-concurrency';
 import { cards, images } from '@/database/schema';
 import type { AppDatabase } from '@/database/test-database';
 import type { CardDateSource, WikidataId } from '@/types';
 import type { CatalogueEntry } from '@/wikidata/catalogue-types';
-
-import type { CommonsImage } from './commons';
-import { limitConcurrency } from './limit-concurrency';
 
 export type ImportDependencies = {
 	/** Dated facts of the given items, as `parseCatalogueRows` returns them. */

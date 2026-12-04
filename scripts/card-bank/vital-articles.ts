@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
 import type { Area } from '@/card-bank/areas';
+import { mediawikiGet } from '@/card-bank/commons/mediawiki';
 import type { WikidataId } from '@/types';
-
-import { mediawikiGet } from './mediawiki';
 
 const vitalPagePrefix = 'Wikipedia:Vital articles/Level 4/';
 

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import { bankCardSchema, readBankFile } from '@/card-bank/bank-file';
+import { runWithRetry } from '@/card-bank/commons/run-with-retry';
+import { downloadCardImage } from '@/card-bank/commons/store-image';
 import { fetchDateSourceNames } from '@/card-bank/pick-date';
 import type { WikidataId } from '@/types';
 import type { CatalogueEntry } from '@/wikidata/catalogue-types';
@@ -8,11 +10,7 @@ import { buildItemsDateQuery } from '@/wikidata/items-date-query';
 import { parseCatalogueRows } from '@/wikidata/parse-catalogue';
 import { runSparqlQuery } from '@/wikidata/query-service';
 
-import { toCardWebp } from './card-image';
-import { fetchCommonsImage } from './commons';
-import { fetchWithRetry } from './fetch-with-retry';
 import { importBank } from './import-bank';
-import { runWithRetry } from './run-with-retry';
 import { openScriptDatabase } from './script-database';
 
 const itemsPerQuery = 100;
@@ -33,19 +31,15 @@ async function fetchEntries(items: WikidataId[]): Promise<CatalogueEntry[]> {
 let downloaded = 0;
 
 async function fetchImage(file: string) {
-	const image = await runWithRetry(() => fetchCommonsImage(file));
-	if (!image) {
+	const result = await downloadCardImage(file);
+	if (!result) {
 		return null;
 	}
-	const webp = await runWithRetry(async () => {
-		const response = await fetchWithRetry(image.thumbUrl);
-		return await toCardWebp(Buffer.from(await response.arrayBuffer()));
-	});
 	downloaded++;
 	if (downloaded % 50 === 0) {
 		console.log(`${downloaded} images downloaded`);
 	}
-	return { image, webp };
+	return result;
 }
 
 async function main() {

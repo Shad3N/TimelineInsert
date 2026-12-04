@@ -7,6 +7,7 @@ import {
 	rejectedSchema,
 	writeBankFile
 } from '@/card-bank/bank-file';
+import { runWithRetry } from '@/card-bank/commons/run-with-retry';
 import { buildCandidates, fetchDateSourceNames } from '@/card-bank/pick-date';
 import type { WikidataId } from '@/types';
 import type { CatalogueEntry } from '@/wikidata/catalogue-types';
@@ -14,7 +15,6 @@ import { buildItemsDateQuery } from '@/wikidata/items-date-query';
 import { parseCatalogueRows } from '@/wikidata/parse-catalogue';
 import { runSparqlQuery } from '@/wikidata/query-service';
 
-import { runWithRetry } from './run-with-retry';
 import { fetchVitalTitles, fetchWikidataIds } from './vital-articles';
 
 const itemsPerQuery = 100;
