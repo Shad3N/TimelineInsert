@@ -7,7 +7,9 @@ import {
 	type CardFilters,
 	cardFiltersToSearch,
 	cardSorts,
-	cardStatuses
+	cardStatuses,
+	maxSearchLength,
+	normalizeSearch
 } from '@/admin/cards/filters';
 import { areas } from '@/card-bank/areas';
 import { eras } from '@/card-bank/format';
@@ -54,7 +56,10 @@ function FilterSelect({
 	);
 }
 
-/** Filters of the card list; every change is written to the URL. */
+/**
+ * Filters of the card list; every change is written to the URL. The parent remounts it when
+ * the search in the URL changes (Back, links), so the search box follows the URL.
+ */
 export function CardFilterBar({ filters }: { filters: CardFilters }) {
 	const router = useRouter();
 	const pathname = usePathname();
@@ -67,13 +72,11 @@ export function CardFilterBar({ filters }: { filters: CardFilters }) {
 	}
 
 	useEffect(() => {
-		if (query.trim() === filters.q) {
+		const q = normalizeSearch(query);
+		if (q === filters.q) {
 			return;
 		}
-		const timer = setTimeout(
-			() => apply({ q: query.trim() }),
-			searchDelayMilliseconds
-		);
+		const timer = setTimeout(() => apply({ q }), searchDelayMilliseconds);
 		return () => clearTimeout(timer);
 	});
 
@@ -88,6 +91,7 @@ export function CardFilterBar({ filters }: { filters: CardFilters }) {
 					label="Search titles"
 					variant="underlined"
 					value={query}
+					maxLength={maxSearchLength}
 					onChange={event => setQuery(event.target.value)}
 				/>
 			</div>

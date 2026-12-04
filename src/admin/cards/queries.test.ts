@@ -100,6 +100,34 @@ describe('listCards', () => {
 		).toEqual(['Snake_case']);
 	});
 
+	it('finds a title starting with a non-ASCII capital as typed', async () => {
+		await seed([{ n: 1, title: 'Émile Zola is born', year: 1840 }]);
+		const { rows } = await listCards(database, filters({ q: 'Émile' }));
+		expect(rows.map(row => row.title)).toEqual(['Émile Zola is born']);
+	});
+
+	it('pages through cards with equal sort values without repeats', async () => {
+		await seed(
+			Array.from({ length: 30 }, (_, index) => ({
+				n: index + 1,
+				title: 'Same title',
+				year: 1000,
+				sitelinks: 10
+			}))
+		);
+		const ids = new Set<string>();
+		for (const sort of ['sitelinks', 'title', 'date'] as const) {
+			ids.clear();
+			for (const page of [1, 2]) {
+				for (const row of (await listCards(database, filters({ sort, page })))
+					.rows) {
+					ids.add(row.id);
+				}
+			}
+			expect(ids.size).toBe(30);
+		}
+	});
+
 	it('filters by era', async () => {
 		await seed([
 			{ n: 1, title: 'Ancient', year: 499 },

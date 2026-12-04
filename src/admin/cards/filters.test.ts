@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
 	cardFiltersToSearch,
+	normalizeSearch,
 	defaultCardFilters,
 	parseCardFilters
 } from '@/admin/cards/filters';
@@ -72,5 +73,13 @@ describe('cardFiltersToSearch', () => {
 		expect(
 			cardFiltersToSearch({ q: 'a b', status: 'all', sort: 'title', page: 2 })
 		).toBe('?q=a+b&status=all&sort=title&page=2');
+	});
+});
+
+describe('normalizeSearch', () => {
+	it('trims and cuts the text the way the server reads it', () => {
+		expect(normalizeSearch('  rome ')).toBe('rome');
+		const long = 'x'.repeat(150);
+		expect(normalizeSearch(long)).toBe(parseCardFilters({ q: long }).q);
 	});
 });

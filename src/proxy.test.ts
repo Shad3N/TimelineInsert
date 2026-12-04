@@ -20,7 +20,7 @@ describe('proxy', () => {
 		expect(proxy(request()).headers.get('x-middleware-next')).toBe('1');
 	});
 
-	it('only runs for the admin pages', () => {
-		expect(config.matcher).toEqual(['/admin/:path*']);
+	it('only runs for the card admin, leaving other admin pages alone', () => {
+		expect(config.matcher).toEqual(['/admin/cards/:path*']);
 	});
 });

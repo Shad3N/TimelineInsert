@@ -32,16 +32,19 @@ export type CardListRow = {
 const uuidPattern =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** A LIKE pattern matching the text anywhere, with its wildcards taken literally. */
+/**
+ * A LIKE pattern matching the text anywhere, with its wildcards taken literally. Both sides
+ * are lowered in SQL, so a title and a search typed alike always match.
+ */
 function containsPattern(text: string): string {
-	return `%${text.toLowerCase().replaceAll(/[!%_]/g, character => `!${character}`)}%`;
+	return `%${text.replaceAll(/[!%_]/g, character => `!${character}`)}%`;
 }
 
 function filterConditions(filters: CardFilters): SQL[] {
 	const conditions: SQL[] = [];
 	if (filters.q) {
 		conditions.push(
-			sql`lower(${cards.title}) like ${containsPattern(filters.q)} escape '!'`
+			sql`lower(${cards.title}) like lower(${containsPattern(filters.q)}) escape '!'`
 		);
 	}
 	if (filters.area) {
@@ -71,14 +74,15 @@ function sortOrder(sort: CardFilters['sort']): SQL[] {
 				asc(cards.year),
 				sql`coalesce(${cards.month}, 0)`,
 				sql`coalesce(${cards.day}, 0)`,
-				asc(cards.title)
+				asc(cards.title),
+				asc(cards.id)
 			];
 		case 'title':
-			return [sql`lower(${cards.title})`];
+			return [sql`lower(${cards.title})`, asc(cards.id)];
 		case 'updated':
-			return [desc(cards.updatedAt), asc(cards.title)];
+			return [desc(cards.updatedAt), asc(cards.title), asc(cards.id)];
 		default:
-			return [desc(cards.sitelinks), asc(cards.title)];
+			return [desc(cards.sitelinks), asc(cards.title), asc(cards.id)];
 	}
 }
 

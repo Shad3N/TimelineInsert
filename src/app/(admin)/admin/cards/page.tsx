@@ -6,14 +6,15 @@ import { parseCardFilters } from '@/admin/cards/filters';
 import { CardFilterBar } from './card-filter-bar';
 import { CardResults, CardResultsSkeleton } from './card-results';
 
-export const metadata: Metadata = { title: 'Cards' };
+export const metadata: Metadata = { title: 'Card admin' };
 
 async function FilterBar({
 	searchParams
 }: {
 	searchParams: PageProps<'/admin/cards'>['searchParams'];
 }) {
-	return <CardFilterBar filters={parseCardFilters(await searchParams)} />;
+	const filters = parseCardFilters(await searchParams);
+	return <CardFilterBar key={filters.q} filters={filters} />;
 }
 
 export default function CardsPage({ searchParams }: PageProps<'/admin/cards'>) {

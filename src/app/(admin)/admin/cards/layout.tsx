@@ -19,7 +19,7 @@ async function AdminGate({ children }: { children: ReactNode }) {
 	return <div className="contents">{children}</div>;
 }
 
-export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
+export default function AdminLayout({ children }: LayoutProps<'/admin/cards'>) {
 	return (
 		<div className="flex flex-col gap-6">
 			<p className="text-ink-muted font-display text-sm">

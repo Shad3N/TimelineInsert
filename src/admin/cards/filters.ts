@@ -18,7 +18,12 @@ export type CardFilters = {
 
 export const pageSize = 25;
 
-const maxSearchLength = 100;
+export const maxSearchLength = 100;
+
+/** The search text as the list reads it: trimmed and cut to `maxSearchLength`. */
+export function normalizeSearch(text: string): string {
+	return text.trim().slice(0, maxSearchLength);
+}
 
 export const defaultCardFilters: CardFilters = {
 	q: '',
@@ -44,7 +49,7 @@ function read<T>(schema: z.ZodType<T>, value: unknown, fallback: T): T {
 /** The list filters in a page's search parameters; anything invalid falls back to its default. */
 export function parseCardFilters(searchParams: SearchParams): CardFilters {
 	return {
-		q: (first(searchParams['q']) ?? '').trim().slice(0, maxSearchLength),
+		q: normalizeSearch(first(searchParams['q']) ?? ''),
 		area: read(z.enum(areas), first(searchParams['area']), null),
 		era: read(z.enum(eras), first(searchParams['era']), null),
 		status: read(
