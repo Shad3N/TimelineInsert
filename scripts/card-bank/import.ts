@@ -59,7 +59,7 @@ async function main() {
 		fetchImage
 	});
 	console.log(
-		`inserted ${summary.inserted}, updated ${summary.updated}, unchanged ${summary.unchanged}, retired ${summary.retired}, skipped ${summary.skipped.length}`
+		`inserted ${summary.inserted}, updated ${summary.updated}, unchanged ${summary.unchanged}, skipped ${summary.skipped.length}`
 	);
 	for (const { item, reason } of summary.skipped) {
 		console.log(`  skipped ${item}: ${reason}`);

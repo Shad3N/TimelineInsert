@@ -1,17 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
-import { eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 import type { BankCard } from '@/card-bank/bank-file';
 import { cardIdFor } from '@/card-bank/card-id';
 import { cards, images } from '@/database/schema';
 import type { AppDatabase } from '@/database/test-database';
-import type { CardDateSource, UUID, WikidataId } from '@/types';
+import type { CardDateSource, WikidataId } from '@/types';
 import type { CatalogueEntry } from '@/wikidata/catalogue-types';
 
 import type { CommonsImage } from './commons';
 import { limitConcurrency } from './limit-concurrency';
-import { planImport } from './plan-import';
 
 export type ImportDependencies = {
 	/** Dated facts of the given items, as `parseCatalogueRows` returns them. */
@@ -25,26 +24,42 @@ export type ImportDependencies = {
 export type ImportSummary = {
 	inserted: number;
 	updated: number;
-	/** Cards already stored exactly as the file and Wikidata give them; nothing is written. */
+	/** Cards whose Wikidata fields are already up to date; nothing is written. */
 	unchanged: number;
-	retired: number;
 	skipped: { item: WikidataId; reason: string }[];
 };
 
-type CardValues = Omit<
+/** Fields that come from Wikidata; the import refreshes them on cards already in the bank. */
+type WikidataFields = Pick<
 	typeof cards.$inferInsert,
-	'id' | 'createdAt' | 'updatedAt'
+	| 'year'
+	| 'month'
+	| 'day'
+	| 'precision'
+	| 'approximate'
+	| 'description'
+	| 'sitelinks'
 >;
 
-/** Whether a stored card already holds every value the import would write. */
-function isUnchanged(
+function wikidataFields(entry: CatalogueEntry): WikidataFields {
+	return {
+		year: entry.date.year,
+		month: entry.date.month ?? null,
+		day: entry.date.day ?? null,
+		precision: entry.date.precision,
+		approximate: entry.date.approximate,
+		description: entry.description,
+		sitelinks: entry.sitelinks
+	};
+}
+
+/** Whether a stored card already holds these Wikidata fields. */
+function isUpToDate(
 	stored: typeof cards.$inferSelect,
-	values: CardValues
+	fields: WikidataFields
 ): boolean {
-	return Object.entries(values).every(([column, value]) =>
-		column === 'dateSource'
-			? JSON.stringify(stored.dateSource) === JSON.stringify(value)
-			: stored[column as keyof CardValues] === value
+	return Object.entries(fields).every(
+		([column, value]) => stored[column as keyof WikidataFields] === value
 	);
 }
 
@@ -65,28 +80,30 @@ function factKey(item: WikidataId, dateSource: CardDateSource): string {
 }
 
 /**
- * Writes the approved cards and their images into the database. Dates, descriptions and
- * sitelinks are read again from Wikidata; an image is downloaded only when no stored image
- * has its Commons file. Cards are never deleted: cards that left the file are retired.
+ * Seeds the bank: cards from the file that are not in the database yet are inserted with
+ * their images. The database is the source of truth for cards already there: only their
+ * Wikidata fields (date, description, sitelinks) are refreshed, while the title, area,
+ * image and retirement an admin set are never changed, and no card is retired.
  */
 export async function importBank(
 	database: AppDatabase,
 	bankCards: readonly BankCard[],
 	dependencies: ImportDependencies
 ): Promise<ImportSummary> {
-	const storedCards = await database.select().from(cards);
-	const plan = planImport(bankCards, storedCards);
-	const storedById = new Map(storedCards.map(card => [card.id, card]));
+	const storedById = new Map(
+		(await database.select().from(cards)).map(card => [card.id, card])
+	);
+	const isStored = (card: BankCard) =>
+		storedById.has(cardIdFor(card.wikidataItem, card.dateSource));
 	const summary: ImportSummary = {
 		inserted: 0,
 		updated: 0,
 		unchanged: 0,
-		retired: 0,
 		skipped: []
 	};
 
 	const entries = await dependencies.fetchEntries([
-		...new Set(plan.upsert.map(card => card.wikidataItem))
+		...new Set(bankCards.map(card => card.wikidataItem))
 	]);
 	const entryByFact = new Map(
 		entries.map(entry => [factKey(entry.item, entry.dateSource), entry])
@@ -101,9 +118,11 @@ export async function importBank(
 	);
 	const missingFiles = [
 		...new Set(
-			plan.upsert
-				.filter(card =>
-					entryByFact.has(factKey(card.wikidataItem, card.dateSource))
+			bankCards
+				.filter(
+					card =>
+						!isStored(card) &&
+						entryByFact.has(factKey(card.wikidataItem, card.dateSource))
 				)
 				.map(card => card.commonsFile)
 				.filter(file => !imageIdByFile.has(file))
@@ -134,13 +153,28 @@ export async function importBank(
 		imageIdByFile.set(file, id);
 	});
 
-	for (const card of plan.upsert) {
+	for (const card of bankCards) {
 		const entry = entryByFact.get(factKey(card.wikidataItem, card.dateSource));
 		if (!entry) {
 			summary.skipped.push({
 				item: card.wikidataItem,
 				reason: 'date not found on Wikidata'
 			});
+			continue;
+		}
+		const id = cardIdFor(card.wikidataItem, card.dateSource);
+		const fields = wikidataFields(entry);
+		const stored = storedById.get(id);
+		if (stored) {
+			if (isUpToDate(stored, fields)) {
+				summary.unchanged++;
+			} else {
+				await database
+					.update(cards)
+					.set({ ...fields, updatedAt: new Date() })
+					.where(eq(cards.id, id));
+				summary.updated++;
+			}
 			continue;
 		}
 		const imageId = imageIdByFile.get(card.commonsFile);
@@ -153,44 +187,17 @@ export async function importBank(
 			});
 			continue;
 		}
-		const id = cardIdFor(card.wikidataItem, card.dateSource);
-		const values: CardValues = {
+		await database.insert(cards).values({
+			id,
+			...fields,
 			title: card.title,
-			description: entry.description,
-			year: entry.date.year,
-			month: entry.date.month ?? null,
-			day: entry.date.day ?? null,
-			precision: entry.date.precision,
-			approximate: entry.date.approximate,
 			area: card.area,
-			sitelinks: entry.sitelinks,
 			wikidataItem: card.wikidataItem,
 			dateSource: card.dateSource,
 			wikipediaTitle: card.wikipediaTitle,
-			imageId,
-			retiredAt: null
-		};
-		const stored = storedById.get(id);
-		if (stored && isUnchanged(stored, values)) {
-			summary.unchanged++;
-		} else if (stored) {
-			await database
-				.update(cards)
-				.set({ ...values, updatedAt: new Date() })
-				.where(eq(cards.id, id));
-			summary.updated++;
-		} else {
-			await database.insert(cards).values({ id, ...values });
-			summary.inserted++;
-		}
-	}
-
-	if (plan.retire.length > 0) {
-		await database
-			.update(cards)
-			.set({ retiredAt: new Date() })
-			.where(inArray(cards.id, plan.retire as UUID[]));
-		summary.retired = plan.retire.length;
+			imageId
+		});
+		summary.inserted++;
 	}
 	return summary;
 }

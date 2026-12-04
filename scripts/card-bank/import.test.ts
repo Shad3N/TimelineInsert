@@ -69,7 +69,7 @@ describe('importBank', () => {
 			fakeDependencies()
 		);
 
-		expect(summary).toMatchObject({ inserted: 2, updated: 0, retired: 0 });
+		expect(summary).toMatchObject({ inserted: 2, updated: 0 });
 		const [row] = await database
 			.select()
 			.from(cards)
@@ -101,57 +101,78 @@ describe('importBank', () => {
 		expect(summary).toMatchObject({
 			inserted: 0,
 			updated: 0,
-			unchanged: 2,
-			retired: 0
+			unchanged: 2
 		});
 		expect(dependencies.fetchImage).not.toHaveBeenCalled();
 		expect(await database.select().from(images)).toHaveLength(2);
 		expect(await database.select().from(cards)).toEqual(before);
 	});
 
-	it('updates only the cards that changed', async () => {
+	it("keeps the admin's title, area and image on re-import", async () => {
 		const database = await createTestDatabase();
-		await importBank(
-			database,
-			[bankCard('Q1'), bankCard('Q2')],
-			fakeDependencies()
-		);
+		await importBank(database, [bankCard('Q1')], fakeDependencies());
+		await database
+			.update(cards)
+			.set({ title: 'Admin title', area: 'arts' })
+			.where(eq(cards.wikidataItem, 'Q1'));
+		const dependencies = fakeDependencies();
 
 		const summary = await importBank(
 			database,
-			[{ ...bankCard('Q1'), title: 'Renamed' }, bankCard('Q2')],
-			fakeDependencies()
+			[{ ...bankCard('Q1'), commonsFile: 'Other.jpg' }],
+			dependencies
 		);
 
-		expect(summary).toMatchObject({ inserted: 0, updated: 1, unchanged: 1 });
+		expect(summary).toMatchObject({ inserted: 0, updated: 0, unchanged: 1 });
+		expect(dependencies.fetchImage).not.toHaveBeenCalled();
 		const [row] = await database
 			.select()
 			.from(cards)
 			.where(eq(cards.wikidataItem, 'Q1'));
-		expect(row?.title).toBe('Renamed');
+		expect(row).toMatchObject({ title: 'Admin title', area: 'arts' });
 	});
 
-	it('counts a retired card that returns as updated', async () => {
+	it('refreshes the Wikidata fields on re-import', async () => {
 		const database = await createTestDatabase();
-		await importBank(
-			database,
-			[bankCard('Q1'), bankCard('Q2')],
-			fakeDependencies()
-		);
 		await importBank(database, [bankCard('Q1')], fakeDependencies());
-
-		const summary = await importBank(
-			database,
-			[bankCard('Q1'), bankCard('Q2')],
-			fakeDependencies()
+		const dependencies = fakeDependencies();
+		dependencies.fetchEntries.mockImplementation(async (items: WikidataId[]) =>
+			items.map(item => ({
+				...catalogueEntry(item),
+				sitelinks: 999,
+				description: 'New description'
+			}))
 		);
 
-		expect(summary).toMatchObject({ updated: 1, unchanged: 1 });
+		const summary = await importBank(database, [bankCard('Q1')], dependencies);
+
+		expect(summary).toMatchObject({ updated: 1, unchanged: 0 });
 		const [row] = await database
 			.select()
 			.from(cards)
-			.where(eq(cards.wikidataItem, 'Q2'));
-		expect(row?.retiredAt).toBeNull();
+			.where(eq(cards.wikidataItem, 'Q1'));
+		expect(row).toMatchObject({
+			sitelinks: 999,
+			description: 'New description'
+		});
+	});
+
+	it('keeps a card the admin retired', async () => {
+		const database = await createTestDatabase();
+		await importBank(database, [bankCard('Q1')], fakeDependencies());
+		const retiredAt = new Date('2026-12-01T00:00:00Z');
+		await database
+			.update(cards)
+			.set({ retiredAt })
+			.where(eq(cards.wikidataItem, 'Q1'));
+
+		await importBank(database, [bankCard('Q1')], fakeDependencies());
+
+		const [row] = await database
+			.select()
+			.from(cards)
+			.where(eq(cards.wikidataItem, 'Q1'));
+		expect(row?.retiredAt).toEqual(retiredAt);
 	});
 
 	it('skips a card whose image is not free', async () => {
@@ -204,7 +225,7 @@ describe('importBank', () => {
 		]);
 	});
 
-	it('retires a card removed from the file without deleting it', async () => {
+	it('never retires a card missing from the file', async () => {
 		const database = await createTestDatabase();
 		await importBank(
 			database,
@@ -218,11 +239,11 @@ describe('importBank', () => {
 			fakeDependencies()
 		);
 
-		expect(summary.retired).toBe(1);
+		expect(summary).not.toHaveProperty('retired');
 		const [row] = await database
 			.select()
 			.from(cards)
 			.where(eq(cards.wikidataItem, 'Q2'));
-		expect(row?.retiredAt).toBeInstanceOf(Date);
+		expect(row?.retiredAt).toBeNull();
 	});
 });
