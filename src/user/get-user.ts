@@ -1,6 +1,7 @@
-'use client';
+import 'server-only';
+import { cookies } from 'next/headers';
 
-import { useState } from 'react';
+export const mockSessionCookie = 'timeline-insert-mock-session';
 
 const mockUser = {
 	displayName: 'Ada',
@@ -35,14 +36,9 @@ const mockUser = {
 	]
 };
 
-type User = typeof mockUser;
+export type UserProfile = typeof mockUser;
 
-export function useUser() {
-	const [user, setUser] = useState<User | null>(mockUser);
-
-	function logOut() {
-		setUser(null);
-	}
-
-	return { user, logOut };
+export async function getUser(): Promise<UserProfile | null> {
+	const sessionCookie = (await cookies()).get(mockSessionCookie)?.value;
+	return sessionCookie === 'signed-out' ? null : mockUser;
 }
