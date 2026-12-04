@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 
 import { bodyFont, titleFont } from '@/app/fonts';
 import { AppHeader } from '@/components/app-header';
@@ -17,7 +18,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 			className={`${titleFont.variable} ${bodyFont.variable} h-full antialiased`}
 		>
 			<body className="flex min-h-full flex-col">
-				<AppHeader />
+				{/* The header reads the pathname, which is only known at request time on dynamic routes. */}
+				<Suspense>
+					<AppHeader />
+				</Suspense>
 				<InkToaster />
 				<main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-16">
 					{children}
