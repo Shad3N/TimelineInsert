@@ -1,7 +1,10 @@
 'use client';
 
+import { useState } from 'react';
+
 import { FillButton } from '@/components/fill-button';
 import { InkCard } from '@/components/ink-card';
+import { InkDialog } from '@/components/ink-dialog';
 import { InkTable } from '@/components/ink-table';
 import { PaperCard } from '@/components/paper-card';
 import { SlipButton } from '@/components/slip-button';
@@ -9,6 +12,7 @@ import { useUser } from '@/user/use-user';
 
 export default function ProfilePage() {
 	const { user, logOut } = useUser();
+	const [isLogoutDialogOpen, setLogoutDialogOpen] = useState(false);
 	if (!user) {
 		return (
 			<div className="flex flex-col gap-8">
@@ -45,7 +49,9 @@ export default function ProfilePage() {
 				<h1 className="font-display text-4xl">
 					{user.displayName}&apos;s archive of days
 				</h1>
-				<SlipButton onClick={logOut}>Log out</SlipButton>
+				<SlipButton onClick={() => setLogoutDialogOpen(true)}>
+					Log out
+				</SlipButton>
 			</header>
 
 			<ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -90,6 +96,25 @@ export default function ProfilePage() {
 					])}
 				/>
 			</PaperCard>
+
+			<InkDialog
+				open={isLogoutDialogOpen}
+				onClose={() => setLogoutDialogOpen(false)}
+				title="Log out?"
+			>
+				<p>Are you sure you want to log out?</p>
+				<div className="mt-6 flex justify-end gap-4">
+					<FillButton
+						variant="plain"
+						onClick={() => setLogoutDialogOpen(false)}
+					>
+						Cancel
+					</FillButton>
+					<FillButton variant="accented" onClick={logOut}>
+						Log out
+					</FillButton>
+				</div>
+			</InkDialog>
 		</div>
 	);
 }
