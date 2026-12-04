@@ -159,8 +159,8 @@ Images stay out of git: ~100 MB of binary files would bloat the repository, and 
    2. Read credit through the Commons API (`imageinfo`, `extmetadata`: `Artist`, `LicenseShortName`); skip and report files without a free licence. A missing or unknown author is accepted for public-domain files and credited as "Unknown author", always with the source link (_our call_).
    3. Crop to 4:3 toward the most detailed region and resize to 640×480 WebP at quality 80 (`sharp`, `position: 'attention'`).
    4. Upsert the image and the card, keyed by `wikidata_item` + `date_source`. The card `id` is a deterministic UUID (v5) of that key, so ids stay the same across rebuilds into a fresh database (_our call_).
-   5. Never delete cards, since puzzles will reference them. A card in the database that is no longer in `data/cards.json` (rejected later, or its date source changed) gets `retired_at` set and is ignored by the generator; it comes back if it returns to the file (_our call_).
-   6. Print a summary: imported, updated, retired, skipped with reasons.
+   5. Never delete or retire cards. The database is the source of truth once a card is in it (see [admin-cards-design.md](admin-cards-design.md#source-of-truth)): the import only inserts new cards and refreshes the Wikidata fields (date, description, sitelinks) of existing ones; title, area, image and retirement belong to the admin.
+   6. Print a summary: inserted, updated, unchanged, skipped with reasons.
 
 The same import runs against a local SQLite file (`DATABASE_URL=file:local.db`) for development and against Turso for production.
 
