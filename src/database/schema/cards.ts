@@ -19,7 +19,10 @@ export const cards = sqliteTable(
 	{
 		id: text().$type<UUID>().primaryKey(),
 		title: text().notNull(),
+		/** Wikidata's one-line description of the item. */
 		description: text(),
+		/** Opening paragraph of the Wikipedia article, shown after the card is placed. */
+		summary: text(),
 		/** Historical numbering: negative is BCE, there is no year 0. */
 		year: integer().notNull(),
 		month: integer(),

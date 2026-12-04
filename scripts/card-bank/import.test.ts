@@ -56,6 +56,10 @@ function fakeDependencies(freeImages = true) {
 						webp: Buffer.from(file)
 					}
 				: null
+		),
+		fetchLeads: vi.fn(
+			async (titles: string[]) =>
+				new Map(titles.map(title => [title, `Lead of ${title}`]))
 		)
 	};
 }
@@ -83,6 +87,7 @@ describe('importBank', () => {
 			precision: 'day',
 			sitelinks: 120,
 			wikipediaTitle: 'Article_Q1',
+			summary: 'Lead of Article_Q1',
 			retiredAt: null
 		});
 		expect(await database.select().from(images)).toHaveLength(2);
@@ -155,6 +160,34 @@ describe('importBank', () => {
 			sitelinks: 999,
 			description: 'New description'
 		});
+	});
+
+	it('refreshes the Wikipedia lead on re-import', async () => {
+		const database = await createTestDatabase();
+		await importBank(database, [bankCard('Q1')], fakeDependencies());
+		const dependencies = fakeDependencies();
+		dependencies.fetchLeads.mockResolvedValue(
+			new Map([['Article_Q1', 'Rewritten lead']])
+		);
+
+		const summary = await importBank(database, [bankCard('Q1')], dependencies);
+
+		expect(summary).toMatchObject({ updated: 1 });
+		const [row] = await database.select().from(cards);
+		expect(row?.summary).toBe('Rewritten lead');
+	});
+
+	it('keeps the stored lead when Wikipedia returns none', async () => {
+		const database = await createTestDatabase();
+		await importBank(database, [bankCard('Q1')], fakeDependencies());
+		const dependencies = fakeDependencies();
+		dependencies.fetchLeads.mockResolvedValue(new Map());
+
+		const summary = await importBank(database, [bankCard('Q1')], dependencies);
+
+		expect(summary).toMatchObject({ unchanged: 1 });
+		const [row] = await database.select().from(cards);
+		expect(row?.summary).toBe('Lead of Article_Q1');
 	});
 
 	it('keeps a card the admin retired', async () => {

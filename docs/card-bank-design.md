@@ -67,7 +67,7 @@ The bank fails, even if it technically works, if it contains:
 └──────────────────┘       └──────────────────┘
 ```
 
-The description is hidden while guessing, since Wikidata descriptions often state the year. It is shown after placing, with a link to Wikipedia.
+The text is hidden while guessing, since it often states the year. After placing, the card shows the opening paragraph of its Wikipedia article (or Wikidata's short description when there is none) and a "Read more on Wikipedia" link.
 
 ### Table `cards`
 
@@ -75,7 +75,8 @@ The description is hidden while guessing, since Wikidata descriptions often stat
 |---|---|---|---|
 | `id` | text (uuid) | | primary key |
 | `title` | text | "Battle of Waterloo" | text on the card; default from the template in `card-title-templates.ts`, overridden in review where the template reads badly |
-| `description` | text, nullable | "1815 battle of the Waterloo campaign" | shown only after placing |
+| `description` | text, nullable | "1815 battle of the Waterloo campaign" | Wikidata's one-line description; shown after placing only when there is no `summary` |
+| `summary` | text, nullable | "The Battle of Waterloo was fought on Sunday 18 June 1815…" | first paragraph of the Wikipedia article (`wikipedia_title`), shown after placing with a "Read more on Wikipedia" link. For founding and invention cards it describes the subject in general (the country, the sport), not the event; more specific articles can be set later |
 | `year` | integer | 1815 | historical numbering: negative is BCE, no year 0 (as `TimelineDate`) |
 | `month` | integer, nullable | 6 | present from month precision |
 | `day` | integer, nullable | 18 | present at day precision |
@@ -159,7 +160,7 @@ Images stay out of git: ~100 MB of binary files would bloat the repository, and 
    2. Read credit through the Commons API (`imageinfo`, `extmetadata`: `Artist`, `LicenseShortName`); skip and report files without a free licence. A missing or unknown author is accepted for public-domain files and credited as "Unknown author", always with the source link (_our call_).
    3. Crop to 4:3 toward the most detailed region and resize to 640×480 WebP at quality 80 (`sharp`, `position: 'attention'`).
    4. Upsert the image and the card, keyed by `wikidata_item` + `date_source`. The card `id` is a deterministic UUID (v5) of that key, so ids stay the same across rebuilds into a fresh database (_our call_).
-   5. Never delete or retire cards. The database is the source of truth once a card is in it (see [admin-cards-design.md](admin-cards-design.md#source-of-truth)): the import only inserts new cards and refreshes the Wikidata fields (date, description, sitelinks) of existing ones; title, area, image and retirement belong to the admin.
+   5. Never delete or retire cards. The database is the source of truth once a card is in it (see [admin-cards-design.md](admin-cards-design.md#source-of-truth)): the import only inserts new cards and refreshes the Wikidata fields (date, description, sitelinks) and the Wikipedia lead (`summary`, fetched through the TextExtracts API, 20 articles per request) of existing ones; a lead Wikipedia does not return keeps the stored one; title, area, image and retirement belong to the admin.
    6. Print a summary: inserted, updated, unchanged, skipped with reasons.
 
 The same import runs against a local SQLite file (`DATABASE_URL=file:local.db`) for development and against Turso for production.

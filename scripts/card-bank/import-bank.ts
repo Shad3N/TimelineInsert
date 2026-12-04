@@ -18,17 +18,22 @@ export type ImportDependencies = {
 	fetchImage: (
 		file: string
 	) => Promise<{ image: CommonsImage; webp: Buffer } | null>;
+	/** Opening paragraph of each Wikipedia article, keyed by title; missing titles have none. */
+	fetchLeads: (titles: string[]) => Promise<Map<string, string>>;
 };
 
 export type ImportSummary = {
 	inserted: number;
 	updated: number;
-	/** Cards whose Wikidata fields are already up to date; nothing is written. */
+	/** Cards whose Wikidata fields and lead are already up to date; nothing is written. */
 	unchanged: number;
 	skipped: { item: WikidataId; reason: string }[];
 };
 
-/** Fields that come from Wikidata; the import refreshes them on cards already in the bank. */
+/**
+ * Fields that come from Wikidata and Wikipedia; the import refreshes them on cards
+ * already in the bank.
+ */
 type WikidataFields = Pick<
 	typeof cards.$inferInsert,
 	| 'year'
@@ -38,9 +43,13 @@ type WikidataFields = Pick<
 	| 'approximate'
 	| 'description'
 	| 'sitelinks'
+	| 'summary'
 >;
 
-function wikidataFields(entry: CatalogueEntry): WikidataFields {
+function wikidataFields(
+	entry: CatalogueEntry,
+	summary: string | null
+): WikidataFields {
 	return {
 		year: entry.date.year,
 		month: entry.date.month ?? null,
@@ -48,7 +57,8 @@ function wikidataFields(entry: CatalogueEntry): WikidataFields {
 		precision: entry.date.precision,
 		approximate: entry.date.approximate,
 		description: entry.description,
-		sitelinks: entry.sitelinks
+		sitelinks: entry.sitelinks,
+		summary
 	};
 }
 
@@ -81,7 +91,7 @@ function factKey(item: WikidataId, dateSource: CardDateSource): string {
 /**
  * Seeds the bank: cards from the file that are not in the database yet are inserted with
  * their images. The database is the source of truth for cards already there: only their
- * Wikidata fields (date, description, sitelinks) are refreshed, while the title, area,
+ * Wikidata fields (date, description, sitelinks) and Wikipedia lead are refreshed, while the title, area,
  * image and retirement an admin set are never changed, and no card is retired.
  */
 export async function importBank(
@@ -103,6 +113,9 @@ export async function importBank(
 
 	const entries = await dependencies.fetchEntries([
 		...new Set(bankCards.map(card => card.wikidataItem))
+	]);
+	const leads = await dependencies.fetchLeads([
+		...new Set(bankCards.map(card => card.wikipediaTitle))
 	]);
 	const entryByFact = new Map(
 		entries.map(entry => [factKey(entry.item, entry.dateSource), entry])
@@ -162,8 +175,12 @@ export async function importBank(
 			continue;
 		}
 		const id = cardIdFor(card.wikidataItem, card.dateSource);
-		const fields = wikidataFields(entry);
 		const stored = storedById.get(id);
+		// A lead Wikipedia did not return keeps the stored one.
+		const fields = wikidataFields(
+			entry,
+			leads.get(card.wikipediaTitle) ?? stored?.summary ?? null
+		);
 		if (stored) {
 			if (isUpToDate(stored, fields)) {
 				summary.unchanged++;

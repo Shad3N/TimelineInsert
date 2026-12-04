@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import { cardFiltersToSearch, parseCardFilters } from '@/admin/cards/filters';
 import { getCard } from '@/admin/cards/queries';
 import { formatCardDate } from '@/card-bank/format';
+import { getWikipediaUrl } from '@/card-bank/wikipedia-url';
 import { PaperCard } from '@/components/paper-card';
 import { database } from '@/database/client';
 
@@ -95,7 +96,7 @@ async function CardDetail({
 							{card.wikipediaTitle && (
 								<Fact label="Wikipedia">
 									<a
-										href={`https://en.wikipedia.org/wiki/${card.wikipediaTitle}`}
+										href={getWikipediaUrl(card.wikipediaTitle)}
 										className="underline"
 									>
 										{card.wikipediaTitle.replaceAll('_', ' ')}

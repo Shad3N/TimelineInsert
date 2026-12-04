@@ -66,7 +66,7 @@ Decided by the user: the panel is **off unless an environment flag turns it on**
 - `data/cards.json` is only the **initial seed** of the bank.
 - After that, the database is the truth. The import (`pnpm cards:import`) changes as follows:
   - **Inserts** cards from the file that are not in the database.
-  - **Refreshes only Wikidata-owned fields** of existing cards: date (`year`, `month`, `day`, `precision`, `approximate`), `description`, `sitelinks`.
+  - **Refreshes only Wikidata- and Wikipedia-owned fields** of existing cards: date (`year`, `month`, `day`, `precision`, `approximate`), `description`, `sitelinks`, and the Wikipedia lead `summary`.
   - **Never changes admin-owned fields** of an existing card: `title`, `area`, `image_id`, `retired_at`.
   - **No longer retires** cards that are missing from the file. Retiring is an admin action only.
   - Keeps the summary (inserted, updated, unchanged, skipped).
@@ -103,7 +103,7 @@ All pages live under `src/app/admin/cards/`, inside a route group with an admin 
 
 ### Detail and edit: `/admin/cards/[id]`
 
-- Left: the card as the player sees it after placing (image, date, title, description, image credit), drawn with `PaperCard`, a lookalike of the game card rather than the game's own component (_our call_, see Eras and dates).
+- Left: the card as the player sees it after placing (image, date, title, Wikipedia lead or description, "Read more on Wikipedia" link, image credit), drawn with `PaperCard`, a lookalike of the game card rather than the game's own component (_our call_, see Eras and dates).
 - Right: the edit form:
   - **title:** required, 1–120 characters, trimmed;
   - **area:** one of `areas`;

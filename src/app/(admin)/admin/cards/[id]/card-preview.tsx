@@ -3,10 +3,14 @@ import Image from 'next/image';
 import type { CardDetail } from '@/admin/cards/queries';
 import { formatCardDate } from '@/card-bank/format';
 import { getCardImageUrl } from '@/card-bank/image-url';
+import { getWikipediaUrl } from '@/card-bank/wikipedia-url';
 import { PaperCard } from '@/components/paper-card';
 import type { UUID } from '@/types';
 
-/** The card as a player sees it once placed: image, date, title, description and credit. */
+/**
+ * The card as a player sees it once placed: image, date, title, the Wikipedia lead (or
+ * Wikidata's short description when there is none), a link to read more, and credit.
+ */
 export function CardPreview({ card }: { card: CardDetail }) {
 	return (
 		<PaperCard raised>
@@ -33,8 +37,20 @@ export function CardPreview({ card }: { card: CardDetail }) {
 					})}
 				</p>
 				<p className="font-display text-xl">{card.title}</p>
-				{card.description && (
-					<p className="text-ink-muted text-sm">{card.description}</p>
+				{(card.summary ?? card.description) && (
+					<p className="text-ink-muted text-sm leading-relaxed">
+						{card.summary ?? card.description}
+					</p>
+				)}
+				{card.wikipediaTitle && (
+					<a
+						href={getWikipediaUrl(card.wikipediaTitle)}
+						target="_blank"
+						rel="noreferrer"
+						className="text-accent text-sm underline"
+					>
+						Read more on Wikipedia
+					</a>
 				)}
 				{card.image && (
 					<p className="text-ink-muted text-xs">

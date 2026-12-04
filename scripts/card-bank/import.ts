@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { bankCardSchema, readBankFile } from '@/card-bank/bank-file';
 import { runWithRetry } from '@/card-bank/commons/run-with-retry';
 import { downloadCardImage } from '@/card-bank/commons/store-image';
+import { fetchWikipediaLeads } from '@/card-bank/commons/wikipedia-lead';
 import { fetchDateSourceNames } from '@/card-bank/pick-date';
 import type { WikidataId } from '@/types';
 import type { CatalogueEntry } from '@/wikidata/catalogue-types';
@@ -51,7 +52,8 @@ async function main() {
 	console.log(`Importing ${bankCards.length} cards`);
 	const summary = await importBank(openScriptDatabase(), bankCards, {
 		fetchEntries,
-		fetchImage
+		fetchImage,
+		fetchLeads: fetchWikipediaLeads
 	});
 	console.log(
 		`inserted ${summary.inserted}, updated ${summary.updated}, unchanged ${summary.unchanged}, skipped ${summary.skipped.length}`
