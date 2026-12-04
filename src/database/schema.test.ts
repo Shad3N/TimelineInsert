@@ -58,4 +58,17 @@ describe('cards schema', () => {
 				.values({ ...card, id: '00000000-0000-4000-8000-000000000003' })
 		).rejects.toThrow();
 	});
+
+	it('requires every card to come from a Wikidata fact', async () => {
+		const database = await createTestDatabase();
+		await database.insert(images).values(image);
+
+		await expect(
+			database.insert(cards).values({
+				...card,
+				wikidataItem: null as never,
+				dateSource: null as never
+			})
+		).rejects.toThrow();
+	});
 });

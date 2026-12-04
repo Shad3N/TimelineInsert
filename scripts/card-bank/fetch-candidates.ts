@@ -1,5 +1,3 @@
-import { writeFile } from 'node:fs/promises';
-
 import { z } from 'zod';
 
 import { type Area, areas } from '@/card-bank/areas';
@@ -56,7 +54,7 @@ async function main() {
 	}
 
 	const entries = await fetchEntries([...items.keys()]);
-	const { candidates, undated } = buildCandidates({
+	const candidates = buildCandidates({
 		items,
 		entries,
 		rejected,
@@ -64,22 +62,6 @@ async function main() {
 	});
 
 	await writeBankFile('data/candidates.json', candidates);
-	await writeFile(
-		'data/undated.md',
-		[
-			'# Vital articles without a usable Wikidata date',
-			'',
-			'Candidates for cards an admin creates by hand.',
-			'',
-			...undated.map(item => {
-				const title = items.get(item)?.wikipediaTitle ?? item;
-				return `- [${title.replaceAll('_', ' ')}](https://www.wikidata.org/wiki/${item})`;
-			}),
-			''
-		].join('\n'),
-		'utf8'
-	);
-
 	const coarse = candidates.filter(candidate => candidate.coarse).length;
 	for (const area of areas) {
 		const count = candidates.filter(
@@ -88,7 +70,7 @@ async function main() {
 		console.log(`${area}: ${count} candidates`);
 	}
 	console.log(
-		`${candidates.length} candidates, ${coarse} coarse (${Math.round((coarse / Math.max(candidates.length, 1)) * 100)} %), ${undated.length} undated`
+		`${candidates.length} candidates, ${coarse} coarse (${Math.round((coarse / Math.max(candidates.length, 1)) * 100)} %)`
 	);
 }
 

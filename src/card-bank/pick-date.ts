@@ -104,28 +104,23 @@ export function pickCardDate(
 
 /**
  * Turns the fetched facts into one candidate per item. Items without an image, already
- * rejected or already approved are left out; items without any date are listed as undated.
+ * without a date, rejected or already approved are left out.
  */
 export function buildCandidates(input: {
 	items: Map<WikidataId, { area: Area; wikipediaTitle: string }>;
 	entries: CatalogueEntry[];
 	rejected: Rejected;
 	approved: BankCard[];
-}): { candidates: Candidate[]; undated: WikidataId[] } {
+}): Candidate[] {
 	const approvedItems = new Set(input.approved.map(card => card.wikidataItem));
 	const entriesByItem = Map.groupBy(input.entries, entry => entry.item);
 	const candidates: Candidate[] = [];
-	const undated: WikidataId[] = [];
 	for (const [item, { area, wikipediaTitle }] of input.items) {
 		if (Object.hasOwn(input.rejected, item) || approvedItems.has(item)) {
 			continue;
 		}
 		const picked = pickCardDate(entriesByItem.get(item) ?? []);
-		if (!picked) {
-			undated.push(item);
-			continue;
-		}
-		if (!picked.imageFileName) {
+		if (!picked?.imageFileName) {
 			continue;
 		}
 		candidates.push({
@@ -147,5 +142,5 @@ export function buildCandidates(input: {
 			first.area.localeCompare(second.area) ||
 			second.sitelinks - first.sitelinks
 	);
-	return { candidates, undated };
+	return candidates;
 }

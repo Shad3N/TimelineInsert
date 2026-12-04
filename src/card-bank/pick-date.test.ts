@@ -61,7 +61,7 @@ describe('buildCandidates', () => {
 		}
 	];
 
-	const { candidates, undated } = buildCandidates({
+	const candidates = buildCandidates({
 		items: new Map(items),
 		entries: [
 			entry('Q1', 'P585', { sitelinks: 50 }),
@@ -89,15 +89,15 @@ describe('buildCandidates', () => {
 		);
 	});
 
-	it('lists items without any date as undated', () => {
-		const result = buildCandidates({
-			items: new Map([['Q9', { area: 'history', wikipediaTitle: 'Nine' }]]),
-			entries: [],
-			rejected: {},
-			approved: []
-		});
-		expect(result.undated).toEqual(['Q9']);
-		expect(undated).toEqual([]);
+	it('drops an item without any date', () => {
+		expect(
+			buildCandidates({
+				items: new Map([['Q9', { area: 'history', wikipediaTitle: 'Nine' }]]),
+				entries: [],
+				rejected: {},
+				approved: []
+			})
+		).toEqual([]);
 	});
 
 	it('marks a century date as coarse', () => {

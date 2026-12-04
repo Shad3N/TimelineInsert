@@ -10,7 +10,10 @@ import type { Area } from '@/card-bank/areas';
 import { images } from '@/database/schema/images';
 import type { CardDateSource, DatePrecision, UUID, WikidataId } from '@/types';
 
-/** The card bank. Cards are never deleted; a card that leaves the bank gets `retiredAt`. */
+/**
+ * The card bank. Every card is a Wikidata fact brought in by the import. Cards are never
+ * deleted; a card that leaves the bank gets `retiredAt`.
+ */
 export const cards = sqliteTable(
 	'cards',
 	{
@@ -25,8 +28,10 @@ export const cards = sqliteTable(
 		approximate: integer({ mode: 'boolean' }).notNull().default(false),
 		area: text().$type<Area>().notNull(),
 		sitelinks: integer().notNull().default(0),
-		wikidataItem: text('wikidata_item').$type<WikidataId>(),
-		dateSource: text('date_source', { mode: 'json' }).$type<CardDateSource>(),
+		wikidataItem: text('wikidata_item').$type<WikidataId>().notNull(),
+		dateSource: text('date_source', { mode: 'json' })
+			.$type<CardDateSource>()
+			.notNull(),
 		wikipediaTitle: text('wikipedia_title'),
 		imageId: text('image_id').references(() => images.id),
 		retiredAt: integer('retired_at', { mode: 'timestamp' }),

@@ -21,7 +21,7 @@ The submitted specification ([README](../README.md#špecifikácia)) asks for "pr
 - The puzzle generator, the admin interface and the bulk-import upload in the app. The import script is written so the admin upload can reuse it later.
 - Hierarchical topic tags through "part of" (`P361`) from [docs/spec.md](spec.md#card-bank). One `area` per card for now; tags can be added later as a `card_tags` table.
 - Several cards per Wikidata item. One card per item keeps the bank varied.
-- Hand-made cards. Well-known facts that Wikidata does not date (e.g. Wright Flyer, Homo sapiens) are dropped by the fetch and listed in `data/undated.md`, so an admin can create them by hand later (_our call_).
+- Hand-made cards. Every card comes from a Wikidata fact through the import; facts Wikidata does not date (e.g. Wright Flyer, Homo sapiens) are left out (decided by the team).
 
 ## Anti-goals
 
@@ -83,10 +83,10 @@ The description is hidden while guessing, since Wikidata descriptions often stat
 | `approximate` | integer (boolean) | 0 | shows "c." |
 | `area` | text enum | `history` | see [Areas](#areas) |
 | `sitelinks` | integer | 180 | how well known; difficulty tiers are computed from it later |
-| `wikidata_item` | text, nullable | `Q48314` | null on hand-made cards |
-| `date_source` | text (JSON), nullable | `{"type":"item","property":"P585"}` | `CardDateSource`; with `wikidata_item` a unique key, so a re-import updates instead of duplicating |
+| `wikidata_item` | text | `Q48314` | |
+| `date_source` | text (JSON) | `{"type":"item","property":"P585"}` | `CardDateSource`; with `wikidata_item` a unique key, so a re-import updates instead of duplicating |
 | `wikipedia_title` | text, nullable | `Battle_of_Waterloo` | "Read more" link |
-| `image_id` | text, nullable | | → `images.id`; nullable only for hand-made drafts, every card in the bank has one |
+| `image_id` | text, nullable | | → `images.id`; every card in the bank has one |
 | `retired_at` | integer (timestamp), nullable | | set when the card leaves the bank; the generator skips retired cards |
 | `created_at`, `updated_at` | integer (timestamp) | | |
 
