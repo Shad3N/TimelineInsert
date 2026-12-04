@@ -1,0 +1,125 @@
+{
+	"id": "3e531985-2907-46b6-ac1b-d6328e67ce8c",
+	"theme": {
+		"id": "Q12554",
+		"label": "Medieval"
+	},
+	"era": "medieval",
+	"yearOnly": false,
+	"anchor": {
+		"id": "910c491f-0fe1-4822-9a0b-237bdcfe0e87",
+		"title": "Battle of Hastings takes place",
+		"date": {
+			"year": 1066,
+			"month": 10,
+			"day": 20,
+			"precision": "day",
+			"approximate": false
+		},
+		"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Bayeux_Tapestry_scene57_Harold_death.jpg/960px-Bayeux_Tapestry_scene57_Harold_death.jpg",
+		"image": {
+			"id": "f5db6ab3-b4ab-439a-9c4d-d81e30c15418",
+			"author": "Myrabella",
+			"license": "Public domain",
+			"sourceUrl": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_scene57_Harold_death.jpg",
+			"width": 640,
+			"height": 480
+		}
+	},
+	"hand": [
+		{
+			"id": "e5fc7736-23fc-4af2-8df5-ef489795b00f",
+			"title": "Tang dynasty is founded",
+			"date": {
+				"year": 618,
+				"precision": "year",
+				"approximate": false
+			},
+			"imageSource": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Tang_Dynasty_circa_700_CE.png",
+			"image": {
+				"id": "da63e1a9-cd84-4fc4-9f16-25a8fe52a0fc",
+				"author": "Ian Kiu",
+				"license": "CC BY-SA 3.0",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Tang_Dynasty_circa_700_CE.png",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "a8c3e64f-c5a2-40fb-8ee0-bb76cf756d35",
+			"title": "Crusades begins",
+			"date": {
+				"year": 1095,
+				"precision": "year",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Bataille_de_Damas_%281148%29_-_Fran%C3%A7ais_22495.jpg/960px-Bataille_de_Damas_%281148%29_-_Fran%C3%A7ais_22495.jpg",
+			"image": {
+				"id": "9c0daddd-241b-407d-b724-085128d2e896",
+				"author": "Master of the Roman de Fauvel",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Bataille_de_Damas_(1148)_-_Fran%C3%A7ais_22495.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "e055dfc1-4309-412f-ac35-376daee1530e",
+			"title": "Notre-Dame de Paris is founded",
+			"date": {
+				"year": 1163,
+				"precision": "year",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Notre-Dame_de_Paris_2013-07-24.jpg/960px-Notre-Dame_de_Paris_2013-07-24.jpg",
+			"image": {
+				"id": "33fbe92f-5076-49ad-add9-100c0be70ea5",
+				"author": "P e z i",
+				"license": "CC BY-SA 3.0",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris_2013-07-24.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "e93f1931-3a87-4db6-8386-641b0430b67c",
+			"title": "Ottoman Empire is founded",
+			"date": {
+				"year": 1299,
+				"month": 8,
+				"day": 5,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Rise_of_Ottoman_empire.png/960px-Rise_of_Ottoman_empire.png",
+			"image": {
+				"id": "5af19b43-83a1-413f-a3c1-86ec1fabdfd7",
+				"author": "User6054",
+				"license": "CC0",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Rise_of_Ottoman_empire.png",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "9c2bce6e-63f8-4284-ace4-b1389d9493c8",
+			"title": "Battle of Agincourt takes place",
+			"date": {
+				"year": 1415,
+				"month": 11,
+				"day": 3,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Battle_of_Agincourt%2C_St._Alban%27s_Chronicle_by_Thomas_Walsingham.jpg/960px-Battle_of_Agincourt%2C_St._Alban%27s_Chronicle_by_Thomas_Walsingham.jpg",
+			"image": {
+				"id": "6e660e5e-4a11-4748-a3b0-f3099c072ea6",
+				"author": "Unknown - Ms 6 f.243 Battle of Agincourt, 1415, English with Flemish illuminations, from the 'St. Alban's Chronicle' by Thomas Walsingham (vellum), English School, (15th century)",
+				"license": "Public domain",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Battle_of_Agincourt,_St._Alban%27s_Chronicle_by_Thomas_Walsingham.jpg",
+				"width": 640,
+				"height": 480
+			}
+		}
+	]
+}

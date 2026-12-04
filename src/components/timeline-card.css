@@ -1,0 +1,139 @@
+.timeline-card {
+	--card-colour: var(--color-parchment);
+	--card-ink: var(--color-ink);
+	--card-shadow: 1px 2px 2px rgb(0 0 0 / 0.16);
+	--credit-strip: 7cqw;
+	container-type: inline-size;
+	position: relative;
+	width: var(--card-width, 100%);
+	aspect-ratio: 5 / 7;
+	user-select: none;
+	-webkit-user-select: none;
+
+	& img {
+		-webkit-user-drag: none;
+	}
+}
+
+.timeline-card[data-feedback] {
+	outline: 2px solid var(--color-accent);
+	animation: card-settle 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.timeline-card[data-feedback='correct'] {
+	outline-color: #4a5a2a;
+}
+
+@keyframes card-settle {
+	from {
+		transform: translateY(-8px) scale(1.07);
+	}
+}
+
+.timeline-card-shadow {
+	position: absolute;
+	inset: 0;
+	border-radius: 2px;
+	background: var(--card-colour);
+	filter: drop-shadow(var(--card-shadow));
+}
+
+.timeline-card-body {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border: 1px solid var(--color-rule);
+	border-radius: 2px;
+	font-size: 10.3cqw;
+	background: var(--card-colour);
+	color: var(--card-ink);
+}
+
+.timeline-card:not([data-variant='back']) .timeline-card-body {
+	padding-bottom: var(--credit-strip);
+}
+
+.timeline-card-frame {
+	position: relative;
+	height: 100%;
+}
+
+.timeline-card-content {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+}
+
+.timeline-card-image {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.timeline-card-image img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.timeline-card-caption {
+	padding: 0.3em 0.4em;
+}
+
+.timeline-card-title {
+	font-weight: 700;
+	font-size: 1em;
+	line-height: 1.2;
+}
+
+.timeline-card-credit {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	padding: 0 1cqw;
+	color: color-mix(in srgb, var(--card-ink) 60%, transparent);
+	font-size: 3.6cqw;
+	line-height: var(--credit-strip);
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.timeline-card-year-tab {
+	position: absolute;
+	top: 0;
+	left: 0;
+	padding: 0.2em 0.5em;
+	background: var(--color-ink);
+	color: #fff;
+	line-height: 1.2;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.timeline-card[data-variant='anchor'] .timeline-card-year-tab {
+	background: var(--color-accent);
+}
+
+.timeline-card-back {
+	position: relative;
+	height: 100%;
+	background: var(--color-accent);
+}
+
+.timeline-card-seal {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	width: 44cqw;
+	padding: 6cqw;
+	background: var(--card-colour);
+	color: var(--color-accent);
+}
