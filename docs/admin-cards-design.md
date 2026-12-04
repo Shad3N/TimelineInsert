@@ -135,7 +135,7 @@ What a new card needs (_our call_):
   - re-reads what it needs from the database instead of trusting the client (e.g. the card exists, the fact is not in the bank yet);
   - returns a typed result (`{ ok: true }` or `{ ok: false, fieldErrors | message }`) instead of throwing to the user;
   - calls `revalidatePath` (or cache tags) for the list and the detail;
-  - is marked as the place where the admin check will go (`// TODO: require admin` until authentication exists).
+  - starts with `assertAdminDemoEnabled()` (see [Access in the demo](#access-in-the-demo)), the place where the real admin check will go.
 - **Image change and create** reuse `fetchCommonsImage`, `fetchWithRetry` and `toCardWebp`. These move from `scripts/card-bank/` to a module importable by the app (e.g. `src/card-bank/commons/`), without `server-only` issues for the scripts. An image already stored with the same `commons_file` is reused.
 - **Wikidata search** goes through a server action or a route handler; the browser never calls Wikidata directly.
 
