@@ -4,10 +4,11 @@ import { FillButton } from '@/components/fill-button';
 import { InkCard } from '@/components/ink-card';
 import { InkTable } from '@/components/ink-table';
 import { PaperCard } from '@/components/paper-card';
+import { SlipButton } from '@/components/slip-button';
 import { useUser } from '@/user/use-user';
 
 export default function ProfilePage() {
-	const user = useUser();
+	const { user, logOut } = useUser();
 	if (!user) {
 		return (
 			<div className="flex flex-col gap-8">
@@ -40,10 +41,11 @@ export default function ProfilePage() {
 
 	return (
 		<div className="flex flex-col gap-8">
-			<header>
+			<header className="flex flex-wrap items-end justify-between gap-4">
 				<h1 className="font-display text-4xl">
 					{user.displayName}&apos;s archive of days
 				</h1>
+				<SlipButton onClick={logOut}>Log out</SlipButton>
 			</header>
 
 			<ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">

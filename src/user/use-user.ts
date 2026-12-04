@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 const mockUser = {
 	displayName: 'Ada',
 	stats: {
@@ -35,6 +37,12 @@ const mockUser = {
 
 type User = typeof mockUser;
 
-export function useUser(): User | null {
-	return mockUser;
+export function useUser() {
+	const [user, setUser] = useState<User | null>(mockUser);
+
+	function logOut() {
+		setUser(null);
+	}
+
+	return { user, logOut };
 }
