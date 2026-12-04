@@ -94,12 +94,64 @@ describe('importBank', () => {
 		await importBank(database, input, fakeDependencies());
 		const dependencies = fakeDependencies();
 
+		const before = await database.select().from(cards);
+
 		const summary = await importBank(database, input, dependencies);
 
-		expect(summary).toMatchObject({ inserted: 0, updated: 2, retired: 0 });
+		expect(summary).toMatchObject({
+			inserted: 0,
+			updated: 0,
+			unchanged: 2,
+			retired: 0
+		});
 		expect(dependencies.fetchImage).not.toHaveBeenCalled();
 		expect(await database.select().from(images)).toHaveLength(2);
-		expect(await database.select().from(cards)).toHaveLength(2);
+		expect(await database.select().from(cards)).toEqual(before);
+	});
+
+	it('updates only the cards that changed', async () => {
+		const database = await createTestDatabase();
+		await importBank(
+			database,
+			[bankCard('Q1'), bankCard('Q2')],
+			fakeDependencies()
+		);
+
+		const summary = await importBank(
+			database,
+			[{ ...bankCard('Q1'), title: 'Renamed' }, bankCard('Q2')],
+			fakeDependencies()
+		);
+
+		expect(summary).toMatchObject({ inserted: 0, updated: 1, unchanged: 1 });
+		const [row] = await database
+			.select()
+			.from(cards)
+			.where(eq(cards.wikidataItem, 'Q1'));
+		expect(row?.title).toBe('Renamed');
+	});
+
+	it('counts a retired card that returns as updated', async () => {
+		const database = await createTestDatabase();
+		await importBank(
+			database,
+			[bankCard('Q1'), bankCard('Q2')],
+			fakeDependencies()
+		);
+		await importBank(database, [bankCard('Q1')], fakeDependencies());
+
+		const summary = await importBank(
+			database,
+			[bankCard('Q1'), bankCard('Q2')],
+			fakeDependencies()
+		);
+
+		expect(summary).toMatchObject({ updated: 1, unchanged: 1 });
+		const [row] = await database
+			.select()
+			.from(cards)
+			.where(eq(cards.wikidataItem, 'Q2'));
+		expect(row?.retiredAt).toBeNull();
 	});
 
 	it('skips a card whose image is not free', async () => {

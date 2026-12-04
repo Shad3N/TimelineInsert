@@ -25,9 +25,28 @@ export type ImportDependencies = {
 export type ImportSummary = {
 	inserted: number;
 	updated: number;
+	/** Cards already stored exactly as the file and Wikidata give them; nothing is written. */
+	unchanged: number;
 	retired: number;
 	skipped: { item: WikidataId; reason: string }[];
 };
+
+type CardValues = Omit<
+	typeof cards.$inferInsert,
+	'id' | 'createdAt' | 'updatedAt'
+>;
+
+/** Whether a stored card already holds every value the import would write. */
+function isUnchanged(
+	stored: typeof cards.$inferSelect,
+	values: CardValues
+): boolean {
+	return Object.entries(values).every(([column, value]) =>
+		column === 'dateSource'
+			? JSON.stringify(stored.dateSource) === JSON.stringify(value)
+			: stored[column as keyof CardValues] === value
+	);
+}
 
 /** At most this many image downloads run at once, as Wikimedia asks. */
 const parallelDownloads = 2;
@@ -55,18 +74,13 @@ export async function importBank(
 	bankCards: readonly BankCard[],
 	dependencies: ImportDependencies
 ): Promise<ImportSummary> {
-	const storedCards = await database
-		.select({
-			id: cards.id,
-			retiredAt: cards.retiredAt,
-			wikidataItem: cards.wikidataItem
-		})
-		.from(cards);
+	const storedCards = await database.select().from(cards);
 	const plan = planImport(bankCards, storedCards);
-	const storedIds = new Set(storedCards.map(card => card.id));
+	const storedById = new Map(storedCards.map(card => [card.id, card]));
 	const summary: ImportSummary = {
 		inserted: 0,
 		updated: 0,
+		unchanged: 0,
 		retired: 0,
 		skipped: []
 	};
@@ -140,7 +154,7 @@ export async function importBank(
 			continue;
 		}
 		const id = cardIdFor(card.wikidataItem, card.dateSource);
-		const values = {
+		const values: CardValues = {
 			title: card.title,
 			description: entry.description,
 			year: entry.date.year,
@@ -156,7 +170,10 @@ export async function importBank(
 			imageId,
 			retiredAt: null
 		};
-		if (storedIds.has(id)) {
+		const stored = storedById.get(id);
+		if (stored && isUnchanged(stored, values)) {
+			summary.unchanged++;
+		} else if (stored) {
 			await database
 				.update(cards)
 				.set({ ...values, updatedAt: new Date() })
