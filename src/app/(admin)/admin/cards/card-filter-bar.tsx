@@ -57,14 +57,23 @@ function FilterSelect({
 }
 
 /**
- * Filters of the card list; every change is written to the URL. The parent remounts it when
- * the search in the URL changes (Back, links), so the search box follows the URL.
+ * Filters of the card list; every change is written to the URL. The search box follows the
+ * URL when its search changes from elsewhere (Back, Forward, links) without losing focus.
  */
 export function CardFilterBar({ filters }: { filters: CardFilters }) {
 	const router = useRouter();
 	const pathname = usePathname();
 	const [isPending, startTransition] = useTransition();
 	const [query, setQuery] = useState(filters.q);
+	const [searchInUrl, setSearchInUrl] = useState(filters.q);
+	if (filters.q !== searchInUrl) {
+		// Adjusting state while rendering: the URL's search changed, so the box follows it
+		// unless it already shows that search (the change came from the box itself).
+		setSearchInUrl(filters.q);
+		if (normalizeSearch(query) !== filters.q) {
+			setQuery(filters.q);
+		}
+	}
 
 	function apply(change: Partial<CardFilters>) {
 		const search = cardFiltersToSearch({ ...filters, ...change, page: 1 });
@@ -78,7 +87,8 @@ export function CardFilterBar({ filters }: { filters: CardFilters }) {
 		}
 		const timer = setTimeout(() => apply({ q }), searchDelayMilliseconds);
 		return () => clearTimeout(timer);
-	});
+		// oxlint-disable-next-line react-hooks/exhaustive-deps -- `apply` reads the same `filters`
+	}, [query, filters]);
 
 	const anyOption = { value: '', label: 'Any' };
 	return (

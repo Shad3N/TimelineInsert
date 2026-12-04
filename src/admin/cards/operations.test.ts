@@ -74,6 +74,41 @@ describe('updateCardOperation', () => {
 		expect((await stored())?.title).toBe('Old title');
 	});
 
+	it('refuses a file name that is only the File: prefix', async () => {
+		const result = await updateCardOperation(
+			database,
+			id,
+			{ title: 'New', area: 'history', commonsFile: 'File:' },
+			keepImage
+		);
+		expect(result.ok === false && result.fieldErrors?.commonsFile).toBe(
+			'Enter a Wikimedia Commons file name'
+		);
+	});
+
+	it('refuses characters a Commons file name cannot have', async () => {
+		const result = await updateCardOperation(
+			database,
+			id,
+			{ title: 'New', area: 'history', commonsFile: 'A.jpg|File:B.jpg' },
+			keepImage
+		);
+		expect(result.ok === false && result.fieldErrors?.commonsFile).toBeTruthy();
+	});
+
+	it('strips the File: prefix and spaces around the name', async () => {
+		const storeImage = vi.fn(async (): Promise<StoredImage> => ({
+			imageId: imageB
+		}));
+		await updateCardOperation(
+			database,
+			id,
+			{ title: 'Old title', area: 'history', commonsFile: 'File:  B.jpg ' },
+			storeImage
+		);
+		expect(storeImage).toHaveBeenCalledWith(database, 'B.jpg');
+	});
+
 	it('refuses an unknown area', async () => {
 		const result = await updateCardOperation(
 			database,

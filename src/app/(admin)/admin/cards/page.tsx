@@ -13,8 +13,7 @@ async function FilterBar({
 }: {
 	searchParams: PageProps<'/admin/cards'>['searchParams'];
 }) {
-	const filters = parseCardFilters(await searchParams);
-	return <CardFilterBar key={filters.q} filters={filters} />;
+	return <CardFilterBar filters={parseCardFilters(await searchParams)} />;
 }
 
 export default function CardsPage({ searchParams }: PageProps<'/admin/cards'>) {

@@ -13,22 +13,31 @@ import { images } from '@/database/schema';
 import type { AppDatabase } from '@/database/test-database';
 import type { UUID } from '@/types';
 
+export type RetryPolicy = Parameters<typeof runWithRetry>[1];
+
+/**
+ * Retry policy for downloads during a request: one attempt, so an admin waits seconds, not
+ * minutes. The import script passes the long default policy of `runWithRetry` instead.
+ */
+export const requestRetryPolicy: RetryPolicy = { attempts: 1 };
+
 /**
  * Downloads a Commons file with its credit and converts it to the card WebP.
  *
  * @returns `null` when the file is not freely licensed or does not exist.
  */
 export async function downloadCardImage(
-	file: string
+	file: string,
+	retry: RetryPolicy = requestRetryPolicy
 ): Promise<{ image: CommonsImage; webp: Buffer } | null> {
-	const image = await runWithRetry(() => fetchCommonsImage(file));
+	const image = await runWithRetry(() => fetchCommonsImage(file), retry);
 	if (!image) {
 		return null;
 	}
 	const webp = await runWithRetry(async () => {
 		const response = await fetchWithRetry(image.thumbUrl);
 		return await toCardWebp(Buffer.from(await response.arrayBuffer()));
-	});
+	}, retry);
 	return { image, webp };
 }
 
@@ -43,7 +52,8 @@ export type StoredImage =
 export async function storeCardImage(
 	database: AppDatabase,
 	file: string,
-	download: typeof downloadCardImage = downloadCardImage
+	download: (file: string) => ReturnType<typeof downloadCardImage> = file =>
+		downloadCardImage(file)
 ): Promise<StoredImage> {
 	const [existing] = await database
 		.select({ id: images.id })

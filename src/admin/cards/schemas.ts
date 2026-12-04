@@ -14,9 +14,21 @@ export const cardEditSchema = z.object({
 	area: z.enum(areas, 'Choose an area'),
 	commonsFile: z
 		.string()
-		.trim()
-		.min(1, 'Enter a Wikimedia Commons file name')
-		.transform(file => file.replace(/^File:/i, ''))
+		.transform(file =>
+			file
+				.trim()
+				.replace(/^File:/i, '')
+				.trim()
+		)
+		.pipe(
+			z
+				.string()
+				.min(1, 'Enter a Wikimedia Commons file name')
+				.regex(
+					/^[^#<>[\]{}|]+$/,
+					'A Commons file name cannot contain # < > [ ] { } or |'
+				)
+		)
 });
 
 export type CardEditInput = z.input<typeof cardEditSchema>;

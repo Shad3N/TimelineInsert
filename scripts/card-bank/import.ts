@@ -31,7 +31,8 @@ async function fetchEntries(items: WikidataId[]): Promise<CatalogueEntry[]> {
 let downloaded = 0;
 
 async function fetchImage(file: string) {
-	const result = await downloadCardImage(file);
+	// The batch import can wait: Wikimedia's throttling is retried with long pauses.
+	const result = await downloadCardImage(file, {});
 	if (!result) {
 		return null;
 	}

@@ -1,6 +1,6 @@
 # Card admin: design
 
-Status: approved design, pending implementation. Builds on [card-bank-design.md](card-bank-design.md).
+Status: implemented on `feat/admin-cards`. Builds on [card-bank-design.md](card-bank-design.md).
 
 ## Intent
 
@@ -59,7 +59,7 @@ The demo fails, even if it works, if:
 Decided by the user: the panel is **off unless an environment flag turns it on**.
 
 - `ADMIN_DEMO_ENABLED=true` turns the panel on. It is set in the local `.env` and documented in `.env.example`; it is not set on Vercel until authentication exists.
-- When the flag is not `true`, every `/admin/cards` page answers 404 (`notFound()` in the admin layout) and every card server action refuses before doing anything. The check lives in one helper, `assertAdminDemoEnabled()`, called from the layout and from each action, so the later admin check replaces it in one place.
+- When the flag is not `true`, every `/admin/cards` page answers a real 404 from `src/proxy.ts` (matcher `/admin/cards/:path*`, so other `/admin` pages of the team are not affected), the card admin layout renders the not-found page as a second line of defence, and every card server action refuses before doing anything. The action check lives in one helper, `assertAdminDemoEnabled()`, so the later admin check replaces it in one place.
 
 ## Source of truth
 
@@ -149,7 +149,7 @@ The panel uses the team's ink components from `feat/components` (`InkTable`, `In
 ## Testing
 
 - Unit tests (vitest) for: the zod schemas, the filter-parsing of `searchParams`, the era boundaries, the date formatting, the import's seed behaviour (admin fields untouched, nothing retired), and each server action against `createTestDatabase()` with Wikimedia calls faked.
-- A short manual check in the browser: filter, page, edit a title, retire and restore, add a card.
+- A short manual check in the browser: filter, page, edit a title, retire and restore.
 
 ## Left to the builder
 

@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { storeCardImage } from '@/card-bank/commons/store-image';
+import {
+	downloadCardImage,
+	storeCardImage
+} from '@/card-bank/commons/store-image';
 import { images } from '@/database/schema';
 import { createTestDatabase } from '@/database/test-database';
 
@@ -56,5 +59,43 @@ describe('storeCardImage', () => {
 			throw new Error('ECONNRESET');
 		});
 		expect(result).toEqual({ error: 'download-failed' });
+	});
+});
+
+describe('downloadCardImage', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it('gives up at once when asked for a single attempt', async () => {
+		const fetchMock = vi.fn(async (url: string) =>
+			url.includes('commons.wikimedia.org')
+				? new Response(
+						JSON.stringify({
+							query: {
+								pages: [
+									{
+										imageinfo: [
+											{
+												thumburl: 'https://upload.example/A.jpg',
+												descriptionurl: 'https://commons.example/A.jpg',
+												extmetadata: {
+													LicenseShortName: { value: 'Public domain' }
+												}
+											}
+										]
+									}
+								]
+							}
+						})
+					)
+				: new Response('', { status: 404 })
+		);
+		vi.stubGlobal('fetch', fetchMock);
+
+		await expect(downloadCardImage('A.jpg', { attempts: 1 })).rejects.toThrow(
+			/404/
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 });
