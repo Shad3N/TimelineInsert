@@ -11,10 +11,9 @@ The team decided that an admin is an ordinary user with an extra section for man
 
 ## Goals
 
-- CRUD over cards in the database:
+- Managing the cards in the database (read, update, delete; no create):
   - **Read:** a filterable, sortable, paged list, and a detail of each card shown as in the game.
   - **Update:** title, area and image of a card.
-  - **Create:** add a card from a Wikidata fact.
   - **Delete:** retire a card, and restore it. There are no puzzle tables yet, so retiring checks no references; a `TODO` marks where a check against scheduled puzzles goes (_our call_).
 - The database is the source of truth for cards from now on (see [Source of truth](#source-of-truth)).
 - Built the way the course teaches (see [Course practices](#course-practices)).
@@ -27,6 +26,7 @@ The team decided that an admin is an ordinary user with an extra section for man
 - Hand-made cards without a Wikidata item (decided by the team; every card is a Wikidata fact).
 - Admin of daily challenges and players.
 - Bulk import from an uploaded file.
+- Adding cards in the panel (new cards come through the script and the import).
 
 ## Anti-goals
 
@@ -80,7 +80,7 @@ All pages live under `src/app/admin/cards/`, inside a route group with an admin 
 ### List: `/admin/cards`
 
 ```
-/admin/cards                                 [+ Add card]
+/admin/cards
 ┌───────────────────────────────────────────────────────┐
 │ Search [________]  Area [History ▾]  Era [Any ▾]       │
 │ Status [Active ▾]  Sort [Sitelinks ▾]                  │
@@ -112,32 +112,20 @@ All pages live under `src/app/admin/cards/`, inside a route group with an admin 
 - Actions: **Save**, **Retire** / **Restore** (with a confirmation dialog), **Back to list** keeping the list's filters.
 - `notFound()` for an unknown id or a malformed id.
 
-### Create: `/admin/cards/new`
+### No create form
 
-1. **Search Wikidata** by name (MediaWiki `wbsearchentities` on wikidata.org, English, ~10 results with label and description).
-2. **Pick a date:** the item's dated facts are loaded with the existing `buildItemsDateQuery` + `parseCatalogueRows` and listed with the default title for each; facts already in the bank are marked and cannot be picked again.
-3. **Preview and adjust:** title (pre-filled from the template), area, Commons image (pre-filled from `P18`; required).
-4. **Save:** downloads the image, converts it, inserts the card with `id = cardIdFor(item, dateSource)` and redirects to its detail.
-
-An item without any dated fact or without any image shows a clear message instead of the next step.
-
-What a new card needs (_our call_):
-- a date of any precision; facts coarser than a year are allowed but marked, and the step shows the bank's current share of coarse cards against the ~10 % cap;
-- an image (required);
-- the description may be missing (the column is nullable; the detail shows none);
-- the English Wikipedia title is looked up from the item's `enwiki` sitelink in the same Wikidata request; it may be missing.
+Decided by the user: the panel does not add cards. New cards come the way the bank was built: a script fetches candidates, they are reviewed, approved cards go into a JSON file (`data/cards.json`), and `pnpm cards:import` inserts them. Adding a create form later can reuse the same operations.
 
 ## Server side
 
 - **Reads:** server components query Drizzle directly (no API route for the panel's own data). Query functions live in `src/admin/cards/queries.ts`.
-- **Writes:** server actions in `src/admin/cards/actions.ts`, one per operation: `updateCard`, `retireCard`, `restoreCard`, `createCard`. Each:
+- **Writes:** server actions in `src/admin/cards/actions.ts`, one per operation: `updateCard`, `retireCard`, `restoreCard`. Each:
   - validates its input with a zod schema shared with the form;
   - re-reads what it needs from the database instead of trusting the client (e.g. the card exists, the fact is not in the bank yet);
   - returns a typed result (`{ ok: true }` or `{ ok: false, fieldErrors | message }`) instead of throwing to the user;
   - calls `revalidatePath` (or cache tags) for the list and the detail;
   - starts with `assertAdminDemoEnabled()` (see [Access in the demo](#access-in-the-demo)), the place where the real admin check will go.
-- **Image change and create** reuse `fetchCommonsImage`, `fetchWithRetry` and `toCardWebp`. These move from `scripts/card-bank/` to a module importable by the app (e.g. `src/card-bank/commons/`), without `server-only` issues for the scripts. An image already stored with the same `commons_file` is reused.
-- **Wikidata search** goes through a server action or a route handler; the browser never calls Wikidata directly.
+- **Image change** reuses `fetchCommonsImage`, `fetchWithRetry` and `toCardWebp`. These move from `scripts/card-bank/` to a module importable by the app (e.g. `src/card-bank/commons/`), without `server-only` issues for the scripts. An image already stored with the same `commons_file` is reused.
 
 ## Course practices
 
@@ -147,7 +135,7 @@ What a new card needs (_our call_):
 | `params` / `searchParams` as promises, `notFound()` (L7) | list filters, detail page |
 | `loading.tsx`, `Suspense`, streaming (L8) | list and detail |
 | Server actions with zod validation, revalidation (L9) | all writes |
-| React Hook Form + zod resolver, controlled ink inputs (L6) | edit and create forms |
+| React Hook Form + zod resolver, controlled ink inputs (L6) | edit form |
 | Drizzle queries, migrations (L9) | queries, any schema change |
 | Metadata (L7) | page titles, `noindex` on admin pages |
 | Colocation and route groups (L7) | `src/app/(admin)/admin/cards/…` |
@@ -168,5 +156,4 @@ The panel uses the team's ink components from `feat/components` (`InkTable`, `In
 - Exact component split of the pages and the filter bar.
 - Debounce time of the search box.
 - Whether revalidation uses paths or cache tags.
-- How the Wikidata search is exposed (server action or route handler).
 - Visual details within the ink style.
