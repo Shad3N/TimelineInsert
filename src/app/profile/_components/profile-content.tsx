@@ -23,12 +23,14 @@ export function ProfileContent(props: ProfileContentProps) {
 	const achievements =
 		user?.achievements ?? Array.from({ length: 3 }, () => null);
 	const historyRows: ReactNode[][] = user
-		? user.history.map(game => [
-				game.date,
-				game.puzzle,
-				game.moves,
-				game.mistakes
-			])
+		? user.playedGames
+				.slice(0, 4)
+				.map(game => [
+					formatShortDate(game.date),
+					game.puzzle,
+					game.moves,
+					game.mistakes
+				])
 		: Array.from({ length: 4 }, () => [
 				<SkeletonBlock key="date" className="h-4 w-12" />,
 				<SkeletonBlock key="puzzle" className="h-4 w-24" />,
@@ -97,7 +99,7 @@ export function ProfileContent(props: ProfileContentProps) {
 			</PaperCard>
 
 			<PaperCard>
-				<h2 className="font-display mb-4 text-2xl">History</h2>
+				<h2 className="font-display mb-4 text-2xl">Recent games</h2>
 				<InkTable
 					columns={['Date', 'Puzzle', 'Moves', 'Mistakes']}
 					rows={historyRows}
@@ -105,6 +107,14 @@ export function ProfileContent(props: ProfileContentProps) {
 			</PaperCard>
 		</div>
 	);
+}
+
+function formatShortDate(date: string) {
+	return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', {
+		day: 'numeric',
+		month: 'short',
+		timeZone: 'UTC'
+	});
 }
 
 function SkeletonBlock({ className }: { className: string }) {

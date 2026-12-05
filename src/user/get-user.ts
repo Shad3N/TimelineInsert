@@ -3,6 +3,26 @@ import { cookies } from 'next/headers';
 
 export const mockSessionCookie = 'timeline-insert-mock-session';
 
+const mockGamesEndDate = '2026-12-05';
+const missedDays = new Set([6, 18, 23, 27, 30, 31]);
+const playedGames = Array.from({ length: 33 }, (_, daysAgo) => daysAgo)
+	.filter(daysAgo => !missedDays.has(daysAgo))
+	.map(daysAgo => {
+		const date = new Date(`${mockGamesEndDate}T12:00:00Z`);
+		date.setUTCDate(date.getUTCDate() - daysAgo);
+		return {
+			date: date.toISOString().slice(0, 10),
+			puzzle:
+				daysAgo === 3
+					? 'Weekly · Civil War'
+					: daysAgo === 9
+						? 'Archive · 14 Nov'
+						: 'Daily',
+			moves: 8 + ((daysAgo * 3) % 7),
+			mistakes: (daysAgo * 7 + Math.floor(daysAgo / 3)) % 5
+		};
+	});
+
 const mockUser = {
 	displayName: 'Ada',
 	stats: {
@@ -28,12 +48,7 @@ const mockUser = {
 			earnedOn: '2 Dec'
 		}
 	],
-	history: [
-		{ date: '3 Dec', puzzle: 'Daily', moves: 9, mistakes: 1 },
-		{ date: '2 Dec', puzzle: 'Daily', moves: 8, mistakes: 0 },
-		{ date: '1 Dec', puzzle: 'Archive · 14 Nov', moves: 12, mistakes: 3 },
-		{ date: '30 Nov', puzzle: 'Weekly · Civil War', moves: 15, mistakes: 2 }
-	]
+	playedGames
 };
 
 export type UserProfile = typeof mockUser;
