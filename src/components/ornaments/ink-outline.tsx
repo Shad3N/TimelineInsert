@@ -26,7 +26,7 @@ export function InkOutline({
 				aria-hidden="true"
 				viewBox="0 0 100 100"
 				preserveAspectRatio="none"
-				className="absolute inset-0 size-full overflow-visible"
+				className="pointer-events-none absolute inset-0 size-full overflow-visible"
 			>
 				<path
 					d="M0.6 0.9 Q35 0.5 68 0.8 T99.4 0.7 Q99.7 36 99.3 66 T99.4 99.3 Q62 99.6 31 99.3 T0.6 99.4 Q0.4 64 0.7 33 T0.6 0.9"
