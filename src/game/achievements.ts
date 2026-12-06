@@ -18,7 +18,8 @@ export type Achievement = {
 	rarity: Rarity;
 };
 
-// TODO(backend): Serve the achievements from the database with their icon and rarity.
+// TODO(backend): Serve the achievements from the database with their icon and
+//   rarity.
 export const achievements = {
 	'first-steps': {
 		title: 'First steps',

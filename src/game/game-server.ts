@@ -11,13 +11,17 @@ import type { GameKind } from './types';
 
 const serverDelayMilliseconds = 500;
 
-// TODO(backend): Replace with the puzzle schedule: the daily puzzle of today and the weekly puzzle of this week, loaded from the database.
+// TODO(backend): Replace with the puzzle schedule: the daily puzzle of today
+//   and the weekly puzzle of this week, loaded from the database.
 const puzzleIdByKind: Record<Exclude<GameKind, 'archive'>, UUID> = {
 	daily: mockPuzzleIdByEra.medieval,
 	weekly: mockPuzzleIdByEra['early-modern']
 };
 
-// TODO(backend): Replace this in-memory map with the database. A game must be persisted per player and survive a server restart: every placement with its gap, result and time, the start and finish times, the drawn card and the tries per card.
+// TODO(backend): Replace this in-memory map with the database. A game must be
+//   persisted per player and survive a server restart: every placement with its
+//   gap, result and time, the start and finish times, the drawn card with the
+//   time it was drawn, and the tries per card.
 const globalForStores = globalThis as typeof globalThis & {
 	gameStoreByKey?: Map<string, GameStore>;
 };
@@ -54,6 +58,7 @@ export async function openPlayerStore() {
 
 /** The puzzle of the game `kind` with the progress of the player making the request. */
 export async function loadGame(kind: keyof typeof puzzleIdByKind) {
-	// TODO(backend): Load the puzzle (theme and cards) and the player's saved game: placements, mistakes, start time, finish time and the drawn card.
+	// TODO(backend): Load the puzzle (theme and cards) and the player's saved
+	//   game: placements, mistakes, start time, finish time and the drawn card.
 	return await getUserGame(puzzleIdByKind[kind], await readPlayerStore());
 }

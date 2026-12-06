@@ -98,7 +98,8 @@ export async function setRetiredOperation(
 	if (!card) {
 		return notFound;
 	}
-	// TODO: once puzzles exist, refuse or warn when the card is in a scheduled puzzle.
+	// TODO: once puzzles exist, refuse or warn when the card is in a scheduled
+	//   puzzle.
 	await database
 		.update(cards)
 		.set({ retiredAt: retired ? new Date() : null, updatedAt: new Date() })

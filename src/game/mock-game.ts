@@ -49,7 +49,9 @@ export const mockPuzzleIdByEra = {
 	'contemporary': contemporaryPuzzle.id
 } as Record<Era, UUID>;
 
-// TODO(backend): The backend computes the level from how close the card dates are in their own scale and how well known the cards are, and sends only the level.
+// TODO(backend): The backend computes the level from how close the card dates
+//   are in their own scale and how well known the cards are, and sends only the
+//   level.
 const difficultyByPuzzleId = {
 	[ancientPuzzle.id]: 'easy',
 	[medievalPuzzle.id]: 'hard',
@@ -503,7 +505,8 @@ export async function getEndScreenStats(
 	);
 	const durationMilliseconds = finishedAt - startedAt;
 	const mistakeCount = mistakenCardIds.size;
-	// TODO(backend): Work out which achievements this game earned, save them for the player and send only the new ones.
+	// TODO(backend): Work out which achievements this game earned, save them
+	//   for the player and send only the new ones.
 	const earnedAchievementIds: AchievementId[] = [
 		...(mistakeCount === 0 ? (['flawless'] as const) : []),
 		...(durationMilliseconds < swiftDurationMilliseconds
@@ -528,6 +531,9 @@ export async function getEndScreenStats(
 			durationMilliseconds,
 			averageMillisecondsPerCard: durationMilliseconds / puzzle.hand.length
 		},
+		// TODO(backend): Load the signed-in player's current and best daily
+		//   streak from their saved games; serve null for a player who is not
+		//   signed in.
 		streak: store.isSignedIn ? mockStreak : null,
 		earnedAchievementIds,
 		players: compareWithPlayers(
