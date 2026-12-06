@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 
 import { TearShade } from '@/components/ornaments/strokes/tear-shade';
 import { Arrowhead } from '@/components/ornaments/symbols/arrowhead';
@@ -90,7 +91,7 @@ function TimelineRule() {
 	);
 }
 
-export function AppHeader() {
+export function AppHeader({ account }: { account?: ReactNode }) {
 	const pathname = usePathname();
 	const isActive = (href: string) =>
 		href === '/'
@@ -126,6 +127,7 @@ export function AppHeader() {
 							);
 						})}
 					</nav>
+					{account}
 				</div>
 				<TimelineRule />
 				<TornEdgeShade />

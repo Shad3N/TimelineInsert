@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 
 import { bodyFont, titleFont } from '@/app/fonts';
 import { AppHeader } from '@/components/app-header';
+import { AccountNavigation } from '@/components/auth/account-navigation';
 import { CookieDialog } from '@/components/game/cookie-dialog';
 import { CookieSettingsLink } from '@/components/game/cookie-settings-link';
 import { AncientGradientMap } from '@/components/ornaments/strokes/ancient-gradient-map';
@@ -21,7 +23,15 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 		>
 			<body className="flex min-h-full flex-col overflow-x-clip">
 				<AncientGradientMap />
-				<AppHeader />
+				<Suspense>
+					<AppHeader
+						account={
+							<Suspense>
+								<AccountNavigation />
+							</Suspense>
+						}
+					/>
+				</Suspense>
 				<InkToaster />
 				<CookieDialog />
 				<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-16">

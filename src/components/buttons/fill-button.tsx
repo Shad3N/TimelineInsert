@@ -1,3 +1,5 @@
+'use client';
+
 import { AnimatePresence, type HTMLMotionProps, motion } from 'motion/react';
 import type { FocusEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { useState } from 'react';

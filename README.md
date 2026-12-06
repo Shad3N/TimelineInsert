@@ -65,11 +65,60 @@ Tímový projekt na predmet PV247 TypeScript Full-Stack Web Development. Nižši
 
 Projekt používa Next.js 16, React 19, TypeScript, Tailwind CSS 4, Drizzle ORM s databázou Turso a pnpm.
 
+### Lokálne spustenie
+
+V koreňovom priečinku projektu nainštaluj závislosti a vytvor si súbor `.env` zo šablóny, ak ho ešte nemáš:
+
 ```bash
 pnpm install
-cp .env.example .env   # doplň prístupové údaje k databáze
-pnpm dev               # http://localhost:3000
+cp .env.example .env
 ```
+
+V PowerShelli použi `Copy-Item .env.example .env` namiesto `cp`. Vygeneruj tajný kľúč:
+
+```bash
+node -p "require('node:crypto').randomBytes(32).toString('base64')"
+```
+
+Pre bezpečný lokálny test nastav v `.env` nasledujúce hodnoty. Databáza bude v súbore vedľa priečinka repozitára a nepotrebuje bežiaci server Turso.
+
+```dotenv
+DATABASE_URL=file:../timelineinsert-auth-local.db
+AUTH_TOKEN=
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=
+OWNER_USER_ID=
+```
+
+- `DATABASE_URL` je povinná adresa databázy. Túto lokálnu adresu použi aj pri migrácii, aby sa zmeny nedostali do zdieľanej databázy.
+- `AUTH_TOKEN` je potrebný pre Turso Cloud. Pri lokálnom súbore ho nechaj prázdny.
+- `BETTER_AUTH_URL` je povinná základná adresa aplikácie. V prehliadači použi rovnaký protokol, hostiteľa a port.
+- `BETTER_AUTH_SECRET` je povinný tajný kľúč pre Better Auth. Vlož výstup z príkazu vyššie a súbor `.env` nepridávaj do Gitu.
+- `OWNER_USER_ID` je voliteľné ID registrovaného účtu vlastníka. Pri prvom spustení ho nechaj prázdne.
+
+Pred migráciou nastav lokálnu adresu aj v termináli, z ktorého spustíš Drizzle a Next.js:
+
+```bash
+export DATABASE_URL=file:../timelineinsert-auth-local.db
+pnpm run database:migrate
+pnpm dev
+```
+
+V PowerShelli:
+
+```powershell
+$env:DATABASE_URL = 'file:../timelineinsert-auth-local.db'
+pnpm run database:migrate
+pnpm dev
+```
+
+### Test správy používateľov
+
+1. Na [stránke prihlásenia](http://localhost:3000/sign-in) vyber **Create an account** a zaregistruj účet vlastníka.
+2. V rovnakom prehliadači otvor [aktuálnu reláciu](http://localhost:3000/api/auth/get-session) a skopíruj hodnotu `user.id` do `OWNER_USER_ID` v súbore `.env`. Reštartuj `pnpm dev` s rovnakou databázou a tajným kľúčom.
+3. Ako vlastník otvor [správu rolí](http://localhost:3000/admin/roles) cez **Manage roles**. V druhom profile prehliadača alebo anonymnom okne zaregistruj iný účet a over, že tento účet stránku rolí nevidí.
+4. V relácii vlastníka klikni pri druhom účte na **Grant admin**. V druhom prehliadači obnov stránku `/admin/roles`. Správca vidí zobrazované mená a roly, e-mailové adresy a ovládanie rolí vidí iba vlastník.
+5. Ako vlastník klikni pri druhom účte na **Revoke admin**. Po ďalšom obnovení stránky druhý účet stratí prístup aj bez odhlásenia.
 
 Ďalšie príkazy:
 
