@@ -1,3 +1,5 @@
+import { GamePage } from '@/app/game-page';
+
 export default function WeeklyPage() {
-	return null;
+	return <GamePage kind="weekly" />;
 }

@@ -4,10 +4,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { Arrowhead } from '@/components/ornaments/arrowhead';
-import { PointerTriangle } from '@/components/ornaments/pointer-triangle';
-import { TearShade } from '@/components/ornaments/tear-shade';
-import { TimelineGlyph } from '@/components/ornaments/timeline-glyph';
+import { TearShade } from '@/components/ornaments/strokes/tear-shade';
+import { Arrowhead } from '@/components/ornaments/symbols/arrowhead';
+import { PointerTriangle } from '@/components/ornaments/symbols/pointer-triangle';
+import { TimelineGlyph } from '@/components/ornaments/symbols/timeline-glyph';
 
 const links = [
 	{ href: '/', label: 'Today' },
@@ -98,8 +98,8 @@ export function AppHeader() {
 			: pathname === href || pathname.startsWith(`${href}/`);
 
 	return (
-		<header className="drop-shadow-lift relative z-10 -mt-6 -ml-4 w-full max-w-6xl origin-top -rotate-[0.6deg] sm:mx-auto sm:w-[calc(100%-3rem)]">
-			<div className="bg-parchment worn-sheet relative bg-[url('/textures/paper-grain.svg')] pt-6 pb-8.5">
+		<header className="drop-shadow-lift relative z-10 -mt-6 -ml-4 w-full origin-top -rotate-[0.6deg] sm:mx-auto sm:w-(--navbar-width)">
+			<div className="bg-parchment worn-sheet relative bg-(image:--texture-paper-grain) pt-6 pb-8.5">
 				<div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 pt-3 pr-4 pl-8 sm:px-6 lg:flex-nowrap lg:pt-0">
 					<Wordmark />
 					<nav className="order-last flex w-full gap-1 pt-2 pl-5 lg:order-none lg:w-auto lg:flex-1 lg:pt-0 lg:pl-0">

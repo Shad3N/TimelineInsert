@@ -1,0 +1,29 @@
+/* The game root: the unit every board size derives from, moving from its playing size to the size that fits the finished timeline inside the navbar's width as --finish-progress runs from 0 to 1. */
+.game {
+	--unit-playing: max(clamp(5rem, 12vw, 8rem), min(13.5dvh, 26vw));
+	--unit-finished: clamp(
+		4.5rem,
+		(var(--navbar-width) - 1rem - (var(--entry-count) + 1) * 1.25rem) /
+			(1.16 * var(--entry-count) + 0.24),
+		var(--unit-playing)
+	);
+	--unit: calc(
+		var(--unit-playing) + (var(--unit-finished) - var(--unit-playing)) *
+			var(--finish-progress)
+	);
+	--hand-card-width: calc(var(--unit) * 1.25);
+	--hand-clearance: 4rem;
+	padding-bottom: calc(
+		(
+				var(--hand-card-width) * 1.65 + var(--unit) * 0.1 -
+					var(--hand-clearance)
+			) *
+			(1 - var(--finish-progress))
+	);
+}
+
+@media (min-width: 40rem) {
+	.game {
+		--hand-clearance: 7rem;
+	}
+}

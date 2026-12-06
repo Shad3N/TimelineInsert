@@ -1,14 +1,11 @@
-import { Fragment, type ReactNode } from 'react';
+import { FillButton } from '@/components/buttons/fill-button';
+import { SlipButton } from '@/components/buttons/slip-button';
+import { StampButton } from '@/components/buttons/stamp-button';
+import { InkCard } from '@/components/surfaces/ink-card';
+import { InkTable } from '@/components/surfaces/ink-table';
+import { PaperCard } from '@/components/surfaces/paper-card';
 
-import { AppHeader } from '@/components/app-header';
-import { FillButton } from '@/components/fill-button';
-import { InkCard } from '@/components/ink-card';
-import { InkTable } from '@/components/ink-table';
-import { TimelineGlyph } from '@/components/ornaments/timeline-glyph';
-import { PaperCard } from '@/components/paper-card';
-import { SlipButton } from '@/components/slip-button';
-import { StampButton } from '@/components/stamp-button';
-
+import { PageShell } from '../../.storybook/page-shell';
 import preview from '../../.storybook/preview';
 
 /**
@@ -19,39 +16,9 @@ import preview from '../../.storybook/preview';
 
 type MockCard = { text: string; date?: string };
 
-/** Mirrors the root layout: header, centred main column and footer. */
-function PageShell({ children }: { children: ReactNode }) {
+function PlacedCard({ card }: { card: MockCard }) {
 	return (
-		<div className="flex min-h-screen flex-col">
-			<AppHeader />
-			<main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-16">
-				{children}
-			</main>
-			<footer className="text-ink-muted self-end p-4 text-xs">
-				Icons by Streamline, licensed CC BY 4.0
-			</footer>
-		</div>
-	);
-}
-
-/** Stand-in for a card image until real Wikimedia images are stored. */
-function ImagePlaceholder() {
-	return (
-		<div className="bg-paper text-rule flex aspect-[4/3] w-full items-center justify-center">
-			<span className="icon-[streamline-freehand--calendar-date] size-10" />
-		</div>
-	);
-}
-
-function PlacedCard({
-	card,
-	highlighted
-}: {
-	card: MockCard;
-	highlighted?: boolean;
-}) {
-	return (
-		<li className={`w-40 shrink-0 ${highlighted ? 'text-accent' : ''}`}>
+		<li className="w-40 shrink-0">
 			<InkCard>
 				<p className="text-2xl">{card.date}</p>
 				<p className="font-sans text-base leading-snug">{card.text}</p>
@@ -60,39 +27,13 @@ function PlacedCard({
 	);
 }
 
-function Gap({ label }: { label: string }) {
-	return (
-		<li className="flex shrink-0 items-center">
-			<button
-				type="button"
-				aria-label={label}
-				className="border-rule text-ink-muted hover:border-accent hover:text-accent font-display flex h-24 w-10 cursor-pointer items-center justify-center border-2 border-dashed text-2xl"
-			>
-				+
-			</button>
-		</li>
-	);
-}
-
-/** A horizontal timeline; with `withGaps` a drop gap sits before, between and after the cards. */
-function Timeline({
-	cards,
-	withGaps = false,
-	highlightIndex
-}: {
-	cards: MockCard[];
-	withGaps?: boolean;
-	highlightIndex?: number;
-}) {
+/** A horizontal row of the cards in time order. */
+function Timeline({ cards }: { cards: MockCard[] }) {
 	return (
 		<div className="relative overflow-x-auto pb-4">
 			<ol className="flex items-center gap-3">
-				{withGaps && <Gap label="Place before the first card" />}
-				{cards.map((card, index) => (
-					<Fragment key={card.text}>
-						<PlacedCard card={card} highlighted={index === highlightIndex} />
-						{withGaps && <Gap label={`Place after ${card.text}`} />}
-					</Fragment>
+				{cards.map(card => (
+					<PlacedCard key={card.text} card={card} />
 				))}
 			</ol>
 		</div>
@@ -109,55 +50,6 @@ function StatusBar({ items }: { items: { label: string; value: string }[] }) {
 				</div>
 			))}
 		</dl>
-	);
-}
-
-const placedCards: MockCard[] = [
-	{ text: 'Great Pyramid of Giza is built', date: 'c. 2560 BC' },
-	{ text: 'Gutenberg prints the Bible', date: '1455' },
-	{ text: 'Storming of the Bastille', date: '1789' }
-];
-
-function TodayInProgress() {
-	return (
-		<PageShell>
-			<div className="flex flex-col gap-8">
-				<header className="flex flex-wrap items-end justify-between gap-4">
-					<div>
-						<p className="text-ink-muted font-display text-sm">
-							Daily puzzle · 3 December
-						</p>
-						<h1 className="font-display text-4xl">Today&apos;s timeline</h1>
-					</div>
-					<StatusBar
-						items={[
-							{ label: 'Card', value: '4 / 8' },
-							{ label: 'Mistakes', value: '1 / 3' },
-							{ label: 'Streak', value: '2' }
-						]}
-					/>
-				</header>
-
-				<section aria-label="Your card" className="mx-auto w-full max-w-xs">
-					<PaperCard raised>
-						<ImagePlaceholder />
-						<p className="font-display mt-4 text-xl">
-							Apollo 11 lands on the Moon
-						</p>
-						<p className="text-ink-muted mt-1 text-sm">
-							Drag it into a gap, or tap a gap.
-						</p>
-					</PaperCard>
-				</section>
-
-				<section aria-label="Timeline" className="flex flex-col gap-2">
-					<div className="text-ink-muted flex items-center gap-2 text-sm">
-						<TimelineGlyph className="h-3 w-5" /> Earlier → later
-					</div>
-					<Timeline cards={placedCards} withGaps highlightIndex={2} />
-				</section>
-			</div>
-		</PageShell>
 	);
 }
 
@@ -256,11 +148,6 @@ function ProfilePage() {
 const meta = preview.meta({
 	title: 'Pages/Mockups',
 	parameters: { layout: 'fullscreen' }
-});
-
-export const GameInProgress = meta.story({
-	render: () => <TodayInProgress />,
-	parameters: { nextjs: { navigation: { pathname: '/' } } }
 });
 
 export const EndScreen = meta.story({

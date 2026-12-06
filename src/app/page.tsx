@@ -1,3 +1,5 @@
+import { GamePage } from '@/app/game-page';
+
 export default function Home() {
-	return null;
+	return <GamePage kind="daily" />;
 }

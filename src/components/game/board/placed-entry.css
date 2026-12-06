@@ -1,0 +1,185 @@
+/* The outline of a slot: the era's card corner rounding grown by the slot margin. */
+.timeline-slot {
+	border-radius: calc(var(--card-radius, 2px) + var(--slot-margin));
+}
+
+.placed-entry {
+	--trace-duration: 0.45s;
+	position: relative;
+}
+
+.placed-entry > .timeline-card {
+	margin: var(--slot-margin);
+}
+
+/* The rejected card is shown by the card flying to the hand, so the one in the slot hides. */
+.placed-entry[data-closing] > .timeline-card {
+	visibility: hidden;
+}
+
+.placed-entry[data-status='pending'] > .timeline-card {
+	animation: card-settle 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* Frames the card with the slot margin, so the slot's own size units equal the card's. */
+.placed-entry-slot {
+	--stroke-colour: var(--color-trace);
+	position: absolute;
+	inset: 0;
+	padding: var(--slot-margin);
+	container-type: size;
+	pointer-events: none;
+
+	&[data-verdict='correct'] {
+		--stroke-colour: var(--color-correct);
+	}
+
+	&[data-verdict='rejected'] {
+		--stroke-colour: var(--color-wrong);
+	}
+}
+
+/* Measures the slot's corner radius; draws nothing. */
+.placed-entry-measure {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+}
+
+/* A drawn line; it keeps its look and only changes colour. */
+.placed-entry-trace {
+	position: absolute;
+	inset: 0;
+
+	&[data-mirrored] {
+		transform: scaleX(-1);
+	}
+
+	& svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		fill: none;
+		stroke: var(--stroke-colour);
+		stroke-width: 2;
+		transition: stroke 0.08s;
+	}
+
+	& path {
+		stroke-dasharray: 1;
+		stroke-dashoffset: 1;
+		animation: trace-draw var(--trace-duration) linear var(--trace-delay, 0s)
+			forwards;
+	}
+
+	.placed-entry-slot[data-phase='hold'] & path {
+		animation:
+			trace-draw var(--trace-duration) linear var(--trace-delay, 0s) forwards,
+			trace-hold 0.5s ease-in-out infinite alternate;
+	}
+}
+
+/* After the outcome the whole drawing fades out. */
+.placed-entry-slot[data-phase='undrawing'] {
+	animation: slot-fade 0.08s ease-out both;
+}
+
+/* The year drawn as an outline in the stroke style, filled once the outline is complete. */
+.placed-entry-year-trace {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+
+	& text {
+		fill: transparent;
+		stroke: var(--stroke-colour);
+		stroke-width: 1;
+		stroke-dasharray: 400;
+		stroke-dashoffset: 400;
+		text-anchor: middle;
+		dominant-baseline: central;
+		animation:
+			year-stroke 0.06s linear var(--trace-delay) forwards,
+			year-fill 0.03s ease-out calc(var(--trace-delay) + 0.06s) forwards;
+	}
+}
+
+@keyframes trace-draw {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes slot-fade {
+	to {
+		opacity: 0;
+	}
+}
+
+/* Winds the finished outline back and forth by erasing part of its end. */
+@keyframes trace-hold {
+	from {
+		stroke-dashoffset: 0;
+	}
+
+	to {
+		stroke-dashoffset: 0.5;
+	}
+}
+
+@keyframes year-stroke {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes year-fill {
+	to {
+		fill: var(--stroke-colour);
+	}
+}
+
+.timeline-entry-year {
+	position: absolute;
+	top: 100%;
+	inset-inline: 0;
+	margin-top: 0.25rem;
+	text-align: center;
+	user-select: none;
+	font-size: 0.875rem;
+	line-height: 1;
+	white-space: nowrap;
+	color: var(--color-ink);
+
+	&[data-year-state='rejected'] {
+		color: var(--color-wrong);
+	}
+
+	/* Hidden while the stroke that draws the symbol is still travelling; it keeps its place. */
+	&[data-reveal='hidden'] {
+		visibility: hidden;
+	}
+
+	&[data-reveal='shown'] {
+		animation:
+			year-in 0.1s ease-out backwards,
+			year-green 1.6s ease-out;
+	}
+}
+
+@keyframes year-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes year-green {
+	0%,
+	60% {
+		color: var(--color-correct);
+	}
+}

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280">
+	<filter id="s"><feGaussianBlur stdDeviation="9"/></filter>
+	<ellipse cx="150" cy="70" rx="34" ry="20" fill="rgb(105 78 40)" fill-opacity="0.16" filter="url(#s)" transform="rotate(-20 150 70)"/>
+</svg>

@@ -1,16 +1,22 @@
 import type { TimelineCardImage, TimelineDate, TopicTag, UUID } from '@/types';
 
 import type { Era } from './eras';
+import { compareWithPlayers } from './mock-players';
 import ancientPuzzle from './mock/ancient.json';
 import contemporaryPuzzle from './mock/contemporary.json';
 import earlyModernPuzzle from './mock/early-modern.json';
 import medievalPuzzle from './mock/medieval.json';
 import modernPuzzle from './mock/modern.json';
 import type {
+	EndScreenStats,
 	GameState,
-	GameSummary,
 	HandCard,
 	PlacementOutcome,
+	PlacementResult,
+	PuzzleDifficulty,
+	RevealResult,
+	ScoreBreakdown,
+	ScoreLine,
 	TimelineEntry
 } from './types';
 
@@ -42,7 +48,72 @@ export const mockPuzzleIdByEra = {
 	'contemporary': contemporaryPuzzle.id
 } as Record<Era, UUID>;
 
-const gameByPuzzleId = new Map<UUID, GameState>();
+// TODO(backend): The backend computes the level from how close the card dates are in their own scale and how well known the cards are, and sends only the level.
+const difficultyByPuzzleId = {
+	[ancientPuzzle.id]: 'easy',
+	[medievalPuzzle.id]: 'hard',
+	[earlyModernPuzzle.id]: 'easy',
+	[modernPuzzle.id]: 'medium',
+	[contemporaryPuzzle.id]: 'medium'
+} as Record<UUID, PuzzleDifficulty>;
+
+/** Everything the mock server remembers about one player. */
+export type GameStore = {
+	gameByPuzzleId: Map<UUID, GameState>;
+	/** When the server dealt the revealed card of each puzzle, in epoch milliseconds. */
+	revealedAtByPuzzleId: Map<UUID, number>;
+	/** Whether the player counts as signed in. */
+	isSignedIn: boolean;
+	/** Fixed time every call takes, replacing the default delays. */
+	delayMilliseconds?: number;
+};
+
+export function createGameStore(
+	options: Pick<GameStore, 'isSignedIn' | 'delayMilliseconds'>
+): GameStore {
+	return {
+		gameByPuzzleId: new Map(),
+		revealedAtByPuzzleId: new Map(),
+		...options
+	};
+}
+
+const mockStore = createGameStore({ isSignedIn: true });
+
+const pointsByAttempt = [3, 2, 1];
+const mistakePoints = -1;
+const timeBonuses = [
+	{ limitMilliseconds: 3000, points: 2 },
+	{ limitMilliseconds: 5000, points: 1 }
+] as const;
+
+function toScoreLine(count: number, pointsEach: number): ScoreLine {
+	return { count, pointsEach, subtotal: count * pointsEach };
+}
+
+function toScoreBreakdown(
+	counts: Record<'placed' | 'mistakes' | 'fast' | 'veryFast', number>
+): ScoreBreakdown {
+	const placed = toScoreLine(counts.placed, pointsByAttempt[0]!);
+	const mistakes = toScoreLine(counts.mistakes, mistakePoints);
+	const fast = toScoreLine(counts.fast, 1);
+	const veryFast = toScoreLine(counts.veryFast, 2);
+	return {
+		placed,
+		mistakes,
+		fast,
+		veryFast,
+		total:
+			placed.subtotal + mistakes.subtotal + fast.subtotal + veryFast.subtotal
+	};
+}
+
+const emptyScoreBreakdown = toScoreBreakdown({
+	placed: 0,
+	mistakes: 0,
+	fast: 0,
+	veryFast: 0
+});
 
 const imageSourceById = new Map(
 	puzzles.flatMap(({ anchor, hand }) =>
@@ -52,16 +123,35 @@ const imageSourceById = new Map(
 	)
 );
 
+/** The server calls the game makes, answered by the in-browser mock server. */
+export const mockGameActions = {
+	revealCard,
+	placeCard,
+	previewNextCard,
+	getEndScreenStats
+};
+
+/** The URL of every mock card image by image id, for pages that show the cards of a puzzle. */
+export function getMockImageSources() {
+	return Object.fromEntries(imageSourceById);
+}
+
 /** The URL of a mock card image, standing in for the image delivery real cards will have. */
 export function getMockImageSource({ id }: TimelineCardImage) {
 	return imageSourceById.get(id);
 }
 
 const networkDelayMilliseconds = 300;
+const revealDelayMilliseconds = 100;
 
-function simulateNetwork() {
+function simulateNetwork(
+	store: GameStore,
+	delayMilliseconds = networkDelayMilliseconds
+) {
 	// oxlint-disable-next-line promise/avoid-new
-	return new Promise(resolve => setTimeout(resolve, networkDelayMilliseconds));
+	return new Promise(resolve =>
+		setTimeout(resolve, store.delayMilliseconds ?? delayMilliseconds)
+	);
 }
 
 function findPuzzle(puzzleId: UUID) {
@@ -78,18 +168,23 @@ function toTimelineEntry({ id, title, image, date }: MockCard): TimelineEntry {
 	return { id, title, image, date };
 }
 
-function readGame(puzzle: MockPuzzle): GameState {
+function readGame(puzzle: MockPuzzle, store = mockStore): GameState {
 	return (
-		gameByPuzzleId.get(puzzle.id) ?? {
+		store.gameByPuzzleId.get(puzzle.id) ?? {
 			puzzleId: puzzle.id,
 			theme: puzzle.theme,
 			era: puzzle.era,
 			yearOnly: puzzle.yearOnly,
+			difficulty: difficultyByPuzzleId[puzzle.id]!,
 			timeline: [toTimelineEntry(puzzle.anchor)],
 			handCount: puzzle.hand.length,
 			revealedCard: null,
+			blockedGapIndices: [],
 			placements: [],
-			finished: false
+			scoreBreakdown: emptyScoreBreakdown,
+			finished: false,
+			startedAt: null,
+			finishedAt: null
 		}
 	);
 }
@@ -110,87 +205,300 @@ function compareDates(
 	return 0;
 }
 
-export async function getUserGame(puzzleId: UUID): Promise<GameState> {
+export async function getUserGame(
+	puzzleId: UUID,
+	store = mockStore
+): Promise<GameState> {
 	const puzzle = findPuzzle(puzzleId);
-	await simulateNetwork();
-	return readGame(puzzle);
+	await simulateNetwork(store);
+	return readGame(puzzle, store);
 }
 
-/** Flips the next hand card; flipping again before placing returns the same card. */
-export async function revealCard(puzzleId: UUID): Promise<HandCard> {
+/** The hand cards in reveal order; a card placed correctly leaves the deck. */
+function readDeck(puzzle: MockPuzzle, placements: PlacementOutcome[]) {
+	const placedCardIds = new Set(
+		placements
+			.filter(({ type }) => type === 'correct')
+			.map(({ cardId }) => cardId)
+	);
+	return puzzle.hand.filter(({ id }) => !placedCardIds.has(id));
+}
+
+/** The card the next reveal deals, without a date and without dealing it. */
+export async function previewNextCard(
+	puzzleId: UUID,
+	store = mockStore
+): Promise<HandCard | null> {
 	const puzzle = findPuzzle(puzzleId);
-	await simulateNetwork();
-	const game = readGame(puzzle);
-	if (game.revealedCard) return game.revealedCard;
-	const nextCard = puzzle.hand[game.placements.length];
+	await simulateNetwork(store);
+	const nextCard = readDeck(puzzle, readGame(puzzle, store).placements)[0];
+	return nextCard ? toHandCard(nextCard) : null;
+}
+
+/** Flips the next hand card; refused while a card is held, which includes a rejected card still returning to the hand. The first reveal starts the game clock. */
+export async function revealCard(
+	puzzleId: UUID,
+	store = mockStore
+): Promise<RevealResult> {
+	const puzzle = findPuzzle(puzzleId);
+	await simulateNetwork(store, revealDelayMilliseconds);
+	const game = readGame(puzzle, store);
+	if (game.revealedCard) return { type: 'refused' };
+	const nextCard = readDeck(puzzle, game.placements)[0];
 	if (!nextCard) throw new Error('The hand is empty');
 	const revealedCard = toHandCard(nextCard);
-	gameByPuzzleId.set(puzzleId, {
+	const now = Date.now();
+	const startedAt = game.startedAt ?? now;
+	store.gameByPuzzleId.set(puzzleId, {
 		...game,
 		handCount: game.handCount - 1,
-		revealedCard
+		revealedCard,
+		startedAt
 	});
-	return revealedCard;
+	store.revealedAtByPuzzleId.set(puzzleId, now);
+	return { type: 'revealed', card: revealedCard, startedAt };
+}
+
+/** The bonus for placing a card at the first try soon after it was dealt; none once the card has a mistake. */
+function measureTimeBonus(mistakeCount: number, elapsedMilliseconds: number) {
+	if (mistakeCount > 0) return 0;
+	return (
+		timeBonuses.find(
+			({ limitMilliseconds }) => elapsedMilliseconds <= limitMilliseconds
+		)?.points ?? 0
+	);
+}
+
+/** The breakdown after one more placement. Each mistake costs a point at once, up to the points a card can lose; further mistakes on the same card cost nothing. */
+function extendScoreBreakdown(
+	previous: ScoreBreakdown,
+	{
+		isCorrect,
+		mistakeCount,
+		timeBonus
+	}: { isCorrect: boolean; mistakeCount: number; timeBonus: 0 | 1 | 2 }
+) {
+	return toScoreBreakdown({
+		placed: previous.placed.count + (isCorrect ? 1 : 0),
+		mistakes:
+			previous.mistakes.count +
+			(!isCorrect && mistakeCount < pointsByAttempt.length ? 1 : 0),
+		fast: previous.fast.count + (timeBonus === 1 ? 1 : 0),
+		veryFast: previous.veryFast.count + (timeBonus === 2 ? 1 : 0)
+	});
+}
+
+/** The gaps a card of this date may go in: the first and the last, both inclusive. Every gap between entries equal in date to the card counts. */
+function findCorrectGapRange(
+	timeline: TimelineEntry[],
+	card: MockCard,
+	yearOnly: boolean
+) {
+	const compareToCard = (entry: TimelineEntry) =>
+		compareDates(entry.date, card.date, yearOnly);
+	return {
+		first: timeline.filter(entry => compareToCard(entry) < 0).length,
+		last: timeline.findLastIndex(entry => compareToCard(entry) <= 0) + 1
+	};
 }
 
 /**
- * Judges the revealed card against the gap and puts it at its correct position on the timeline.
- * Every gap between entries equal in date to the card counts as correct.
+ * Judges the revealed card against the gap and returns the outcome with the game as it stands afterwards.
+ * A correct card joins the timeline at the gap; an incorrect one stays revealed and its gap is blocked.
+ * The time bonus is measured over `elapsedMilliseconds` from the moment the card was dealt.
+ */
+function judgePlacement(
+	puzzle: MockPuzzle,
+	game: GameState,
+	card: MockCard,
+	gapIndex: number,
+	elapsedMilliseconds: number,
+	now: number
+) {
+	const { first, last } = findCorrectGapRange(
+		game.timeline,
+		card,
+		puzzle.yearOnly
+	);
+	const isCorrect = gapIndex >= first && gapIndex <= last;
+	const mistakeCount = game.placements.filter(
+		placement => placement.cardId === card.id
+	).length;
+	const timeBonus = isCorrect
+		? measureTimeBonus(mistakeCount, elapsedMilliseconds)
+		: 0;
+	const scoreBreakdown = extendScoreBreakdown(game.scoreBreakdown, {
+		isCorrect,
+		mistakeCount,
+		timeBonus
+	});
+	const outcome: PlacementOutcome = isCorrect
+		? {
+				type: 'correct',
+				cardId: card.id,
+				gapIndex,
+				date: card.date,
+				timeBonus,
+				scoreBreakdown
+			}
+		: {
+				type: 'incorrect',
+				cardId: card.id,
+				gapIndex,
+				correctGapIndex: first,
+				date: card.date,
+				scoreBreakdown
+			};
+	const isFinished = isCorrect && game.handCount === 0;
+	return {
+		outcome,
+		game: {
+			...game,
+			timeline: isCorrect
+				? game.timeline.toSpliced(gapIndex, 0, toTimelineEntry(card))
+				: game.timeline,
+			revealedCard: isCorrect ? null : game.revealedCard,
+			blockedGapIndices: isCorrect ? [] : [...game.blockedGapIndices, gapIndex],
+			placements: [...game.placements, outcome],
+			scoreBreakdown,
+			finished: isFinished,
+			finishedAt: isFinished ? now : null
+		}
+	};
+}
+
+/**
+ * Judges the revealed card against the gap. Placing a card in a gap it already failed in is refused without judging it.
+ * The time bonus is measured from the moment the card was dealt to the moment this call is handled.
  */
 export async function placeCard(
 	puzzleId: UUID,
 	cardId: UUID,
-	gapIndex: number
-): Promise<PlacementOutcome> {
+	gapIndex: number,
+	store = mockStore
+): Promise<PlacementResult> {
 	const puzzle = findPuzzle(puzzleId);
-	await simulateNetwork();
-	const game = readGame(puzzle);
+	await simulateNetwork(store);
+	const game = readGame(puzzle, store);
 	const card = puzzle.hand.find(({ id }) => id === cardId);
 	if (!card || game.revealedCard?.id !== cardId) {
 		throw new Error(`Card ${cardId} is not revealed`);
 	}
-	const compareToCard = (entry: TimelineEntry) =>
-		compareDates(entry.date, card.date, puzzle.yearOnly);
-	const correctGapIndex = game.timeline.filter(
-		entry => compareToCard(entry) < 0
-	).length;
-	const lastCorrectGapIndex =
-		game.timeline.findLastIndex(entry => compareToCard(entry) <= 0) + 1;
-	const isCorrect =
-		gapIndex >= correctGapIndex && gapIndex <= lastCorrectGapIndex;
-	const outcome: PlacementOutcome = isCorrect
-		? { type: 'correct', cardId, gapIndex, date: card.date }
-		: {
-				type: 'incorrect',
-				cardId,
-				gapIndex,
-				correctGapIndex,
-				date: card.date
-			};
-	const placements = [...game.placements, outcome];
-	gameByPuzzleId.set(puzzleId, {
-		...game,
-		timeline: game.timeline.toSpliced(
-			isCorrect ? gapIndex : correctGapIndex,
-			0,
-			toTimelineEntry(card)
-		),
-		revealedCard: null,
-		placements,
-		finished: placements.length === puzzle.hand.length
-	});
-	return outcome;
+	if (game.blockedGapIndices.includes(gapIndex)) return { type: 'refused' };
+	const now = Date.now();
+	const judged = judgePlacement(
+		puzzle,
+		game,
+		card,
+		gapIndex,
+		now - store.revealedAtByPuzzleId.get(puzzleId)!,
+		now
+	);
+	store.gameByPuzzleId.set(puzzleId, judged.game);
+	return {
+		type: 'judged',
+		outcome: judged.outcome,
+		blockedGapIndices: judged.game.blockedGapIndices,
+		finishedAt: judged.game.finishedAt
+	};
 }
 
-export async function getGameSummary(puzzleId: UUID): Promise<GameSummary> {
+const mockSecondsPerCard = [2.5, 4, 9];
+
+/**
+ * Restarts the puzzle's game and plays it for the player until `remainingCardCount` hand cards are left: every card is placed
+ * correctly, every third one after a mistake. Playing all cards leaves a finished game that ended just now.
+ */
+export function setMockGameProgress(
+	puzzleId: UUID,
+	remainingCardCount: number
+) {
 	const puzzle = findPuzzle(puzzleId);
-	await simulateNetwork();
-	const { timeline, placements } = readGame(puzzle);
-	return {
-		timeline: timeline.map(entry => ({
-			...entry,
-			outcome: placements.find(({ cardId }) => cardId === entry.id) ?? null
-		})),
+	mockStore.gameByPuzzleId.delete(puzzleId);
+	const playedCards = puzzle.hand.slice(
+		0,
+		Math.max(0, puzzle.hand.length - remainingCardCount)
+	);
+	const now = Date.now();
+	const startedAt = now - playedCards.length * 9000;
+	let game = readGame(puzzle);
+	playedCards.forEach((card, index) => {
+		const elapsed = mockSecondsPerCard[index % 3]! * 1000;
+		const placedAt = startedAt + (index + 1) * 9000;
+		const { first, last } = findCorrectGapRange(
+			game.timeline,
+			card,
+			puzzle.yearOnly
+		);
+		game = {
+			...game,
+			handCount: game.handCount - 1,
+			revealedCard: toHandCard(card),
+			startedAt
+		};
+		const wrongGapIndex = first > 0 ? 0 : game.timeline.length;
+		if (index % 3 === 2 && (wrongGapIndex < first || wrongGapIndex > last)) {
+			game = judgePlacement(
+				puzzle,
+				game,
+				card,
+				wrongGapIndex,
+				elapsed,
+				placedAt
+			).game;
+		}
+		game = judgePlacement(puzzle, game, card, first, elapsed, placedAt).game;
+	});
+	mockStore.gameByPuzzleId.set(puzzleId, game);
+}
+
+/** Chooses whether the mock server treats the player as signed in. */
+export function setMockSignedIn(isSignedIn: boolean) {
+	mockStore.isSignedIn = isSignedIn;
+}
+
+const mockStreak = { current: 6, best: 11 };
+
+/** The stats of a finished game: the player's own numbers and the comparison with the other players of the puzzle. */
+export async function getEndScreenStats(
+	puzzleId: UUID,
+	store = mockStore
+): Promise<EndScreenStats> {
+	const puzzle = findPuzzle(puzzleId);
+	await simulateNetwork(store);
+	const { placements, scoreBreakdown, startedAt, finishedAt, finished } =
+		readGame(puzzle, store);
+	if (!finished || startedAt === null || finishedAt === null) {
+		throw new Error('The game has not ended');
+	}
+	const mistakenCardIds = new Set(
 		placements
+			.filter(({ type }) => type === 'incorrect')
+			.map(({ cardId }) => cardId)
+	);
+	const durationMilliseconds = finishedAt - startedAt;
+	return {
+		own: {
+			score: scoreBreakdown,
+			cardCount: puzzle.hand.length,
+			firstTryCardIds: puzzle.hand
+				.map(({ id }) => id)
+				.filter(id => !mistakenCardIds.has(id)),
+			mistakeCount: placements.filter(({ type }) => type === 'incorrect')
+				.length,
+			triesByCardId: Object.fromEntries(
+				puzzle.hand.map(({ id }) => [
+					id,
+					placements.filter(({ cardId }) => cardId === id).length
+				])
+			),
+			durationMilliseconds,
+			averageMillisecondsPerCard: durationMilliseconds / puzzle.hand.length
+		},
+		streak: store.isSignedIn ? mockStreak : null,
+		players: compareWithPlayers(
+			puzzle.hand.map(({ id }) => id),
+			{ score: scoreBreakdown.total, durationMilliseconds }
+		)
 	};
 }

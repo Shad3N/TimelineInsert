@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 32" width="60" height="32" fill="none" stroke-width="1.5" stroke-linecap="square">
+	<defs>
+		<path id="glyph" d="M0 7h26M2 3v8M13 1v12M24 3v8" />
+	</defs>
+	<g transform="translate(4 2)">
+		<use href="#glyph" stroke="#000" stroke-opacity="0.3" transform="translate(0.7 0.7)" />
+		<use href="#glyph" stroke="#fff" stroke-opacity="0.85" transform="translate(-0.5 -0.5)" />
+	</g>
+	<g transform="translate(34 18)">
+		<use href="#glyph" stroke="#000" stroke-opacity="0.3" transform="translate(0.7 0.7)" />
+		<use href="#glyph" stroke="#fff" stroke-opacity="0.85" transform="translate(-0.5 -0.5)" />
+	</g>
+</svg>

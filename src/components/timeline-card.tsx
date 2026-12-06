@@ -1,7 +1,8 @@
 import type { MotionStyle } from 'motion/react';
+import * as motion from 'motion/react-client';
 import type { ComponentProps, CSSProperties } from 'react';
 
-import { StampSeal } from '@/components/ornaments/stamp-seal';
+import { StampSeal } from '@/components/ornaments/symbols/stamp-seal';
 import type { Era } from '@/game/eras';
 import type { HandCard } from '@/game/types';
 import type { TimelineCard as TimelineCardData, TimelineDate } from '@/types';
@@ -16,13 +17,34 @@ type CardShellProps = Omit<ComponentProps<'div'>, 'className'> & {
 	era: Era | 'mixed';
 	variant: CardVariant | 'back';
 	feedback?: CardFeedback;
-	/** Accepted for callers that pass light and motion variables; the plain card draws no light effects. */
+	/** Style of the gloss overlay, where the era's light effects read their light and motion variables. */
 	glossStyle?: MotionStyle;
 };
 
+const wearOutlineCount = 4;
+
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact' });
 
-function formatYear({ year }: TimelineDate) {
+function hashOf(id: string) {
+	return Array.from(id).reduce(
+		(sum, character) => sum + character.charCodeAt(0),
+		0
+	);
+}
+
+/** The wear of a card, fixed by its id: one of its torn outlines and the percentage offsets of its ink-wear mask. */
+function wearAttributesOf(id: string) {
+	const hash = hashOf(id);
+	return {
+		'data-wear': hash % wearOutlineCount,
+		'style': {
+			'--wear-mask-x': `${(hash * 37) % 100}%`,
+			'--wear-mask-y': `${(hash * 61) % 100}%`
+		} as CSSProperties
+	};
+}
+
+export function formatYear({ year }: TimelineDate) {
 	const magnitude = Math.abs(year);
 	const text =
 		magnitude >= 1_000_000
@@ -36,15 +58,17 @@ function CardShell({
 	era,
 	variant,
 	feedback,
-	glossStyle: _glossStyle,
+	glossStyle,
 	children,
 	...props
 }: CardShellProps) {
+	const { style, ...wear } = wearAttributesOf(cardId);
 	return (
 		<div
 			{...props}
+			{...wear}
+			style={{ ...style, ...props.style }}
 			className="timeline-card"
-			data-card-id={cardId}
 			data-era={era}
 			data-variant={variant}
 			data-feedback={feedback}
@@ -52,25 +76,27 @@ function CardShell({
 			<div className="timeline-card-shadow" />
 			<div className="timeline-card-body">
 				{children}
+				<motion.div className="timeline-card-gloss" style={glossStyle} />
 			</div>
 		</div>
 	);
 }
 
-/** Only the shadow of a card, sized like the card. */
+/** Only the shadow of a card, drawn in the card's outline and sized like the card. */
 export function TimelineCardShadow({
 	cardId,
 	era,
 	shadow
 }: Pick<CardShellProps, 'cardId' | 'era'> & {
-	/** CSS drop-shadow value that replaces the default. */
+	/** CSS drop-shadow value that replaces the era's. */
 	shadow: string;
 }) {
+	const { style, ...wear } = wearAttributesOf(cardId);
 	return (
 		<div
-			style={{ '--card-shadow': shadow } as CSSProperties}
+			{...wear}
+			style={{ ...style, '--card-shadow': shadow } as CSSProperties}
 			className="timeline-card"
-			data-card-id={cardId}
 			data-era={era}
 		>
 			<div className="timeline-card-shadow" />
@@ -87,7 +113,7 @@ function YearTab({ date }: { date: TimelineDate | null }) {
 	);
 }
 
-/** Event card face, sized by `--card-width`. */
+/** Event card face, drawn in the skin of the given era and sized by `--card-width`. */
 export function TimelineCard({
 	card,
 	imageSource,
@@ -125,7 +151,22 @@ export function TimelineCard({
 	);
 }
 
-/** Face-down side of an event card, with the same size as its face. */
+/** Face of an event card without content, framed like a real face; `children` are drawn over the empty frame. */
+export function TimelineCardBlank({
+	children,
+	...props
+}: Omit<CardShellProps, 'variant'>) {
+	return (
+		<CardShell variant="hand" {...props}>
+			<div className="timeline-card-frame">
+				<div className="timeline-card-content" />
+				{children}
+			</div>
+		</CardShell>
+	);
+}
+
+/** Face-down side of an event card, in the same era skin and torn outline as its face. */
 export function TimelineCardBack(
 	props: Omit<CardShellProps, 'variant' | 'children'>
 ) {

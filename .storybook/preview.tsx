@@ -2,6 +2,7 @@ import { definePreview } from '@storybook/nextjs-vite';
 import { useEffect } from 'react';
 
 import { bodyFont, titleFont } from '@/app/fonts';
+import { AncientGradientMap } from '@/components/ornaments/strokes/ancient-gradient-map';
 
 import '@/app/globals.css';
 
@@ -17,7 +18,12 @@ export default definePreview({
 			useEffect(() => {
 				document.body.classList.add(...fontClassNames);
 			}, []);
-			return <Story />;
+			return (
+				<>
+					<AncientGradientMap />
+					<Story />
+				</>
+			);
 		}
 	]
 });
