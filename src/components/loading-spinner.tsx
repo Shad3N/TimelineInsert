@@ -18,6 +18,12 @@ const shapes = {
 		aspectRatio: 2,
 		strokeWidth: 1.2,
 		strokeTime: 0.035
+	},
+	card: {
+		className: 'aspect-[5/7] w-full',
+		aspectRatio: 5 / 7,
+		strokeWidth: 2,
+		strokeTime: 0.05
 	}
 };
 const strokesPerAspectRatio = 14;
@@ -80,6 +86,17 @@ function HatchLayer({
 	);
 }
 
+/** The "/" and "\" hatching layers of a shape, filling the nearest positioned ancestor. */
+export function HatchFill({ shape }: { shape: keyof typeof shapes }) {
+	const { className: _className, ...layerProps } = shapes[shape];
+	return (
+		<>
+			<HatchLayer {...layerProps} isMirrored={false} />
+			<HatchLayer {...layerProps} isMirrored />
+		</>
+	);
+}
+
 /** Fills a circle, a square or a wide rectangle with "/" hatching, clears it, then fills it with "\" hatching, in a loop that runs in CSS alone and starts partly drawn. The screen name completes the visible status text "Drawing your ...". */
 export function HatchSpinner({
 	shape = 'circle',
@@ -88,13 +105,11 @@ export function HatchSpinner({
 	shape?: keyof typeof shapes;
 	screenName?: string;
 }) {
-	const { className, ...layerProps } = shapes[shape];
 	return (
 		<output
-			className={`text-ink @container relative grid place-items-center ${className}`}
+			className={`text-ink @container relative grid place-items-center ${shapes[shape].className}`}
 		>
-			<HatchLayer {...layerProps} isMirrored={false} />
-			<HatchLayer {...layerProps} isMirrored />
+			<HatchFill shape={shape} />
 			<span
 				className={
 					screenName

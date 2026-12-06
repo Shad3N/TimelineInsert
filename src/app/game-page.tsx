@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
+import { GameSkeleton } from '@/components/game/game-skeleton';
 import { LiveGame } from '@/components/game/live-game';
-import { HatchSpinner } from '@/components/loading-spinner';
 import { loadGame } from '@/game/game-server';
 import { getMockImageSources } from '@/game/mock-game';
 
@@ -20,15 +20,7 @@ async function LoadedGame({ kind }: { kind: 'daily' | 'weekly' }) {
 /** The page of the daily or the weekly game; the game streams in once the server has answered. */
 export function GamePage({ kind }: { kind: 'daily' | 'weekly' }) {
 	return (
-		<Suspense
-			fallback={
-				<div className="grid flex-1 place-items-center">
-					<div className="w-full max-w-4xl">
-						<HatchSpinner shape="rectangle" screenName={`${kind} puzzle`} />
-					</div>
-				</div>
-			}
-		>
+		<Suspense fallback={<GameSkeleton />}>
 			<LoadedGame kind={kind} />
 		</Suspense>
 	);
