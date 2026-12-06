@@ -47,10 +47,10 @@ The demo fails, even if it works, if:
 
 ## Approaches
 
-| Approach | Trade-off |
-|---|---|
+| Approach                                  | Trade-off                                                                                                                                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **A. The database is the truth** (picked) | Panel edits go straight to the database through server actions. Works on Vercel and Turso, as a real admin will. The import becomes a seed that never overwrites admin decisions. Decisions are no longer reviewed as files in git. |
-| B. The files in `data/` stay the truth | Server actions write `data/*.json` and the database. Decisions stay reviewable in git, but it works only locally (Vercel cannot write files), so it is a poor model for the real admin. |
+| B. The files in `data/` stay the truth    | Server actions write `data/*.json` and the database. Decisions stay reviewable in git, but it works only locally (Vercel cannot write files), so it is a poor model for the real admin.                                             |
 
 **Picked: A**, because the panel should behave as the real admin will, on the real hosting.
 
@@ -129,16 +129,16 @@ Decided by the user: the panel does not add cards. New cards come the way the ba
 
 ## Course practices
 
-| Practice (lecture) | Where |
-|---|---|
+| Practice (lecture)                                                         | Where                                                                     |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Server components read data, client components only where interactive (L8) | list table and detail are server components; filters and forms are client |
-| `params` / `searchParams` as promises, `notFound()` (L7) | list filters, detail page |
-| `loading.tsx`, `Suspense`, streaming (L8) | list and detail |
-| Server actions with zod validation, revalidation (L9) | all writes |
-| React Hook Form + zod resolver, controlled ink inputs (L6) | edit form |
-| Drizzle queries, migrations (L9) | queries, any schema change |
-| Metadata (L7) | page titles, `noindex` on admin pages |
-| Colocation and route groups (L7) | `src/app/(admin)/admin/cards/…` |
+| `params` / `searchParams` as promises, `notFound()` (L7)                   | list filters, detail page                                                 |
+| `loading.tsx`, `Suspense`, streaming (L8)                                  | list and detail                                                           |
+| Server actions with zod validation, revalidation (L9)                      | all writes                                                                |
+| React Hook Form + zod resolver, controlled ink inputs (L6)                 | edit form                                                                 |
+| Drizzle queries, migrations (L9)                                           | queries, any schema change                                                |
+| Metadata (L7)                                                              | page titles, `noindex` on admin pages                                     |
+| Colocation and route groups (L7)                                           | `src/app/(admin)/admin/cards/…`                                           |
 
 TanStack Table (L5) is not used: sorting, filtering and paging run on the server, which is the better fit for a growing bank; the table renders with `InkTable`.
 

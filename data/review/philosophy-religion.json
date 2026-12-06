@@ -1,10 +1,5 @@
 {
-	"accept": [
-		"Q35032",
-		"Q41726",
-		"Q494235",
-		"Q9316"
-	],
+	"accept": ["Q35032", "Q41726", "Q494235", "Q9316"],
 	"reject": {
 		"Q101849": "vague, misdated or not widely known",
 		"Q104319": "vague, misdated or not widely known",

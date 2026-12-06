@@ -42,11 +42,11 @@ The bank fails, even if it technically works, if it contains:
 
 ## Approaches
 
-| Approach | Trade-off |
-|---|---|
-| A. Script, candidates by sitelinks per area | Simple, one source. Sitelinks favour sports seasons, elections and companies, so much more to reject in review. |
+| Approach                                                                                | Trade-off                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Script, candidates by sitelinks per area                                             | Simple, one source. Sitelinks favour sports seasons, elections and companies, so much more to reject in review.                                                                                                  |
 | **B. Script, candidates from Wikipedia's Vital articles, dates from Wikidata** (picked) | Vital articles (level 4, ~10,000 topics) is a list hand-curated by Wikipedia editors and already split by area, so it matches "general overview" closely and balances areas by itself. One more source to fetch. |
-| C. Build the bank in the app through the admin interface | Depends on login and the admin UI (issues #3, #6), which are not done; a one-off fill does not need it. |
+| C. Build the bank in the app through the admin interface                                | Depends on login and the admin UI (issues #3, #6), which are not done; a one-off fill does not need it.                                                                                                          |
 
 **Picked: B.** It is closest to "well known to a person with a general overview", leaves less to reject, and the area split comes for free. Sitelinks are still stored and used for difficulty.
 
@@ -71,38 +71,38 @@ The text is hidden while guessing, since it often states the year. After placing
 
 ### Table `cards`
 
-| Column | Type | Example | Notes |
-|---|---|---|---|
-| `id` | text (uuid) | | primary key |
-| `title` | text | "Battle of Waterloo" | text on the card; default from the template in `card-title-templates.ts`, overridden in review where the template reads badly |
-| `description` | text, nullable | "1815 battle of the Waterloo campaign" | Wikidata's one-line description; shown after placing only when there is no `summary` |
-| `summary` | text, nullable | "The Battle of Waterloo was fought on Sunday 18 June 1815…" | first paragraph of the Wikipedia article (`wikipedia_title`), shown after placing with a "Read more on Wikipedia" link. For founding and invention cards it describes the subject in general (the country, the sport), not the event; more specific articles can be set later |
-| `year` | integer | 1815 | historical numbering: negative is BCE, no year 0 (as `TimelineDate`) |
-| `month` | integer, nullable | 6 | present from month precision |
-| `day` | integer, nullable | 18 | present at day precision |
-| `precision` | text enum | `day` | `DatePrecision` from `src/types.ts` |
-| `approximate` | integer (boolean) | 0 | shows "c." |
-| `area` | text enum | `history` | see [Areas](#areas) |
-| `sitelinks` | integer | 180 | how well known; difficulty tiers are computed from it later |
-| `wikidata_item` | text | `Q48314` | |
-| `date_source` | text (JSON) | `{"type":"item","property":"P585"}` | `CardDateSource`; with `wikidata_item` a unique key, so a re-import updates instead of duplicating |
-| `wikipedia_title` | text, nullable | `Battle_of_Waterloo` | "Read more" link |
-| `image_id` | text, nullable | | → `images.id`; every card in the bank has one |
-| `retired_at` | integer (timestamp), nullable | | set when the card leaves the bank; the generator skips retired cards |
-| `created_at`, `updated_at` | integer (timestamp) | | |
+| Column                     | Type                          | Example                                                     | Notes                                                                                                                                                                                                                                                                         |
+| -------------------------- | ----------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                       | text (uuid)                   |                                                             | primary key                                                                                                                                                                                                                                                                   |
+| `title`                    | text                          | "Battle of Waterloo"                                        | text on the card; default from the template in `card-title-templates.ts`, overridden in review where the template reads badly                                                                                                                                                 |
+| `description`              | text, nullable                | "1815 battle of the Waterloo campaign"                      | Wikidata's one-line description; shown after placing only when there is no `summary`                                                                                                                                                                                          |
+| `summary`                  | text, nullable                | "The Battle of Waterloo was fought on Sunday 18 June 1815…" | first paragraph of the Wikipedia article (`wikipedia_title`), shown after placing with a "Read more on Wikipedia" link. For founding and invention cards it describes the subject in general (the country, the sport), not the event; more specific articles can be set later |
+| `year`                     | integer                       | 1815                                                        | historical numbering: negative is BCE, no year 0 (as `TimelineDate`)                                                                                                                                                                                                          |
+| `month`                    | integer, nullable             | 6                                                           | present from month precision                                                                                                                                                                                                                                                  |
+| `day`                      | integer, nullable             | 18                                                          | present at day precision                                                                                                                                                                                                                                                      |
+| `precision`                | text enum                     | `day`                                                       | `DatePrecision` from `src/types.ts`                                                                                                                                                                                                                                           |
+| `approximate`              | integer (boolean)             | 0                                                           | shows "c."                                                                                                                                                                                                                                                                    |
+| `area`                     | text enum                     | `history`                                                   | see [Areas](#areas)                                                                                                                                                                                                                                                           |
+| `sitelinks`                | integer                       | 180                                                         | how well known; difficulty tiers are computed from it later                                                                                                                                                                                                                   |
+| `wikidata_item`            | text                          | `Q48314`                                                    |                                                                                                                                                                                                                                                                               |
+| `date_source`              | text (JSON)                   | `{"type":"item","property":"P585"}`                         | `CardDateSource`; with `wikidata_item` a unique key, so a re-import updates instead of duplicating                                                                                                                                                                            |
+| `wikipedia_title`          | text, nullable                | `Battle_of_Waterloo`                                        | "Read more" link                                                                                                                                                                                                                                                              |
+| `image_id`                 | text, nullable                |                                                             | → `images.id`; every card in the bank has one                                                                                                                                                                                                                                 |
+| `retired_at`               | integer (timestamp), nullable |                                                             | set when the card leaves the bank; the generator skips retired cards                                                                                                                                                                                                          |
+| `created_at`, `updated_at` | integer (timestamp)           |                                                             |                                                                                                                                                                                                                                                                               |
 
 This matches the `TimelineCard` type in `src/types.ts` except `tags`, which become `area` for now, and the added `wikipedia_title`.
 
 ### Table `images`
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | text (uuid) | primary key |
-| `data` | blob | WebP, 640×480 (`cardImageSize`), quality 80 |
-| `author` | text | from Commons metadata, HTML stripped |
-| `license` | text | short name, e.g. "CC BY-SA 4.0", "Public domain" |
-| `source_url` | text | the file's Commons page |
-| `commons_file` | text | file name on Commons, so the image can be fetched again |
+| Column         | Type        | Notes                                                   |
+| -------------- | ----------- | ------------------------------------------------------- |
+| `id`           | text (uuid) | primary key                                             |
+| `data`         | blob        | WebP, 640×480 (`cardImageSize`), quality 80             |
+| `author`       | text        | from Commons metadata, HTML stripped                    |
+| `license`      | text        | short name, e.g. "CC BY-SA 4.0", "Public domain"        |
+| `source_url`   | text        | the file's Commons page                                 |
+| `commons_file` | text        | file name on Commons, so the image can be fetched again |
 
 Images live in their own table so an image can be replaced without touching its card.
 

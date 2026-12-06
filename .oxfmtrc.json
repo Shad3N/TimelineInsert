@@ -21,6 +21,7 @@
 		".vercel",
 		"*.tsbuildinfo",
 		"*.log",
-		"pnpm-lock.yaml"
+		"pnpm-lock.yaml",
+		".drizzle"
 	]
 }
