@@ -54,12 +54,9 @@ The demo fails, even if it works, if:
 
 **Picked: A**, because the panel should behave as the real admin will, on the real hosting.
 
-## Access in the demo
+## Access
 
-Decided by the user: the panel is **off unless an environment flag turns it on**.
-
-- `ADMIN_DEMO_ENABLED=true` turns the panel on. It is set in the local `.env` and documented in `.env.example`; it is not set on Vercel until authentication exists.
-- When the flag is not `true`, every `/admin/cards` page answers a real 404 from `src/proxy.ts` (matcher `/admin/cards/:path*`, so other `/admin` pages of the team are not affected), the card admin layout renders the not-found page as a second line of defence, and every card server action refuses before doing anything. The action check lives in one helper, `assertAdminDemoEnabled()`, so the later admin check replaces it in one place.
+The card admin pages and every card server action require the admin role (`requireAdmin`).
 
 ## Source of truth
 
@@ -124,7 +121,7 @@ Decided by the user: the panel does not add cards. New cards come the way the ba
   - re-reads what it needs from the database instead of trusting the client (e.g. the card exists, the fact is not in the bank yet);
   - returns a typed result (`{ ok: true }` or `{ ok: false, fieldErrors | message }`) instead of throwing to the user;
   - calls `revalidatePath` (or cache tags) for the list and the detail;
-  - starts with `assertAdminDemoEnabled()` (see [Access in the demo](#access-in-the-demo)), the place where the real admin check will go.
+  - starts with `requireAdmin` (see [Access](#access)).
 - **Image change** reuses `fetchCommonsImage`, `fetchWithRetry` and `toCardWebp`. These move from `scripts/card-bank/` to a module importable by the app (e.g. `src/card-bank/commons/`), without `server-only` issues for the scripts. An image already stored with the same `commons_file` is reused.
 
 ## Course practices

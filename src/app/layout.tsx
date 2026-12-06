@@ -4,8 +4,6 @@ import { Suspense } from 'react';
 import { bodyFont, titleFont } from '@/app/fonts';
 import { AppHeader } from '@/components/app-header';
 import { AccountNavigation } from '@/components/auth/account-navigation';
-import { CookieDialog } from '@/components/game/cookie-dialog';
-import { CookieSettingsLink } from '@/components/game/cookie-settings-link';
 import { AncientGradientMap } from '@/components/ornaments/strokes/ancient-gradient-map';
 import { InkToaster } from '@/components/overlays/ink-toast';
 
@@ -33,12 +31,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 					/>
 				</Suspense>
 				<InkToaster />
-				<CookieDialog />
 				<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-16">
 					{children}
 				</main>
 				<footer className="text-ink-muted flex flex-col items-end p-4 text-xs">
-					<CookieSettingsLink />
 					<span>
 						Icons by{' '}
 						<a

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { signInHref } from '@/auth/return-path';
 import { FixedDigits } from '@/components/fixed-digits';
 import { formatDuration, formatSigned } from '@/components/game/format';
 import { InkCard } from '@/components/surfaces/ink-card';
@@ -36,7 +37,7 @@ function AccountNudge() {
 		<InkCard>
 			<p className="text-ink-muted font-sans text-sm">Streak</p>
 			<p className="font-sans text-base leading-snug">
-				<Link href="/profile" className="text-accent underline">
+				<Link href={signInHref('/profile')} className="text-accent underline">
 					Create an account
 				</Link>{' '}
 				to keep a streak and play the archive.
@@ -110,6 +111,11 @@ export function OwnStats({
 				columns={['Source', 'Cards', 'Points']}
 				rows={[
 					breakdownRow('Placed correctly', score.placed, false),
+					[
+						'Card difficulty',
+						pluralize(score.cardDifficulty.count, 'card', 'cards'),
+						formatSigned(score.cardDifficulty.subtotal)
+					],
 					breakdownRow('Mistakes', score.mistakes, true),
 					...bonusLines
 						.filter(([, line]) => line.count > 0)

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AdminDemoDisabledError } from '@/admin/access';
 import { cards } from '@/database/schema';
 import { type AppDatabase, createTestDatabase } from '@/database/test-database';
 
 const state = vi.hoisted(() => ({ database: null as unknown }));
+const requireAdminMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/database/client', () => ({
 	get database() {
@@ -12,6 +12,7 @@ vi.mock('@/database/client', () => ({
 	}
 }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('@/auth/authorization', () => ({ requireAdmin: requireAdminMock }));
 
 const { restoreCard, retireCard, updateCard } =
 	await import('@/admin/cards/actions');
@@ -34,25 +35,29 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-	vi.unstubAllEnvs();
+	requireAdminMock.mockReset();
 });
 
-describe('card actions with the demo turned off', () => {
+describe('card actions without an admin', () => {
 	it('refuse and change nothing', async () => {
-		vi.stubEnv('ADMIN_DEMO_ENABLED', '');
+		requireAdminMock.mockRejectedValue(new Error('Access denied.'));
 		await expect(
 			updateCard(id, { title: 'X', area: 'arts', commonsFile: 'A.jpg' })
-		).rejects.toThrow(AdminDemoDisabledError);
-		await expect(retireCard(id)).rejects.toThrow(AdminDemoDisabledError);
-		await expect(restoreCard(id)).rejects.toThrow(AdminDemoDisabledError);
+		).rejects.toThrow('Access denied.');
+		await expect(retireCard(id)).rejects.toThrow('Access denied.');
+		await expect(restoreCard(id)).rejects.toThrow('Access denied.');
 		const [row] = await database.select().from(cards);
 		expect(row).toMatchObject({ title: 'Title', retiredAt: null });
 	});
 });
 
-describe('card actions with the demo turned on', () => {
+describe('card actions with an admin', () => {
 	it('retire a card', async () => {
-		vi.stubEnv('ADMIN_DEMO_ENABLED', 'true');
+		requireAdminMock.mockResolvedValue({
+			id: 'admin',
+			name: 'Admin',
+			role: 'admin'
+		});
 		expect(await retireCard(id)).toEqual({ ok: true, id });
 		const [row] = await database.select().from(cards);
 		expect(row?.retiredAt).toBeInstanceOf(Date);

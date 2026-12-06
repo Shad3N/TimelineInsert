@@ -129,4 +129,4 @@ pnpm dev
 
 ### Admin kariet (demo)
 
-Správa kariet beží na `/admin/cards` (zoznam s filtrami, úprava názvu, oblasti a obrázka, vyradenie a obnovenie). Zatiaľ nemá prihlásenie, preto je zapnutá len pri `ADMIN_DEMO_ENABLED=true` v `.env`; inak stránky vrátia 404 a akcie nič neurobia. Na produkcii premennú nenastavuj, kým nebude hotové prihlásenie. Návrh je v [docs/admin-cards-design.md](docs/admin-cards-design.md).
+Správa kariet beží na `/admin/cards` (zoznam s filtrami, úprava názvu, oblasti a obrázka, vyradenie a obnovenie). Stránky aj akcie vyžadujú rolu správcu (`requireAdmin`). Návrh je v [docs/admin-cards-design.md](docs/admin-cards-design.md).
