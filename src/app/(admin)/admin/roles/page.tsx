@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { listRegisteredUsers } from '@/admin/users/queries';
 import { AccessDeniedError } from '@/auth/authorization';
 import { signInHref } from '@/auth/return-path';
-import { PaperCard } from '@/components/paper-card';
+import { PaperCard } from '@/components/surfaces/paper-card';
 
 import { RoleChangeForm } from './role-change-form';
 

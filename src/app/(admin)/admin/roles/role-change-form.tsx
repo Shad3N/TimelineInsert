@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 
 import { changeAdminRole } from '@/admin/users/actions';
-import { FillButton } from '@/components/fill-button';
+import { FillButton } from '@/components/buttons/fill-button';
 
 export function RoleChangeForm({
 	userId,

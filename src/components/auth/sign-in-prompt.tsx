@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { signInHref } from '@/auth/return-path';
-import { InkOutline } from '@/components/ornaments/ink-outline';
+import { InkOutline } from '@/components/ornaments/strokes/ink-outline';
 
 export function SignInPrompt({ returnTo }: { returnTo: string }) {
 	return (

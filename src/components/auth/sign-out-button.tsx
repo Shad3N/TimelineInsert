@@ -3,8 +3,8 @@
 import { useActionState, useState } from 'react';
 
 import { signOut } from '@/auth/actions';
-import { FillButton } from '@/components/fill-button';
-import { InkDialog } from '@/components/ink-dialog';
+import { FillButton } from '@/components/buttons/fill-button';
+import { InkDialog } from '@/components/overlays/ink-dialog';
 
 export function SignOutButton() {
 	const [isDialogOpen, setDialogOpen] = useState(false);

@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { CredentialForm } from '@/app/sign-in/credential-form';
 import { safeReturnPath, signInHref } from '@/auth/return-path';
 import { getRegisteredUser } from '@/auth/session';
-import { PaperCard } from '@/components/paper-card';
+import { PaperCard } from '@/components/surfaces/paper-card';
 
 export default function SignInPage({ searchParams }: PageProps<'/sign-in'>) {
 	return (

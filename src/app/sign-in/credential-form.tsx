@@ -7,8 +7,8 @@ import {
 	maximumPasswordLength,
 	minimumPasswordLength
 } from '@/auth/validation';
-import { FillButton } from '@/components/fill-button';
-import { InkInput } from '@/components/ink-input';
+import { FillButton } from '@/components/buttons/fill-button';
+import { InkInput } from '@/components/form/ink-input';
 
 export function CredentialForm({
 	mode,
