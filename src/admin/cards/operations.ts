@@ -15,14 +15,20 @@ import type { UUID } from '@/types';
 
 const notFound: ActionResult = { ok: false, message: 'Card not found' };
 
-const imageErrors: Record<
-	Extract<StoredImage, { error: string }>['error'],
-	string
-> = {
-	'not-free':
-		'This file is not freely licensed or does not exist on Wikimedia Commons',
-	'download-failed': 'The image could not be downloaded, try again'
-};
+function imageErrorMessage(
+	failure: Extract<StoredImage, { error: string }>
+): string {
+	switch (failure.error) {
+		case 'not-free':
+			return 'This file is not freely licensed or does not exist on Wikimedia Commons';
+		case 'download-failed':
+			return 'The image could not be downloaded, try again';
+		case 'throttled': {
+			const minutes = Math.ceil(failure.retryAfterSeconds / 60);
+			return `Wikimedia is busy right now, try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+		}
+	}
+}
 
 async function findCard(database: AppDatabase, id: string) {
 	const [card] = await database
@@ -68,7 +74,7 @@ export async function updateCardOperation(
 		if ('error' in stored) {
 			return {
 				ok: false,
-				fieldErrors: { commonsFile: imageErrors[stored.error] }
+				fieldErrors: { commonsFile: imageErrorMessage(stored) }
 			};
 		}
 		imageId = stored.imageId;

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ThrottledError } from '@/card-bank/commons/fetch-with-retry';
 import {
 	downloadCardImage,
 	storeCardImage
@@ -60,6 +61,14 @@ describe('storeCardImage', () => {
 		});
 		expect(result).toEqual({ error: 'download-failed' });
 	});
+
+	it('reports throttling with the delay Wikimedia asks for', async () => {
+		const database = await createTestDatabase();
+		const result = await storeCardImage(database, 'E.jpg', async () => {
+			throw new ThrottledError('https://commons.example/', 429, 600);
+		});
+		expect(result).toEqual({ error: 'throttled', retryAfterSeconds: 600 });
+	});
 });
 
 describe('downloadCardImage', () => {
@@ -93,9 +102,22 @@ describe('downloadCardImage', () => {
 		);
 		vi.stubGlobal('fetch', fetchMock);
 
-		await expect(downloadCardImage('A.jpg', { attempts: 1 })).rejects.toThrow(
-			/404/
-		);
+		await expect(
+			downloadCardImage('A.jpg', { retry: { attempts: 1 } })
+		).rejects.toThrow(/404/);
 		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not wait out throttling during a request', async () => {
+		const fetchMock = vi.fn(
+			async () =>
+				new Response('', { status: 429, headers: { 'Retry-After': '5' } })
+		);
+		vi.stubGlobal('fetch', fetchMock);
+
+		await expect(downloadCardImage('A.jpg')).rejects.toBeInstanceOf(
+			ThrottledError
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 });

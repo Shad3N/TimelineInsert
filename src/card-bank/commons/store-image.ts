@@ -7,35 +7,47 @@ import {
 	type CommonsImage,
 	fetchCommonsImage
 } from '@/card-bank/commons/commons';
-import { fetchWithRetry } from '@/card-bank/commons/fetch-with-retry';
+import {
+	type FetchRetryOptions,
+	fetchWithRetry,
+	ThrottledError
+} from '@/card-bank/commons/fetch-with-retry';
 import { runWithRetry } from '@/card-bank/commons/run-with-retry';
 import { images } from '@/database/schema';
 import type { AppDatabase } from '@/database/test-database';
 import type { UUID } from '@/types';
 
-export type RetryPolicy = Parameters<typeof runWithRetry>[1];
+/** How hard to try: `retry` repeats a failed download, `fetch` waits out Wikimedia throttling. */
+export type DownloadPolicy = {
+	retry?: Parameters<typeof runWithRetry>[1];
+	fetch?: FetchRetryOptions;
+};
 
 /**
- * Retry policy for downloads during a request: one attempt, so an admin waits seconds, not
- * minutes. The import script passes the long default policy of `runWithRetry` instead.
+ * Policy for downloads during a request: one attempt and no waiting on throttling, so an
+ * admin waits seconds, not minutes. The import script passes `{}`, the long defaults, instead.
  */
-export const requestRetryPolicy: RetryPolicy = { attempts: 1 };
+export const requestDownloadPolicy: DownloadPolicy = {
+	retry: { attempts: 1 },
+	fetch: { retries: 0 }
+};
 
 /**
  * Downloads a Commons file with its credit and converts it to the card WebP.
  *
  * @returns `null` when the file is not freely licensed or does not exist.
+ * @throws {ThrottledError} When Wikimedia throttles longer than the policy waits.
  */
 export async function downloadCardImage(
 	file: string,
-	retry: RetryPolicy = requestRetryPolicy
+	{ retry, fetch }: DownloadPolicy = requestDownloadPolicy
 ): Promise<{ image: CommonsImage; webp: Buffer } | null> {
-	const image = await runWithRetry(() => fetchCommonsImage(file), retry);
+	const image = await runWithRetry(() => fetchCommonsImage(file, fetch), retry);
 	if (!image) {
 		return null;
 	}
 	const webp = await runWithRetry(async () => {
-		const response = await fetchWithRetry(image.thumbUrl);
+		const response = await fetchWithRetry(image.thumbUrl, {}, fetch);
 		return await toCardWebp(Buffer.from(await response.arrayBuffer()));
 	}, retry);
 	return { image, webp };
@@ -43,7 +55,8 @@ export async function downloadCardImage(
 
 export type StoredImage =
 	| { imageId: UUID }
-	| { error: 'not-free' | 'download-failed' };
+	| { error: 'not-free' | 'download-failed' }
+	| { error: 'throttled'; retryAfterSeconds: number };
 
 /**
  * The stored image of a Commons file: an image already stored with the same file is
@@ -65,8 +78,10 @@ export async function storeCardImage(
 	let result: Awaited<ReturnType<typeof downloadCardImage>>;
 	try {
 		result = await download(file);
-	} catch {
-		return { error: 'download-failed' };
+	} catch (err) {
+		return err instanceof ThrottledError
+			? { error: 'throttled', retryAfterSeconds: err.retryAfterSeconds }
+			: { error: 'download-failed' };
 	}
 	if (!result) {
 		return { error: 'not-free' };

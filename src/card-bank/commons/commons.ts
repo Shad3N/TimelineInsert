@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { FetchRetryOptions } from './fetch-with-retry';
 import { mediawikiGet } from './mediawiki';
 
 /** Thumbnail width to download; one of Wikimedia's standard widths. */
@@ -65,16 +66,21 @@ function plainAuthor(html: unknown): string {
  * @returns `null` when the file is not freely licensed or is missing.
  */
 export async function fetchCommonsImage(
-	fileName: string
+	fileName: string,
+	fetchOptions: FetchRetryOptions = {}
 ): Promise<CommonsImage | null> {
 	const { query } = imageInfoResponseSchema.parse(
-		await mediawikiGet('commons.wikimedia.org', {
-			action: 'query',
-			titles: `File:${fileName}`,
-			prop: 'imageinfo',
-			iiprop: 'url|extmetadata',
-			iiurlwidth: String(thumbnailWidth)
-		})
+		await mediawikiGet(
+			'commons.wikimedia.org',
+			{
+				action: 'query',
+				titles: `File:${fileName}`,
+				prop: 'imageinfo',
+				iiprop: 'url|extmetadata',
+				iiurlwidth: String(thumbnailWidth)
+			},
+			fetchOptions
+		)
 	);
 	const info = query?.pages[0]?.imageinfo?.[0];
 	const metadata = info?.extmetadata;

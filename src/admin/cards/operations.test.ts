@@ -171,6 +171,19 @@ describe('updateCardOperation', () => {
 		});
 	});
 
+	it('tells how long to wait when Wikimedia throttles the download', async () => {
+		const result = await updateCardOperation(
+			database,
+			id,
+			{ title: 'New', area: 'history', commonsFile: 'B2.jpg' },
+			async () => ({ error: 'throttled', retryAfterSeconds: 600 })
+		);
+		expect(result.ok === false && result.fieldErrors?.commonsFile).toBe(
+			'Wikimedia is busy right now, try again in 10 minutes'
+		);
+		expect((await stored())?.imageId).toBe(imageA);
+	});
+
 	it('saves an edit of a retired card and keeps it retired', async () => {
 		const retiredAt = new Date('2026-12-01T00:00:00Z');
 		await database.update(cards).set({ retiredAt }).where(eq(cards.id, id));

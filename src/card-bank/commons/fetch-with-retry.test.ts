@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchWithRetry } from './fetch-with-retry';
+import { fetchWithRetry, ThrottledError } from './fetch-with-retry';
 
 afterEach(() => {
 	vi.unstubAllGlobals();
+	vi.useRealTimers();
 });
 
-function throttled(status: number): Response {
-	return new Response('', { status, headers: { 'Retry-After': '1' } });
+function throttled(status: number, retryAfter = '1'): Response {
+	return new Response('', { status, headers: { 'Retry-After': retryAfter } });
 }
 
 describe('fetchWithRetry', () => {
@@ -43,6 +44,56 @@ describe('fetchWithRetry', () => {
 			fetchWithRetry('https://example.org/', {}, { wait })
 		).rejects.toThrow(/503/);
 		expect(fetchMock).toHaveBeenCalledTimes(6);
+	});
+
+	it('reports throttling with the asked delay once retries run out', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => throttled(503, '7'))
+		);
+
+		const error = await fetchWithRetry(
+			'https://example.org/',
+			{},
+			{ retries: 1, wait: async () => {} }
+		).catch((err: unknown) => err);
+
+		expect(error).toBeInstanceOf(ThrottledError);
+		expect(error).toMatchObject({ retryAfterSeconds: 7 });
+	});
+
+	it('does not wait longer than maxWaitSeconds', async () => {
+		const fetchMock = vi.fn(async () => throttled(429, '600'));
+		vi.stubGlobal('fetch', fetchMock);
+		const wait = vi.fn(async () => {});
+
+		const error = await fetchWithRetry(
+			'https://example.org/',
+			{},
+			{ wait, maxWaitSeconds: 60 }
+		).catch((err: unknown) => err);
+
+		expect(error).toBeInstanceOf(ThrottledError);
+		expect(error).toMatchObject({ retryAfterSeconds: 600 });
+		expect(wait).not.toHaveBeenCalled();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('reads Retry-After given as a date', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		vi.setSystemTime(new Date('2026-12-06T10:00:00Z'));
+		vi.stubGlobal(
+			'fetch',
+			vi
+				.fn()
+				.mockResolvedValueOnce(throttled(429, 'Sun, 06 Dec 2026 10:00:30 GMT'))
+				.mockResolvedValueOnce(new Response('ok'))
+		);
+		const wait = vi.fn(async () => {});
+
+		await fetchWithRetry('https://example.org/', {}, { wait });
+
+		expect(wait).toHaveBeenCalledExactlyOnceWith(30_000);
 	});
 
 	it('throws on another error status without retrying', async () => {
