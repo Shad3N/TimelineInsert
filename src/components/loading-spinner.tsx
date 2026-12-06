@@ -18,12 +18,6 @@ const shapes = {
 		aspectRatio: 2,
 		strokeWidth: 1.2,
 		strokeTime: 0.035
-	},
-	card: {
-		className: 'aspect-[5/7] w-full',
-		aspectRatio: 5 / 7,
-		strokeWidth: 2,
-		strokeTime: 0.05
 	}
 };
 const strokesPerAspectRatio = 14;
@@ -87,7 +81,7 @@ function HatchLayer({
 }
 
 /** The "/" and "\" hatching layers of a shape, filling the nearest positioned ancestor. */
-export function HatchFill({ shape }: { shape: keyof typeof shapes }) {
+function HatchFill({ shape }: { shape: keyof typeof shapes }) {
 	const { className: _className, ...layerProps } = shapes[shape];
 	return (
 		<>

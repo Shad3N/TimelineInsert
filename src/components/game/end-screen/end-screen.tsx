@@ -6,9 +6,9 @@ import type { ComponentProps, ReactNode } from 'react';
 import { AchievementDialog } from '@/components/game/achievement-dialog';
 import { CardDifficulty } from '@/components/game/end-screen/card-difficulty';
 import { Comparison } from '@/components/game/end-screen/comparison';
+import { EndScreenLoading } from '@/components/game/end-screen/end-screen-loading';
 import { NextPuzzle } from '@/components/game/end-screen/next-puzzle';
 import { OwnStats } from '@/components/game/end-screen/own-stats';
-import { HatchSpinner } from '@/components/loading-spinner';
 import { PaperCard } from '@/components/surfaces/paper-card';
 import type { Era } from '@/game/eras';
 import type { GameActions, GameKind } from '@/game/types';
@@ -52,14 +52,7 @@ export function EndScreen({
 	isAnimated: boolean;
 }) {
 	const stats = useEndScreenStats(puzzleId, getEndScreenStats);
-	if (!stats)
-		return (
-			isRevealed && (
-				<div className="mx-auto w-full max-w-2xl">
-					<HatchSpinner shape="rectangle" screenName="results" />
-				</div>
-			)
-		);
+	if (!stats) return isRevealed && <EndScreenLoading />;
 	const { own, streak, earnedAchievementIds, players } = stats;
 	const trickiestCard = players.cards.reduce((trickiest, card) =>
 		card.firstTryPercent < trickiest.firstTryPercent ? card : trickiest

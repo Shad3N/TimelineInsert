@@ -4,6 +4,7 @@ import { Pin } from '@/components/game/game-slips';
 import { InkCard } from '@/components/surfaces/ink-card';
 import { InkTable } from '@/components/surfaces/ink-table';
 import { PaperCard } from '@/components/surfaces/paper-card';
+import { SkeletonBlock } from '@/components/surfaces/skeleton-block';
 import {
 	achievements as achievementConfig,
 	rarities
@@ -146,13 +147,4 @@ function formatShortDate(date: string) {
 		month: 'short',
 		timeZone: 'UTC'
 	});
-}
-
-function SkeletonBlock({ className }: { className: string }) {
-	return (
-		<span
-			aria-hidden="true"
-			className={`bg-rule/30 block animate-pulse ${className}`}
-		/>
-	);
 }

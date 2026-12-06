@@ -1,15 +1,7 @@
 import { PaperCard } from '@/components/surfaces/paper-card';
+import { SkeletonBlock } from '@/components/surfaces/skeleton-block';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-function SkeletonBlock({ className }: { className: string }) {
-	return (
-		<span
-			aria-hidden="true"
-			className={`bg-rule/30 block animate-pulse ${className}`}
-		/>
-	);
-}
 
 export function ArchiveCalendarLoading() {
 	return (

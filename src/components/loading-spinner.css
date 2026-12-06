@@ -4,11 +4,6 @@
 	animation: hatch-layer linear infinite;
 }
 
-/* A hatched block keeps the full rectangle instead of the softened ellipse. */
-.hatch-block .hatch-layer {
-	mask-image: none;
-}
-
 .hatch-stroke {
 	stroke-dasharray: 1 2;
 	stroke-dashoffset: 1.05;
