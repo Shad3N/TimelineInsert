@@ -3,6 +3,7 @@
 import { motion } from 'motion/react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
+import { FixedDigits } from '@/components/fixed-digits';
 import { formatDuration, formatSigned } from '@/components/game/format';
 import { InkHatch } from '@/components/ornaments/strokes/ink-hatch';
 import { InkOutline } from '@/components/ornaments/strokes/ink-outline';
@@ -102,7 +103,7 @@ function TickingNumber({ value }: { value: number }) {
 			animate={{ y: 0, scale: 1, opacity: 1 }}
 			transition={{ type: 'spring', stiffness: 500, damping: 14 }}
 		>
-			{value}
+			<FixedDigits>{value}</FixedDigits>
 		</motion.span>
 	);
 }
@@ -195,12 +196,14 @@ function DurationFigure({
 	}, [startedAt, finishedAt]);
 
 	return (
-		<p className="font-display compact:text-[1.35em] flex items-center gap-[0.3em] text-[1.6em] leading-tight [font-variant-numeric:lining-nums_tabular-nums]">
+		<p className="font-display compact:text-[1.35em] flex items-center gap-[0.3em] text-[1.6em] leading-tight">
 			<span className="icon-[streamline-freehand--time-stopwatch] size-[0.9em] shrink-0" />
 			<span className="sr-only">Duration</span>
-			{formatDuration(
-				startedAt === null ? 0 : Math.max(0, (finishedAt ?? now) - startedAt)
-			)}
+			<FixedDigits>
+				{formatDuration(
+					startedAt === null ? 0 : Math.max(0, (finishedAt ?? now) - startedAt)
+				)}
+			</FixedDigits>
 		</p>
 	);
 }
@@ -233,7 +236,7 @@ function ScoreFigure({ scoreBreakdown }: { scoreBreakdown: ScoreBreakdown }) {
 			<button
 				type="button"
 				aria-describedby={tooltipId}
-				className="font-display compact:text-[1.35em] flex cursor-help items-center gap-[0.3em] text-[1.6em] leading-tight [font-variant-numeric:lining-nums_tabular-nums]"
+				className="font-display compact:text-[1.35em] flex cursor-help items-center gap-[0.3em] text-[1.6em] leading-tight"
 				onFocus={() => setIsOpen(true)}
 				onBlur={() => setIsOpen(false)}
 				onKeyDown={event => event.key === 'Escape' && setIsOpen(false)}

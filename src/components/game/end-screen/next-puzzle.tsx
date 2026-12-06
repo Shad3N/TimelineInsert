@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { FixedDigits } from '@/components/fixed-digits';
 import { PaperCard } from '@/components/surfaces/paper-card';
 
 const secondMilliseconds = 1000;
@@ -54,8 +55,10 @@ export function NextPuzzle({ kind }: { kind: 'daily' | 'weekly' }) {
 			<p className="text-ink-muted mt-1 font-sans">
 				{kind === 'daily' ? 'Next puzzle in' : 'Next weekly challenge in'}
 			</p>
-			<p className="font-display mt-1 text-4xl [font-variant-numeric:lining-nums_tabular-nums]">
-				{remaining === undefined ? '' : formatCountdown(remaining)}
+			<p className="font-display mt-1 text-4xl">
+				<FixedDigits>
+					{remaining === undefined ? '' : formatCountdown(remaining)}
+				</FixedDigits>
 			</p>
 		</PaperCard>
 	);

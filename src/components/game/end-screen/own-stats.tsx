@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { FixedDigits } from '@/components/fixed-digits';
 import { formatDuration, formatSigned } from '@/components/game/format';
 import { InkCard } from '@/components/surfaces/ink-card';
 import { InkTable } from '@/components/surfaces/ink-table';
@@ -22,8 +23,8 @@ function Tile({
 	return (
 		<InkCard>
 			<p className="text-ink-muted font-sans text-sm">{label}</p>
-			<p className="text-3xl [font-variant-numeric:lining-nums_tabular-nums]">
-				{value}
+			<p className="text-3xl">
+				<FixedDigits>{value}</FixedDigits>
 			</p>
 			<p className="text-ink-muted font-sans text-sm">{detail}</p>
 		</InkCard>
