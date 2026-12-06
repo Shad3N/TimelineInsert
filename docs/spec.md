@@ -217,7 +217,7 @@ _Status: undecided._
 - Saving a card downloads its image and credit once, following Wikimedia's rules for automated tools:
   - a descriptive User-Agent naming the project's GitHub repository;
   - at most 2 parallel downloads and 25 Mbps;
-  - waiting as `Retry-After` asks;
+  - waiting as `Retry-After` asks, at most 60 s in the import script; a save in the admin does not wait and tells the admin when to try again;
   - only standard thumbnail widths.
 
 ### Puzzles

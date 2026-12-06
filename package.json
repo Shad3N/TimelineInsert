@@ -16,10 +16,15 @@
 		"database:migrate": "drizzle-kit migrate",
 		"database:studio": "drizzle-kit studio",
 		"storybook": "storybook dev -p 6006",
-		"build-storybook": "storybook build"
+		"build-storybook": "storybook build",
+		"cards:fetch": "tsx scripts/card-bank/fetch-candidates.ts",
+		"cards:import": "tsx scripts/card-bank/import.ts",
+		"cards:print": "tsx scripts/card-bank/print-candidates.ts",
+		"cards:apply-review": "tsx scripts/card-bank/apply-review.ts"
 	},
 	"dependencies": {
 		"@headlessui/react": "^2.2.10",
+		"@hookform/resolvers": "^7.0.10",
 		"@libsql/client": "^0",
 		"better-auth": "1.7.29",
 		"drizzle-orm": "^1.0.0-rc.5",
@@ -27,8 +32,11 @@
 		"next": "^16",
 		"react": "^19",
 		"react-dom": "^19",
+		"react-hook-form": "^7.92.0",
 		"server-only": "^0",
+		"sharp": "^0.35.6",
 		"sonner": "^2.0.8",
+		"uuid": "^14.0.3",
 		"zod": "^4"
 	},
 	"devDependencies": {
@@ -47,6 +55,7 @@
 		"oxlint-tsgolint": "^7",
 		"storybook": "^11",
 		"tailwindcss": "^4",
+		"tsx": "^4.23.15",
 		"typescript": "^7",
 		"vite": "^8",
 		"vitest": "^5"

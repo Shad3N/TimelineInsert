@@ -124,3 +124,9 @@ pnpm dev
 
 - `pnpm build` – produkčný build
 - `pnpm fmt-lint` – formátovanie (oxfmt) a lint (oxlint)
+- `pnpm test` – testy (vitest)
+- `pnpm cards:import` – naplní banku kariet z `data/cards.json` (pridá nové karty, admin úpravy neprepíše)
+
+### Admin kariet (demo)
+
+Správa kariet beží na `/admin/cards` (zoznam s filtrami, úprava názvu, oblasti a obrázka, vyradenie a obnovenie). Zatiaľ nemá prihlásenie, preto je zapnutá len pri `ADMIN_DEMO_ENABLED=true` v `.env`; inak stránky vrátia 404 a akcie nič neurobia. Na produkcii premennú nenastavuj, kým nebude hotové prihlásenie. Návrh je v [docs/admin-cards-design.md](docs/admin-cards-design.md).
