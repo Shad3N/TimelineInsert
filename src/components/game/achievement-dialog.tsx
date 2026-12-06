@@ -39,7 +39,7 @@ export function AchievementDialog({
 				</p>
 				<p>{description}</p>
 			</div>
-			<div className="mt-4 flex justify-end">
+			<div className="mt-4 flex justify-center">
 				<FillButton
 					variant="accented"
 					onClick={() => (isLast ? setIsDismissed(true) : setIndex(index + 1))}
