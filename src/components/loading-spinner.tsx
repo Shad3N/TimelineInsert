@@ -91,14 +91,14 @@ export function HatchSpinner({
 	const { className, ...layerProps } = shapes[shape];
 	return (
 		<output
-			className={`text-ink relative grid place-items-center ${className}`}
+			className={`text-ink @container relative grid place-items-center ${className}`}
 		>
 			<HatchLayer {...layerProps} isMirrored={false} />
 			<HatchLayer {...layerProps} isMirrored />
 			<span
 				className={
 					screenName
-						? 'font-display parchment-text-outline relative text-center text-2xl'
+						? 'font-display parchment-text-outline relative text-center text-xl @md:text-2xl @2xl:text-3xl @4xl:text-4xl'
 						: 'sr-only'
 				}
 			>
