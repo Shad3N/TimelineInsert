@@ -1,5 +1,4 @@
 import 'server-only';
-
 import { and, eq } from 'drizzle-orm';
 
 import { getRegisteredUser } from '@/auth/session';
@@ -22,7 +21,9 @@ export class AccessDeniedError extends Error {
 }
 
 /** Resolve the role for a registered row from the database. */
-export function effectiveRole(account: Pick<typeof user.$inferSelect, 'id' | 'role'>): EffectiveRole {
+export function effectiveRole(
+	account: Pick<typeof user.$inferSelect, 'id' | 'role'>
+): EffectiveRole {
 	if (account.id === environment.ownerUserId) return 'owner';
 
 	return account.role === 'admin' ? 'admin' : 'user';

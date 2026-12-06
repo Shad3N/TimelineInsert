@@ -1,5 +1,4 @@
 import 'server-only';
-
 import { headers } from 'next/headers';
 
 import { postAuth } from '@/auth/request';
@@ -37,7 +36,9 @@ export async function getOrCreatePlayer(): Promise<PlayerIdentity> {
 
 	const response = await postAuth('/sign-in/anonymous', {});
 	if (!response.ok) {
-		throw new Error(`Could not start a guest session (HTTP ${response.status}).`);
+		throw new Error(
+			`Could not start a guest session (HTTP ${response.status}).`
+		);
 	}
 
 	const result: unknown = await response.json();

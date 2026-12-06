@@ -19,13 +19,15 @@ export default function RolesPage() {
 }
 
 async function RolesContent() {
-	const { canManage, accounts } = await listRegisteredUsers().catch((error: unknown) => {
-		if (error instanceof AccessDeniedError) {
-			if (error.status === 401) redirect(signInHref('/admin/roles'));
-			notFound();
+	const { canManage, accounts } = await listRegisteredUsers().catch(
+		(error: unknown) => {
+			if (error instanceof AccessDeniedError) {
+				if (error.status === 401) redirect(signInHref('/admin/roles'));
+				notFound();
+			}
+			throw error;
 		}
-		throw error;
-	});
+	);
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -38,17 +40,24 @@ async function RolesContent() {
 							className="grid gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
 						>
 							<div className="min-w-0">
-								<p className="font-display text-lg break-words">{account.name}</p>
+								<p className="font-display text-lg break-words">
+									{account.name}
+								</p>
 								{canManage && (
 									<p className="text-ink-muted break-all">{account.email}</p>
 								)}
-								<p className="text-ink-muted text-sm">{roleLabels[account.role]}</p>
+								<p className="text-ink-muted text-sm">
+									{roleLabels[account.role]}
+								</p>
 							</div>
 							{canManage && account.role === 'owner' && (
 								<p className="text-ink-muted text-sm">Set by environment</p>
 							)}
 							{canManage && account.role !== 'owner' && (
-								<RoleChangeForm userId={account.id} isAdmin={account.role === 'admin'} />
+								<RoleChangeForm
+									userId={account.id}
+									isAdmin={account.role === 'admin'}
+								/>
 							)}
 						</li>
 					))}

@@ -1,680 +1,678 @@
 /* Sizes use cqw so the card scales with its own width. */
 .timeline-card {
-  --credit-strip: 7cqw;
-  --card-colour: #fff;
-  --card-ink: var(--color-ink);
-  --card-shadow: 1px 2px 2px rgb(0 0 0 / 0.16);
-  --wear: 0cqw;
-  --nick: calc(var(--wear) / 4);
-  --half: calc(var(--wear) / 2);
-  container-type: inline-size;
-  position: relative;
-  width: var(--card-width, 100%);
-  aspect-ratio: 5 / 7;
-  user-select: none;
-  -webkit-user-select: none;
+	--credit-strip: 7cqw;
+	--card-colour: #fff;
+	--card-ink: var(--color-ink);
+	--card-shadow: 1px 2px 2px rgb(0 0 0 / 0.16);
+	--wear: 0cqw;
+	--nick: calc(var(--wear) / 4);
+	--half: calc(var(--wear) / 2);
+	container-type: inline-size;
+	position: relative;
+	width: var(--card-width, 100%);
+	aspect-ratio: 5 / 7;
+	user-select: none;
+	-webkit-user-select: none;
 
-  & img {
-    -webkit-user-drag: none;
-  }
+	& img {
+		-webkit-user-drag: none;
+	}
 }
 
 /* Four hand-torn outlines, measured in multiples of the era's wear unit; zero wear gives a plain rectangle. */
-.timeline-card[data-wear="0"] {
-  --tilt-direction: -1;
-  --wear-outline: polygon(
-    0 var(--half),
-    var(--half) 0,
-    40% var(--nick),
-    75% 0,
-    calc(100% - var(--wear)) 0,
-    100% var(--wear),
-    calc(100% - var(--nick)) 55%,
-    100% 85%,
-    calc(100% - var(--half)) 100%,
-    55% calc(100% - var(--nick)),
-    30% 100%,
-    var(--wear) 100%,
-    0 calc(100% - var(--wear)),
-    var(--nick) 50%
-  );
+.timeline-card[data-wear='0'] {
+	--tilt-direction: -1;
+	--wear-outline: polygon(
+		0 var(--half),
+		var(--half) 0,
+		40% var(--nick),
+		75% 0,
+		calc(100% - var(--wear)) 0,
+		100% var(--wear),
+		calc(100% - var(--nick)) 55%,
+		100% 85%,
+		calc(100% - var(--half)) 100%,
+		55% calc(100% - var(--nick)),
+		30% 100%,
+		var(--wear) 100%,
+		0 calc(100% - var(--wear)),
+		var(--nick) 50%
+	);
 }
 
-.timeline-card[data-wear="1"] {
-  --tilt-direction: 1;
-  --wear-outline: polygon(
-    0 var(--nick),
-    30% 0,
-    62% var(--nick),
-    calc(100% - var(--half)) 0,
-    100% var(--half),
-    calc(100% - var(--nick)) 40%,
-    100% 70%,
-    calc(100% - var(--half)) calc(100% - var(--half)),
-    calc(100% - var(--wear)) 100%,
-    70% calc(100% - var(--nick)),
-    35% 100%,
-    0 calc(100% - var(--half)),
-    var(--half) 60%,
-    0 35%
-  );
+.timeline-card[data-wear='1'] {
+	--tilt-direction: 1;
+	--wear-outline: polygon(
+		0 var(--nick),
+		30% 0,
+		62% var(--nick),
+		calc(100% - var(--half)) 0,
+		100% var(--half),
+		calc(100% - var(--nick)) 40%,
+		100% 70%,
+		calc(100% - var(--half)) calc(100% - var(--half)),
+		calc(100% - var(--wear)) 100%,
+		70% calc(100% - var(--nick)),
+		35% 100%,
+		0 calc(100% - var(--half)),
+		var(--half) 60%,
+		0 35%
+	);
 }
 
-.timeline-card[data-wear="2"] {
-  --tilt-direction: -0.5;
-  --wear-outline: polygon(
-    0 var(--nick),
-    var(--half) 0,
-    50% var(--nick),
-    100% 0,
-    calc(100% - var(--nick)) 25%,
-    100% 55%,
-    calc(100% - var(--half)) 80%,
-    100% 100%,
-    45% calc(100% - var(--half)),
-    20% 100%,
-    var(--half) 100%,
-    0 calc(100% - var(--wear) * 1.5),
-    var(--nick) 60%,
-    0 30%
-  );
+.timeline-card[data-wear='2'] {
+	--tilt-direction: -0.5;
+	--wear-outline: polygon(
+		0 var(--nick),
+		var(--half) 0,
+		50% var(--nick),
+		100% 0,
+		calc(100% - var(--nick)) 25%,
+		100% 55%,
+		calc(100% - var(--half)) 80%,
+		100% 100%,
+		45% calc(100% - var(--half)),
+		20% 100%,
+		var(--half) 100%,
+		0 calc(100% - var(--wear) * 1.5),
+		var(--nick) 60%,
+		0 30%
+	);
 }
 
-.timeline-card[data-wear="3"] {
-  --tilt-direction: 0.6;
-  --wear-outline: polygon(
-    0 0,
-    20% var(--nick),
-    45% 0,
-    70% var(--half),
-    calc(100% - var(--wear)) 0,
-    100% var(--half),
-    calc(100% - var(--nick)) 50%,
-    100% 100%,
-    65% calc(100% - var(--nick)),
-    50% 100%,
-    40% calc(100% - var(--half)),
-    15% 100%,
-    0 calc(100% - var(--nick)),
-    var(--nick) 55%
-  );
+.timeline-card[data-wear='3'] {
+	--tilt-direction: 0.6;
+	--wear-outline: polygon(
+		0 0,
+		20% var(--nick),
+		45% 0,
+		70% var(--half),
+		calc(100% - var(--wear)) 0,
+		100% var(--half),
+		calc(100% - var(--nick)) 50%,
+		100% 100%,
+		65% calc(100% - var(--nick)),
+		50% 100%,
+		40% calc(100% - var(--half)),
+		15% 100%,
+		0 calc(100% - var(--nick)),
+		var(--nick) 55%
+	);
 }
 
 /* Corner rounding of each era's cards; the slots drawn around cards inherit it from the timeline band. */
 :is(.timeline-card, [data-timeline-band]):is(
-  [data-era="early-modern"],
-  [data-era="mixed"]
+	[data-era='early-modern'],
+	[data-era='mixed']
 ) {
-  --card-radius: 3px;
+	--card-radius: 3px;
 }
 
-:is(.timeline-card, [data-timeline-band])[data-era="medieval"] {
-  --card-radius: 8cqw;
+:is(.timeline-card, [data-timeline-band])[data-era='medieval'] {
+	--card-radius: 8cqw;
 }
 
-:is(.timeline-card, [data-timeline-band])[data-era="contemporary"] {
-  --card-radius: 4cqw;
+:is(.timeline-card, [data-timeline-band])[data-era='contemporary'] {
+	--card-radius: 4cqw;
 }
 
-.timeline-card:is([data-variant="placed"], [data-variant="anchor"]) {
-  rotate: calc(var(--tilt, 0deg) * var(--tilt-direction));
+.timeline-card:is([data-variant='placed'], [data-variant='anchor']) {
+	rotate: calc(var(--tilt, 0deg) * var(--tilt-direction));
 }
 
 .timeline-card[data-feedback] {
-  --ring-colour: var(--color-accent);
-  filter: drop-shadow(2px 0 var(--ring-colour))
-    drop-shadow(-2px 0 var(--ring-colour)) drop-shadow(0 2px var(--ring-colour))
-    drop-shadow(0 -2px var(--ring-colour)) drop-shadow(var(--card-shadow));
-  animation: card-settle 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	--ring-colour: var(--color-accent);
+	filter: drop-shadow(2px 0 var(--ring-colour))
+		drop-shadow(-2px 0 var(--ring-colour)) drop-shadow(0 2px var(--ring-colour))
+		drop-shadow(0 -2px var(--ring-colour)) drop-shadow(var(--card-shadow));
+	animation: card-settle 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.timeline-card[data-feedback="correct"] {
-  --ring-colour: #4a5a2a;
+.timeline-card[data-feedback='correct'] {
+	--ring-colour: #4a5a2a;
 }
 
 @keyframes card-settle {
-  from {
-    transform: translateY(-8px) scale(1.07);
-  }
+	from {
+		transform: translateY(-8px) scale(1.07);
+	}
 }
 
 /* Static silhouette of the card behind its body, whose filtered shadow shows around the body's edge. */
 .timeline-card-shadow {
-  position: absolute;
-  inset: 0;
-  filter: drop-shadow(var(--card-shadow));
+	position: absolute;
+	inset: 0;
+	filter: drop-shadow(var(--card-shadow));
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--card-radius, 2px);
-    clip-path: var(--wear-outline);
-    background: var(--card-colour);
-  }
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: var(--card-radius, 2px);
+		clip-path: var(--wear-outline);
+		background: var(--card-colour);
+	}
 }
 
 .timeline-card[data-feedback] .timeline-card-shadow {
-  display: none;
+	display: none;
 }
 
 .timeline-card-body {
-  position: absolute;
-  inset: 0;
-  padding: var(--body-padding, 0);
-  border-style: solid;
-  border-width: var(--body-border-width, 0);
-  border-color: var(--body-border-colour, transparent);
-  border-radius: var(--card-radius, 2px);
-  clip-path: var(--wear-outline);
-  font-size: 10.3cqw;
-  background-color: var(--card-colour);
-  background-image: var(--body-image, none);
-  background-size: var(--body-size, 100% 100%, auto, 100% 100%);
-  background-position: center;
-  background-repeat: var(--body-repeat, no-repeat, repeat, no-repeat);
+	position: absolute;
+	inset: 0;
+	padding: var(--body-padding, 0);
+	border-style: solid;
+	border-width: var(--body-border-width, 0);
+	border-color: var(--body-border-colour, transparent);
+	border-radius: var(--card-radius, 2px);
+	clip-path: var(--wear-outline);
+	font-size: 10.3cqw;
+	background-color: var(--card-colour);
+	background-image: var(--body-image, none);
+	background-size: var(--body-size, 100% 100%, auto, 100% 100%);
+	background-position: center;
+	background-repeat: var(--body-repeat, no-repeat, repeat, no-repeat);
 }
 
-.timeline-card[data-variant="anchor"] .timeline-card-body {
-  border-color: var(
-    --anchor-border-colour,
-    var(--body-border-colour, transparent)
-  );
+.timeline-card[data-variant='anchor'] .timeline-card-body {
+	border-color: var(
+		--anchor-border-colour,
+		var(--body-border-colour, transparent)
+	);
 }
 
 .timeline-card-frame {
-  position: relative;
-  height: 100%;
-  padding: var(--frame-padding, 0);
-  border: var(--frame-border, none);
-  border-radius: var(--frame-radius, 0);
+	position: relative;
+	height: 100%;
+	padding: var(--frame-padding, 0);
+	border: var(--frame-border, none);
+	border-radius: var(--frame-radius, 0);
 }
 
 .timeline-card-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border: var(--content-border, none);
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	border: var(--content-border, none);
 }
 
 .timeline-card-image {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
 }
 
 .timeline-card-image img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: var(--image-filter, none);
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: var(--image-filter, none);
 }
 
 .timeline-card-image::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: multiply;
-  background: var(--image-tint, none);
-  opacity: var(--image-tint-opacity, 1);
+	content: '';
+	position: absolute;
+	inset: 0;
+	mix-blend-mode: multiply;
+	background: var(--image-tint, none);
+	opacity: var(--image-tint-opacity, 1);
 }
 
 .timeline-card-caption {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15em;
-  padding: 0.3em 0.4em;
+	display: flex;
+	flex-direction: column;
+	gap: 0.15em;
+	padding: 0.3em 0.4em;
 }
 
 .timeline-card-title {
-  color: var(--title-colour, inherit);
-  font-weight: 700;
-  font-size: var(--title-size, 1em);
-  line-height: 1.2;
-  text-shadow: var(--title-shadow, none);
+	color: var(--title-colour, inherit);
+	font-weight: 700;
+	font-size: var(--title-size, 1em);
+	line-height: 1.2;
+	text-shadow: var(--title-shadow, none);
 }
 
 .timeline-card-credit {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
-  padding: 0 var(--wear);
-  color: color-mix(in srgb, var(--card-ink) 60%, transparent);
-  font-size: 3.6cqw;
-  line-height: var(--credit-strip);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 1;
+	padding: 0 var(--wear);
+	color: color-mix(in srgb, var(--card-ink) 60%, transparent);
+	font-size: 3.6cqw;
+	line-height: var(--credit-strip);
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .timeline-card-gloss {
-  display: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: 2;
-  pointer-events: none;
+	display: none;
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	z-index: 2;
+	pointer-events: none;
 }
 
 .timeline-card-year-tab {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  padding: var(--tab-padding, 0.2em 0.5em);
-  background: var(--tab-background, var(--color-ink));
-  color: var(--tab-colour, #fff);
-  border: var(--tab-border, none);
-  border-radius: var(--tab-radius, 0);
-  box-shadow: var(--tab-shadow, none);
-  clip-path: var(--tab-clip, none);
-  line-height: 1.2;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1;
+	padding: var(--tab-padding, 0.2em 0.5em);
+	background: var(--tab-background, var(--color-ink));
+	color: var(--tab-colour, #fff);
+	border: var(--tab-border, none);
+	border-radius: var(--tab-radius, 0);
+	box-shadow: var(--tab-shadow, none);
+	clip-path: var(--tab-clip, none);
+	line-height: 1.2;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 }
 
-.timeline-card[data-variant="anchor"] .timeline-card-year-tab {
-  background: var(--anchor-tab-background, var(--color-accent));
-  color: var(--anchor-tab-colour, var(--tab-colour, #fff));
+.timeline-card[data-variant='anchor'] .timeline-card-year-tab {
+	background: var(--anchor-tab-background, var(--color-accent));
+	color: var(--anchor-tab-colour, var(--tab-colour, #fff));
 }
 
 .timeline-card-back {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  background: var(--back-background, var(--color-accent));
-  border: var(--back-border, none);
-  border-radius: var(--back-radius, 0);
-  box-shadow: var(--back-shadow, none);
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	background: var(--back-background, var(--color-accent));
+	border: var(--back-border, none);
+	border-radius: var(--back-radius, 0);
+	box-shadow: var(--back-shadow, none);
 }
 
 .timeline-card-back::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--back-mark, #fff);
-  mask-image: var(--back-mark-mask, none);
-  opacity: var(--back-mark-opacity, 0.2);
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--back-mark, #fff);
+	mask-image: var(--back-mark-mask, none);
+	opacity: var(--back-mark-opacity, 0.2);
 }
 
 .timeline-card-seal {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: 44cqw;
-  padding: 6cqw;
-  background: var(--seal-background, #fff);
-  color: var(--seal-colour, var(--color-accent));
-  border: var(--seal-border, none);
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	width: 44cqw;
+	padding: 6cqw;
+	background: var(--seal-background, #fff);
+	color: var(--seal-colour, var(--color-accent));
+	border: var(--seal-border, none);
 }
 
 /* Each era skin sets the custom properties the shared card rules above read, plus the effects only that era draws. */
-.timeline-card[data-era="ancient"] {
-  --card-colour: #dcc3a3;
-  --card-ink: rgb(62 36 20);
-  --card-shadow: 0 5px 5px rgb(60 36 20 / 0.4);
-  --wear: 6cqw;
-  --tilt: 1.4deg;
-  --body-padding: 5.5cqw;
-  --body-border-width: 2cqw;
-  --body-border-colour: rgb(255 245 225 / 0.6) rgb(70 40 20 / 0.3)
-    rgb(70 40 20 / 0.3) rgb(255 245 225 / 0.6);
-  --body-image:
-    none, var(--texture-card-ancient),
-    radial-gradient(
-      ellipse 70% 60% at 60% 40%,
-      rgb(255 236 210 / 0.25),
-      transparent 75%
-    );
-  --content-border: 1px solid rgb(70 40 20 / 0.55);
-  --image-filter: url(#ancient-gradient-map);
-  --image-tint: var(--texture-card-ancient), #c07a4c;
-  --image-tint-opacity: 0.32;
-  --title-colour: rgb(62 36 20 / 0.9);
-  --title-size: 0.72em;
-  --title-shadow: 0 1px 0 rgb(255 240 220 / 0.6);
-  --tab-background: #d2b18a;
-  --tab-colour: currentcolor;
-  --tab-border: 1px solid rgb(70 40 20 / 0.5);
-  --tab-radius: 0 0 3px 0;
-  --tab-shadow: inset 1px 1px 0 rgb(255 245 225 / 0.5);
-  --anchor-tab-background: var(--tab-background);
-  --anchor-tab-colour: var(--color-accent);
-  --back-background: transparent;
-  --back-border: 1px solid rgb(70 40 20 / 0.5);
-  --back-mark: rgb(70 40 20);
-  --back-mark-mask: url("/textures/card-back-ancient.svg");
-  --back-mark-opacity: 0.16;
-  --seal-background: #d6bb98;
-  --seal-colour: rgb(70 40 20 / 0.8);
-  --seal-border: 2px solid rgb(70 40 20 / 0.45);
+.timeline-card[data-era='ancient'] {
+	--card-colour: #dcc3a3;
+	--card-ink: rgb(62 36 20);
+	--card-shadow: 0 5px 5px rgb(60 36 20 / 0.4);
+	--wear: 6cqw;
+	--tilt: 1.4deg;
+	--body-padding: 5.5cqw;
+	--body-border-width: 2cqw;
+	--body-border-colour: rgb(255 245 225 / 0.6) rgb(70 40 20 / 0.3)
+		rgb(70 40 20 / 0.3) rgb(255 245 225 / 0.6);
+	--body-image:
+		none, var(--texture-card-ancient),
+		radial-gradient(
+			ellipse 70% 60% at 60% 40%,
+			rgb(255 236 210 / 0.25),
+			transparent 75%
+		);
+	--content-border: 1px solid rgb(70 40 20 / 0.55);
+	--image-filter: url(#ancient-gradient-map);
+	--image-tint: var(--texture-card-ancient), #c07a4c;
+	--image-tint-opacity: 0.32;
+	--title-colour: rgb(62 36 20 / 0.9);
+	--title-size: 0.72em;
+	--title-shadow: 0 1px 0 rgb(255 240 220 / 0.6);
+	--tab-background: #d2b18a;
+	--tab-colour: currentcolor;
+	--tab-border: 1px solid rgb(70 40 20 / 0.5);
+	--tab-radius: 0 0 3px 0;
+	--tab-shadow: inset 1px 1px 0 rgb(255 245 225 / 0.5);
+	--anchor-tab-background: var(--tab-background);
+	--anchor-tab-colour: var(--color-accent);
+	--back-background: transparent;
+	--back-border: 1px solid rgb(70 40 20 / 0.5);
+	--back-mark: rgb(70 40 20);
+	--back-mark-mask: url('/textures/card-back-ancient.svg');
+	--back-mark-opacity: 0.16;
+	--seal-background: #d6bb98;
+	--seal-colour: rgb(70 40 20 / 0.8);
+	--seal-border: 2px solid rgb(70 40 20 / 0.45);
 
-  .timeline-card-title {
-    text-transform: uppercase;
-  }
+	.timeline-card-title {
+		text-transform: uppercase;
+	}
 }
 
-.timeline-card:is([data-era="medieval"], [data-era="mixed"]) {
-  --body-border-width: 1px;
-  --anchor-border-colour: var(--color-accent);
-  --content-border: 1px solid var(--color-vermilion);
-  --image-filter: saturate(0.62) contrast(0.95) sepia(0.2) brightness(1.03);
-  --title-colour: var(--card-ink);
-  --title-size: 0.98em;
-  --tab-padding: 0.15em 0.4em 0.7em;
-  --tab-background: var(--color-accent);
-  --tab-colour: var(--color-parchment);
-  --tab-clip: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - 0.4em),
-    45% 100%,
-    0 calc(100% - 0.5em)
-  );
-  --back-mark: var(--color-accent);
-  --seal-background: var(--card-colour);
+.timeline-card:is([data-era='medieval'], [data-era='mixed']) {
+	--body-border-width: 1px;
+	--anchor-border-colour: var(--color-accent);
+	--content-border: 1px solid var(--color-vermilion);
+	--image-filter: saturate(0.62) contrast(0.95) sepia(0.2) brightness(1.03);
+	--title-colour: var(--card-ink);
+	--title-size: 0.98em;
+	--tab-padding: 0.15em 0.4em 0.7em;
+	--tab-background: var(--color-accent);
+	--tab-colour: var(--color-parchment);
+	--tab-clip: polygon(
+		0 0,
+		100% 0,
+		100% calc(100% - 0.4em),
+		45% 100%,
+		0 calc(100% - 0.5em)
+	);
+	--back-mark: var(--color-accent);
+	--seal-background: var(--card-colour);
 }
 
-.timeline-card[data-era="medieval"] {
-  --card-colour: #f6edd8;
-  --card-ink: var(--color-card-ink);
-  --card-shadow: 0 2px 3px rgb(40 36 20 / 0.28);
-  --wear: 0cqw;
-  --tilt: 0.8deg;
-  --rule-blue: var(--color-stitch-blue);
-  --rule-red: #aa4531;
-  --body-padding: 4.5cqw;
-  --body-border-colour: #c4b283;
-  --body-image:
-    var(--texture-card-parchment),
-    radial-gradient(
-      ellipse at center,
-      transparent 55%,
-      rgb(140 105 55 / 0.28) 100%
-    );
-  --body-size: auto, 100% 100%;
-  --body-repeat: repeat, no-repeat;
-  --frame-padding: 0.9cqw;
-  --frame-border: 1.1cqw solid var(--rule-blue);
-  --frame-radius: 5.5cqw 5cqw 6cqw 5.2cqw;
-  --image-tint: var(--texture-card-parchment), #e4d3a6;
-  --image-tint-opacity: 0.14;
-  --back-background: var(--card-colour) var(--texture-card-parchment);
-  --back-radius: 5.5cqw;
-  --back-mark-mask:
-    var(--texture-card-back-medieval), var(--texture-ink-wear-mask);
-  --back-mark-opacity: 0.22;
-  --seal-border: 1px solid var(--rule-red);
+.timeline-card[data-era='medieval'] {
+	--card-colour: #f6edd8;
+	--card-ink: var(--color-card-ink);
+	--card-shadow: 0 2px 3px rgb(40 36 20 / 0.28);
+	--wear: 0cqw;
+	--tilt: 0.8deg;
+	--rule-blue: var(--color-stitch-blue);
+	--rule-red: #aa4531;
+	--body-padding: 4.5cqw;
+	--body-border-colour: #c4b283;
+	--body-image:
+		var(--texture-card-parchment),
+		radial-gradient(
+			ellipse at center,
+			transparent 55%,
+			rgb(140 105 55 / 0.28) 100%
+		);
+	--body-size: auto, 100% 100%;
+	--body-repeat: repeat, no-repeat;
+	--frame-padding: 0.9cqw;
+	--frame-border: 1.1cqw solid var(--rule-blue);
+	--frame-radius: 5.5cqw 5cqw 6cqw 5.2cqw;
+	--image-tint: var(--texture-card-parchment), #e4d3a6;
+	--image-tint-opacity: 0.14;
+	--back-background: var(--card-colour) var(--texture-card-parchment);
+	--back-radius: 5.5cqw;
+	--back-mark-mask:
+		var(--texture-card-back-medieval), var(--texture-ink-wear-mask);
+	--back-mark-opacity: 0.22;
+	--seal-border: 1px solid var(--rule-red);
 
-  .timeline-card-frame {
-    overflow: hidden;
-    border-width: 1.1cqw 0.9cqw 1.2cqw 1cqw;
-  }
+	.timeline-card-frame {
+		overflow: hidden;
+		border-width: 1.1cqw 0.9cqw 1.2cqw 1cqw;
+	}
 
-  .timeline-card-frame,
-  .timeline-card-content {
-    mask-image: linear-gradient(#000 0 0), var(--texture-ink-wear-mask);
-    mask-clip: padding-box, border-box;
-    mask-size:
-      100% 100%,
-      260cqw;
-    mask-repeat: no-repeat, repeat;
-    mask-position:
-      0 0,
-      var(--wear-mask-x) var(--wear-mask-y);
-  }
+	.timeline-card-frame,
+	.timeline-card-content {
+		mask-image: linear-gradient(#000 0 0), var(--texture-ink-wear-mask);
+		mask-clip: padding-box, border-box;
+		mask-size:
+			100% 100%,
+			260cqw;
+		mask-repeat: no-repeat, repeat;
+		mask-position:
+			0 0,
+			var(--wear-mask-x) var(--wear-mask-y);
+	}
 
-  .timeline-card-content {
-    mask-size:
-      100% 100%,
-      320cqw;
-  }
+	.timeline-card-content {
+		mask-size:
+			100% 100%,
+			320cqw;
+	}
 
-  .timeline-card-back {
-    &::before {
-      mask-composite: intersect;
-      mask-size: auto, 260cqw;
-      mask-position:
-        0 0,
-        var(--wear-mask-x) var(--wear-mask-y);
-    }
+	.timeline-card-back {
+		&::before {
+			mask-composite: intersect;
+			mask-size: auto, 260cqw;
+			mask-position:
+				0 0,
+				var(--wear-mask-x) var(--wear-mask-y);
+		}
 
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border: 1.1cqw solid var(--rule-blue);
-      border-radius: 5.5cqw;
-      box-shadow:
-        inset 0 0 0 0.9cqw var(--card-colour),
-        inset 0 0 0 1.6cqw var(--rule-red);
-    }
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border: 1.1cqw solid var(--rule-blue);
+			border-radius: 5.5cqw;
+			box-shadow:
+				inset 0 0 0 0.9cqw var(--card-colour),
+				inset 0 0 0 1.6cqw var(--rule-red);
+		}
 
-    &::after,
-    .timeline-card-seal {
-      mask-image: var(--texture-ink-wear-mask);
-      mask-size: 260cqw;
-      mask-position: var(--wear-mask-x) var(--wear-mask-y);
-    }
-  }
+		&::after,
+		.timeline-card-seal {
+			mask-image: var(--texture-ink-wear-mask);
+			mask-size: 260cqw;
+			mask-position: var(--wear-mask-x) var(--wear-mask-y);
+		}
+	}
 }
 
-.timeline-card[data-era="early-modern"] {
-  --card-colour: #faf5e4;
-  --card-ink: #1d211e;
-  --bottle-green: #1f4d3a;
-  --card-shadow: 0 2px 2px rgb(29 33 30 / 0.3);
-  --tilt: 0.3deg;
-  --body-padding: 5cqw;
-  --body-border-width: 1px;
-  --body-border-colour: #cfc6ab;
-  --anchor-border-colour: var(--color-ink);
-  --body-image: url("/textures/card-stain-early-modern.svg");
-  --body-size: 140% 140%;
-  --frame-padding: 2px;
-  --frame-border: 2px solid rgb(42 32 22 / 0.85);
-  --content-border: 1px solid rgb(42 32 22 / 0.7);
-  --image-filter: grayscale(1) sepia(0.55) contrast(1.12) brightness(0.98);
-  --image-tint:
-    repeating-linear-gradient(
-      0deg,
-      rgb(0 0 0 / 0.5) 0 0.5px,
-      transparent 0.5px 2px
-    ),
-    #9a7440;
-  --image-tint-opacity: 0.18;
-  --title-size: 0.98em;
-  --title-shadow: 0 1px 0 rgb(255 255 255 / 0.8);
-  --tab-background: var(--card-colour);
-  --tab-colour: var(--bottle-green);
-  --tab-border: 1px solid var(--bottle-green);
-  --tab-shadow:
-    inset 0 0 0 2px var(--card-colour), inset 0 0 0 3px var(--bottle-green);
-  --anchor-tab-background: var(--bottle-green);
-  --anchor-tab-colour: var(--card-colour);
-  --back-background: var(--card-colour);
-  --back-border: 1px solid var(--bottle-green);
-  --back-shadow:
-    inset 0 0 0 2.5cqw var(--card-colour),
-    inset 0 0 0 3.2cqw var(--bottle-green);
-  --back-mark: var(--bottle-green);
-  --back-mark-mask: url("/textures/card-back-early-modern.svg");
-  --back-mark-opacity: 0.9;
-  --seal-background: var(--card-colour);
-  --seal-colour: var(--bottle-green);
-  --seal-border: 1px solid var(--bottle-green);
+.timeline-card[data-era='early-modern'] {
+	--card-colour: #faf5e4;
+	--card-ink: #1d211e;
+	--bottle-green: #1f4d3a;
+	--card-shadow: 0 2px 2px rgb(29 33 30 / 0.3);
+	--tilt: 0.3deg;
+	--body-padding: 5cqw;
+	--body-border-width: 1px;
+	--body-border-colour: #cfc6ab;
+	--anchor-border-colour: var(--color-ink);
+	--body-image: url('/textures/card-stain-early-modern.svg');
+	--body-size: 140% 140%;
+	--frame-padding: 2px;
+	--frame-border: 2px solid rgb(42 32 22 / 0.85);
+	--content-border: 1px solid rgb(42 32 22 / 0.7);
+	--image-filter: grayscale(1) sepia(0.55) contrast(1.12) brightness(0.98);
+	--image-tint:
+		repeating-linear-gradient(
+			0deg,
+			rgb(0 0 0 / 0.5) 0 0.5px,
+			transparent 0.5px 2px
+		),
+		#9a7440;
+	--image-tint-opacity: 0.18;
+	--title-size: 0.98em;
+	--title-shadow: 0 1px 0 rgb(255 255 255 / 0.8);
+	--tab-background: var(--card-colour);
+	--tab-colour: var(--bottle-green);
+	--tab-border: 1px solid var(--bottle-green);
+	--tab-shadow:
+		inset 0 0 0 2px var(--card-colour), inset 0 0 0 3px var(--bottle-green);
+	--anchor-tab-background: var(--bottle-green);
+	--anchor-tab-colour: var(--card-colour);
+	--back-background: var(--card-colour);
+	--back-border: 1px solid var(--bottle-green);
+	--back-shadow:
+		inset 0 0 0 2.5cqw var(--card-colour),
+		inset 0 0 0 3.2cqw var(--bottle-green);
+	--back-mark: var(--bottle-green);
+	--back-mark-mask: url('/textures/card-back-early-modern.svg');
+	--back-mark-opacity: 0.9;
+	--seal-background: var(--card-colour);
+	--seal-colour: var(--bottle-green);
+	--seal-border: 1px solid var(--bottle-green);
 
-  .timeline-card-back::before {
-    inset: 5cqw;
-  }
+	.timeline-card-back::before {
+		inset: 5cqw;
+	}
 }
 
-.timeline-card[data-era="modern"] {
-  --card-shadow: 1px 2px 2px rgb(0 0 0 / 0.2);
-  --signal-red: #d3301a;
-  --card-ink: #151515;
-  --image-filter: saturate(1.1) contrast(1.06);
-  --image-tint: radial-gradient(circle, #000 0.7px, transparent 1.1px) 0 0 / 3px
-    3px;
-  --image-tint-opacity: 0.16;
-  --anchor-tab-background: var(--signal-red);
-  --back-background: var(--signal-red);
-  --back-mark-mask: url("/textures/card-back-modern.svg");
-  --back-mark-opacity: 0.18;
-  --seal-colour: var(--signal-red);
+.timeline-card[data-era='modern'] {
+	--card-shadow: 1px 2px 2px rgb(0 0 0 / 0.2);
+	--signal-red: #d3301a;
+	--card-ink: #151515;
+	--image-filter: saturate(1.1) contrast(1.06);
+	--image-tint: radial-gradient(circle, #000 0.7px, transparent 1.1px) 0 0 / 3px
+		3px;
+	--image-tint-opacity: 0.16;
+	--anchor-tab-background: var(--signal-red);
+	--back-background: var(--signal-red);
+	--back-mark-mask: url('/textures/card-back-modern.svg');
+	--back-mark-opacity: 0.18;
+	--seal-colour: var(--signal-red);
 
-  .timeline-card-title {
-    letter-spacing: -0.02em;
-  }
+	.timeline-card-title {
+		letter-spacing: -0.02em;
+	}
 }
 
-.timeline-card[data-era="contemporary"] {
-  --card-colour: #c3c6cc;
-  --card-shadow: 0 3px 6px rgb(0 0 0 / 0.28);
-  --seal-clearance: radial-gradient(
-    circle at center,
-    transparent 24cqw,
-    #000 24.5cqw
-  );
-  --distance-from-light: calc(var(--light-x, 0.3) + var(--light-y, 0.3));
-  --sheen-centre: calc(
-    55% - var(--distance-from-light) * 15% - var(--glint-tilt, 0) * 8%
-  );
-  --sheen-reach: calc(
-    (55% - var(--distance-from-light) * 8%) * (1 - var(--glint-tilt, 0) * 0.35)
-  );
-  --sheen-peak: calc(0.2 - var(--distance-from-light) * 0.05);
-  --sheen: linear-gradient(
-    calc(115deg - var(--card-rotation, 0deg)),
-    transparent calc(var(--sheen-centre) - var(--sheen-reach)),
-    rgb(255 255 255 / calc(var(--sheen-peak) * 0.3))
-      calc(var(--sheen-centre) - var(--sheen-reach) * 0.5),
-    rgb(255 255 255 / var(--sheen-peak)) var(--sheen-centre),
-    rgb(255 255 255 / calc(var(--sheen-peak) * 0.3))
-      calc(var(--sheen-centre) + var(--sheen-reach) * 0.5),
-    transparent calc(var(--sheen-centre) + var(--sheen-reach))
-  );
-  --body-padding: 4cqw;
-  --body-border-width: 1px;
-  --body-border-colour: var(--color-steel);
-  --anchor-border-colour: var(--color-ink);
-  --body-image:
-    repeating-radial-gradient(
-      circle at 50% 45%,
-      rgb(255 255 255 / 0.03) 0 0.25px,
-      rgb(0 0 0 / 0.01) 0.25px 0.6px,
-      transparent 0.6px 1.1px
-    ),
-    conic-gradient(
-      from 20deg at 50% 45%,
-      #d9dbdf,
-      #a9adb4 12%,
-      #e6e8eb 25%,
-      #b3b7be 38%,
-      #dcdee2 50%,
-      #a6aab1 63%,
-      #e3e5e8 75%,
-      #b0b4bb 88%,
-      #d9dbdf
-    );
-  --body-size: 100% 100%;
-  --frame-radius: 2.5cqw;
-  --title-size: 0.95em;
-  --tab-radius: 0 0 2cqw 0;
-  --back-background: transparent;
-  --back-radius: 4cqw;
-  --back-mark: var(--texture-card-back-contemporary) 0 0 / 24cqw auto;
-  --back-mark-mask: var(--seal-clearance);
-  --back-mark-opacity: 1;
-  --seal-background: color-mix(in srgb, var(--card-colour) 80%, white);
-  --seal-border: 1px solid var(--color-steel);
+.timeline-card[data-era='contemporary'] {
+	--card-colour: #c3c6cc;
+	--card-shadow: 0 3px 6px rgb(0 0 0 / 0.28);
+	--seal-clearance: radial-gradient(
+		circle at center,
+		transparent 24cqw,
+		#000 24.5cqw
+	);
+	--distance-from-light: calc(var(--light-x, 0.3) + var(--light-y, 0.3));
+	--sheen-centre: calc(
+		55% - var(--distance-from-light) * 15% - var(--glint-tilt, 0) * 8%
+	);
+	--sheen-reach: calc(
+		(55% - var(--distance-from-light) * 8%) * (1 - var(--glint-tilt, 0) * 0.35)
+	);
+	--sheen-peak: calc(0.2 - var(--distance-from-light) * 0.05);
+	--sheen: linear-gradient(
+		calc(115deg - var(--card-rotation, 0deg)),
+		transparent calc(var(--sheen-centre) - var(--sheen-reach)),
+		rgb(255 255 255 / calc(var(--sheen-peak) * 0.3))
+			calc(var(--sheen-centre) - var(--sheen-reach) * 0.5),
+		rgb(255 255 255 / var(--sheen-peak)) var(--sheen-centre),
+		rgb(255 255 255 / calc(var(--sheen-peak) * 0.3))
+			calc(var(--sheen-centre) + var(--sheen-reach) * 0.5),
+		transparent calc(var(--sheen-centre) + var(--sheen-reach))
+	);
+	--body-padding: 4cqw;
+	--body-border-width: 1px;
+	--body-border-colour: var(--color-steel);
+	--anchor-border-colour: var(--color-ink);
+	--body-image:
+		repeating-radial-gradient(
+			circle at 50% 45%,
+			rgb(255 255 255 / 0.03) 0 0.25px,
+			rgb(0 0 0 / 0.01) 0.25px 0.6px,
+			transparent 0.6px 1.1px
+		),
+		conic-gradient(
+			from 20deg at 50% 45%,
+			#d9dbdf,
+			#a9adb4 12%,
+			#e6e8eb 25%,
+			#b3b7be 38%,
+			#dcdee2 50%,
+			#a6aab1 63%,
+			#e3e5e8 75%,
+			#b0b4bb 88%,
+			#d9dbdf
+		);
+	--body-size: 100% 100%;
+	--frame-radius: 2.5cqw;
+	--title-size: 0.95em;
+	--tab-radius: 0 0 2cqw 0;
+	--back-background: transparent;
+	--back-radius: 4cqw;
+	--back-mark: var(--texture-card-back-contemporary) 0 0 / 24cqw auto;
+	--back-mark-mask: var(--seal-clearance);
+	--back-mark-opacity: 1;
+	--seal-background: color-mix(in srgb, var(--card-colour) 80%, white);
+	--seal-border: 1px solid var(--color-steel);
 
-  &[data-variant="back"] {
-    --body-padding: 0;
-  }
+	&[data-variant='back'] {
+		--body-padding: 0;
+	}
 
-  .timeline-card-frame {
-    overflow: hidden;
-    box-shadow:
-      0 0 0 0.35cqw rgb(255 255 255 / 0.65),
-      0 0 0 0.75cqw rgb(60 64 72 / 0.35);
-  }
+	.timeline-card-frame {
+		overflow: hidden;
+		box-shadow:
+			0 0 0 0.35cqw rgb(255 255 255 / 0.65),
+			0 0 0 0.75cqw rgb(60 64 72 / 0.35);
+	}
 
-  .timeline-card-gloss {
-    display: block;
-    background: var(--sheen);
-  }
+	.timeline-card-gloss {
+		display: block;
+		background: var(--sheen);
+	}
 
-  .timeline-card-title {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
+	.timeline-card-title {
+		font-family: var(--font-sans);
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
 
-  &[data-variant="back"] .timeline-card-gloss {
-    background: repeating-linear-gradient(
-        calc(120deg + var(--card-rotation, 0deg) * 3),
-        rgb(255 90 200 / 0.9) 0,
-        rgb(255 230 100 / 0.9) 6%,
-        rgb(90 240 190 / 0.9) 12%,
-        rgb(100 140 255 / 0.9) 18%,
-        rgb(255 90 200 / 0.9) 24%
-      )
-      calc(var(--light-x, 0.3) * 100%) calc(var(--light-y, 0.3) * 100%) / 260%
-      260%;
-    mask-image:
-      var(--texture-card-back-contemporary), var(--seal-clearance);
-    mask-size:
-      24cqw auto,
-      auto;
-    mask-composite: intersect;
-  }
+	&[data-variant='back'] .timeline-card-gloss {
+		background: repeating-linear-gradient(
+				calc(120deg + var(--card-rotation, 0deg) * 3),
+				rgb(255 90 200 / 0.9) 0,
+				rgb(255 230 100 / 0.9) 6%,
+				rgb(90 240 190 / 0.9) 12%,
+				rgb(100 140 255 / 0.9) 18%,
+				rgb(255 90 200 / 0.9) 24%
+			)
+			calc(var(--light-x, 0.3) * 100%) calc(var(--light-y, 0.3) * 100%) / 260%
+			260%;
+		mask-image: var(--texture-card-back-contemporary), var(--seal-clearance);
+		mask-size:
+			24cqw auto,
+			auto;
+		mask-composite: intersect;
+	}
 
-  .timeline-card-back::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--sheen);
-  }
+	.timeline-card-back::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--sheen);
+	}
 
-  .timeline-card-seal {
-    border-radius: 50%;
-  }
+	.timeline-card-seal {
+		border-radius: 50%;
+	}
 }
 
-.timeline-card[data-era="mixed"] {
-  --card-colour: #f2e7c8;
-  --card-ink: var(--color-card-ink);
-  --card-shadow: 0 2px 3px rgb(40 36 20 / 0.3);
-  --wear: 3cqw;
-  --tilt: 1deg;
-  --body-padding: 5cqw;
-  --body-border-colour: #b49a64;
-  --body-image:
-    url("/textures/card-stain-medieval.svg"),
-    var(--texture-card-medieval),
-    radial-gradient(ellipse at center, transparent 50%, rgb(125 90 35 / 0.24));
-  --body-size: 170% 170%, auto, 100% 100%;
-  --frame-padding: 3px;
-  --frame-border: 1.5px solid var(--color-card-blue);
-  --image-tint: var(--texture-card-medieval), #d9c28a;
-  --image-tint-opacity: 0.2;
-  --back-background: var(--card-colour);
-  --back-border: 1.5px solid var(--color-card-blue);
-  --back-mark-mask: var(--texture-card-back-medieval);
-  --back-mark-opacity: 0.28;
-  --seal-border: 1px solid var(--color-vermilion);
+.timeline-card[data-era='mixed'] {
+	--card-colour: #f2e7c8;
+	--card-ink: var(--color-card-ink);
+	--card-shadow: 0 2px 3px rgb(40 36 20 / 0.3);
+	--wear: 3cqw;
+	--tilt: 1deg;
+	--body-padding: 5cqw;
+	--body-border-colour: #b49a64;
+	--body-image:
+		url('/textures/card-stain-medieval.svg'), var(--texture-card-medieval),
+		radial-gradient(ellipse at center, transparent 50%, rgb(125 90 35 / 0.24));
+	--body-size: 170% 170%, auto, 100% 100%;
+	--frame-padding: 3px;
+	--frame-border: 1.5px solid var(--color-card-blue);
+	--image-tint: var(--texture-card-medieval), #d9c28a;
+	--image-tint-opacity: 0.2;
+	--back-background: var(--card-colour);
+	--back-border: 1.5px solid var(--color-card-blue);
+	--back-mark-mask: var(--texture-card-back-medieval);
+	--back-mark-opacity: 0.28;
+	--seal-border: 1px solid var(--color-vermilion);
 }
 
 /* Reserves the bottom margin strip that carries the image credit. */
-.timeline-card:not([data-variant="back"]) .timeline-card-body {
-  padding-bottom: var(--credit-strip);
+.timeline-card:not([data-variant='back']) .timeline-card-body {
+	padding-bottom: var(--credit-strip);
 }

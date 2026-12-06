@@ -1,5 +1,4 @@
 import 'server-only';
-
 import { asc, eq, sql } from 'drizzle-orm';
 
 import { effectiveRole, requireAdmin } from '@/auth/authorization';
@@ -22,6 +21,9 @@ export async function listRegisteredUsers() {
 
 	return {
 		canManage,
-		accounts: accounts.map(account => ({ ...account, role: effectiveRole(account) }))
+		accounts: accounts.map(account => ({
+			...account,
+			role: effectiveRole(account)
+		}))
 	};
 }

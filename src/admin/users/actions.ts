@@ -28,12 +28,19 @@ export async function changeAdminRole(
 		if (!result.success) return { message: 'Invalid role change.' };
 
 		const { userId, intent } = result.data;
-		if (userId === owner.id) return { message: 'The owner role is set by the environment.' };
+		if (userId === owner.id)
+			return { message: 'The owner role is set by the environment.' };
 
 		const [updated] = await database
 			.update(user)
 			.set({ role: intent === 'grant' ? 'admin' : 'user' })
-			.where(and(eq(user.id, userId), ne(user.id, owner.id), eq(user.isAnonymous, false)))
+			.where(
+				and(
+					eq(user.id, userId),
+					ne(user.id, owner.id),
+					eq(user.isAnonymous, false)
+				)
+			)
 			.returning({ id: user.id });
 
 		if (!updated) return { message: 'Registered user not found.' };
@@ -41,7 +48,8 @@ export async function changeAdminRole(
 		revalidatePath('/admin/roles');
 		return {
 			success: true,
-			message: intent === 'grant' ? 'Admin access granted.' : 'Admin access revoked.'
+			message:
+				intent === 'grant' ? 'Admin access granted.' : 'Admin access revoked.'
 		};
 	} catch (error) {
 		if (error instanceof AccessDeniedError) {

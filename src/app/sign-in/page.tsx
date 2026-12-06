@@ -44,7 +44,10 @@ async function SignInContent({
 			</PaperCard>
 			<p className="text-ink-muted mt-4">
 				{registering ? 'Already have an account? ' : 'No account yet? '}
-				<Link href={alternateHref} className="text-accent font-semibold underline">
+				<Link
+					href={alternateHref}
+					className="text-accent font-semibold underline"
+				>
 					{registering ? 'Sign in' : 'Create an account'}
 				</Link>
 			</p>

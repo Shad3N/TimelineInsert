@@ -4,9 +4,9 @@ import { useState, useTransition } from 'react';
 
 import { restoreCard, retireCard } from '@/admin/cards/actions';
 import { FillButton } from '@/components/buttons/fill-button';
+import { SlipButton } from '@/components/buttons/slip-button';
 import { InkDialog } from '@/components/overlays/ink-dialog';
 import { showToast } from '@/components/overlays/ink-toast';
-import { SlipButton } from '@/components/buttons/slip-button';
 
 /** Retires a card after a confirmation, or brings a retired card back. */
 export function RetireButton({

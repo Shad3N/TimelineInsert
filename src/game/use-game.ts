@@ -84,7 +84,8 @@ export function useGame(
 
 	/** Fetches the title and image of the next card, and loads its image, in the background. */
 	const loadNextCard = useEffectEvent(async () => {
-		if (state.revealedCard !== null || rejection || state.handCount === 0) return;
+		if (state.revealedCard !== null || rejection || state.handCount === 0)
+			return;
 		const card = await gameActions.previewNextCard(state.puzzleId);
 		if (card) await decodeImage(getImageSource(card.image));
 		return card;

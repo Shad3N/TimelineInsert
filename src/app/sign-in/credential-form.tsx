@@ -72,12 +72,16 @@ export function CredentialForm({
 					minLength={registering ? minimumPasswordLength : undefined}
 					maxLength={registering ? maximumPasswordLength : undefined}
 					aria-invalid={Boolean(state.errors?.password)}
-					aria-describedby={state.errors?.password ? 'password-error' : undefined}
+					aria-describedby={
+						state.errors?.password ? 'password-error' : undefined
+					}
 				/>
 				<FieldError id="password-error" errors={state.errors?.password} />
 			</div>
 			{state.message && (
-				<p role="alert" className="text-sm">{state.message}</p>
+				<p role="alert" className="text-sm">
+					{state.message}
+				</p>
 			)}
 			<FillButton type="submit" variant="accented" disabled={pending}>
 				{pending ? pendingLabel : submitLabel}
