@@ -1,14 +1,17 @@
 import Link from 'next/link';
 
 import { getRegisteredActor } from '@/auth/authorization';
-import { SignOutForm } from '@/components/auth/sign-out-form';
+import { SignOutButton } from '@/components/auth/sign-out-button';
 
 export async function AccountNavigation() {
 	const user = await getRegisteredActor();
 
 	if (!user) {
 		return (
-			<Link href="/sign-in" className="text-accent font-semibold underline underline-offset-2">
+			<Link
+				href="/sign-in"
+				className="text-accent font-semibold underline underline-offset-2"
+			>
 				Sign in
 			</Link>
 		);
@@ -27,7 +30,7 @@ export async function AccountNavigation() {
 					Manage roles
 				</Link>
 			)}
-			<SignOutForm />
+			<SignOutButton />
 		</div>
 	);
 }

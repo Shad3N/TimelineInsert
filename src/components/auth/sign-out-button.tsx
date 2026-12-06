@@ -5,21 +5,27 @@ import { useActionState, useState } from 'react';
 import { signOut } from '@/auth/actions';
 import { FillButton } from '@/components/fill-button';
 import { InkDialog } from '@/components/ink-dialog';
-import { SlipButton } from '@/components/slip-button';
 
-export function LogoutButton() {
+export function SignOutButton() {
 	const [isDialogOpen, setDialogOpen] = useState(false);
 	const [state, action, pending] = useActionState(signOut, {});
 
 	return (
 		<>
-			<SlipButton onClick={() => setDialogOpen(true)}>Log out</SlipButton>
+			<button
+				type="button"
+				aria-haspopup="dialog"
+				onClick={() => setDialogOpen(true)}
+				className="text-accent cursor-pointer whitespace-nowrap underline underline-offset-2"
+			>
+				Sign out
+			</button>
 			<InkDialog
 				open={isDialogOpen}
 				onClose={() => setDialogOpen(false)}
-				title="Log out?"
+				title="Sign out?"
 			>
-				<p>Are you sure you want to log out?</p>
+				<p>Are you sure you want to sign out?</p>
 				<form action={action} className="mt-6">
 					{state.message && (
 						<p role="alert" className="mb-4 text-sm">
@@ -35,7 +41,7 @@ export function LogoutButton() {
 							Cancel
 						</FillButton>
 						<FillButton type="submit" variant="accented" disabled={pending}>
-							{pending ? 'Logging out…' : 'Log out'}
+							{pending ? 'Signing out…' : 'Sign out'}
 						</FillButton>
 					</div>
 				</form>

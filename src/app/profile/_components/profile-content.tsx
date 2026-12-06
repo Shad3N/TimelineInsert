@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { LogoutButton } from '@/components/auth/logout-button';
 import { InkCard } from '@/components/ink-card';
 import { InkTable } from '@/components/ink-table';
 import { PaperCard } from '@/components/paper-card';
@@ -58,18 +57,13 @@ export function ProfileContent(props: ProfileContentProps) {
 			className="flex flex-col gap-8"
 		>
 			{isLoading && <span className="sr-only">Loading profile</span>}
-			<header className="flex flex-wrap items-end justify-between gap-4">
+			<header>
 				{displayName ? (
 					<h2 className="font-display text-2xl">
 						{displayName}&apos;s archive of days
 					</h2>
 				) : (
 					<SkeletonBlock className="h-7 w-56" />
-				)}
-				{displayName ? (
-					<LogoutButton />
-				) : (
-					<SkeletonBlock className="h-10 w-24" />
 				)}
 			</header>
 			{error && <p role="alert">{error}</p>}
