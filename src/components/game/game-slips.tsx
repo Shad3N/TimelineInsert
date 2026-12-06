@@ -12,6 +12,7 @@ import type {
 	GameState,
 	PuzzleDifficulty,
 	PlacementOutcome,
+	CardDifficultyLine,
 	ScoreBreakdown,
 	ScoreLine
 } from '@/game/types';
@@ -165,7 +166,7 @@ function ScoreRow({
 	isSigned = true
 }: {
 	label: string;
-	line: ScoreLine;
+	line: CardDifficultyLine | ScoreLine;
 	isSigned?: boolean;
 }) {
 	const format = isSigned ? formatSigned : String;
@@ -175,7 +176,7 @@ function ScoreRow({
 				{label}
 			</th>
 			<td className="pr-[1em] text-right whitespace-nowrap">
-				{line.count} × {format(line.pointsEach)}
+				{'pointsEach' in line && `${line.count} × ${format(line.pointsEach)}`}
 			</td>
 			<td className="text-right">{format(line.subtotal)}</td>
 		</tr>
@@ -213,7 +214,8 @@ function ScoreFigure({ scoreBreakdown }: { scoreBreakdown: ScoreBreakdown }) {
 	const tooltipId = useId();
 	const root = useRef<HTMLDivElement>(null);
 	const [isOpen, setIsOpen] = useState(false);
-	const { placed, mistakes, fast, veryFast, total } = scoreBreakdown;
+	const { placed, cardDifficulty, mistakes, fast, veryFast, total } =
+		scoreBreakdown;
 
 	useEffect(() => {
 		if (!isOpen) return;
@@ -262,6 +264,7 @@ function ScoreFigure({ scoreBreakdown }: { scoreBreakdown: ScoreBreakdown }) {
 								line={placed}
 								isSigned={false}
 							/>
+							<ScoreRow label="Card difficulty" line={cardDifficulty} />
 							<ScoreRow label="Mistakes" line={mistakes} />
 							{fast.count > 0 && <ScoreRow label="Fast (< 5 s)" line={fast} />}
 							{veryFast.count > 0 && (

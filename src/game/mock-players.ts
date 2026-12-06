@@ -10,9 +10,18 @@ const medianDurationMilliseconds = 82_924;
 
 /** The player count at each exact score of a puzzle with five cards. */
 const fiveCardScoreCounts = [
-	0, 0, 0, 1, 7, 11, 35, 76, 113, 181, 187, 208, 238, 215, 195, 206, 126, 86,
-	52, 30, 19, 7, 6, 0, 1, 0
+	0, 0, 0, 0, 1, 3, 6, 8, 25, 44, 63, 84, 129, 137, 142, 155, 173, 168, 157,
+	145, 151, 126, 90, 64, 44, 32, 22, 14, 8, 5, 4, 0, 0, 0, 0
 ];
+
+/** The highest score of a puzzle: every card placed first try and fast, each weighing half the timeline before it, rounded up. */
+function findMaximumScore(cardCount: number) {
+	return Array.from({ length: cardCount }, (_, index) => index + 1).reduce(
+		(total, timelineLength) =>
+			total + maximumScorePerCard + Math.ceil(timelineLength / 2),
+		0
+	);
+}
 
 /** The density of game durations, evenly spaced from the fastest duration to the slowest of the curve. */
 const durationDensities = [
@@ -54,7 +63,7 @@ export function compareWithPlayers(
 ): PlayerComparison {
 	const scoreCounts = fiveCardScoreCounts.slice(
 		0,
-		maximumScorePerCard * cardIds.length + 1
+		findMaximumScore(cardIds.length) + 1
 	);
 	let countedPlayers = 0;
 	return {

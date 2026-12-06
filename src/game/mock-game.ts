@@ -93,24 +93,37 @@ function toScoreLine(count: number, pointsEach: number): ScoreLine {
 }
 
 function toScoreBreakdown(
-	counts: Record<'placed' | 'mistakes' | 'fast' | 'veryFast', number>
+	counts: Record<
+		'placed' | 'cardDifficulty' | 'mistakes' | 'fast' | 'veryFast',
+		number
+	>
 ): ScoreBreakdown {
 	const placed = toScoreLine(counts.placed, pointsByAttempt[0]!);
+	const cardDifficulty = {
+		count: counts.placed,
+		subtotal: counts.cardDifficulty
+	};
 	const mistakes = toScoreLine(counts.mistakes, mistakePoints);
 	const fast = toScoreLine(counts.fast, 1);
 	const veryFast = toScoreLine(counts.veryFast, 2);
 	return {
 		placed,
+		cardDifficulty,
 		mistakes,
 		fast,
 		veryFast,
 		total:
-			placed.subtotal + mistakes.subtotal + fast.subtotal + veryFast.subtotal
+			placed.subtotal +
+			cardDifficulty.subtotal +
+			mistakes.subtotal +
+			fast.subtotal +
+			veryFast.subtotal
 	};
 }
 
 const emptyScoreBreakdown = toScoreBreakdown({
 	placed: 0,
+	cardDifficulty: 0,
 	mistakes: 0,
 	fast: 0,
 	veryFast: 0
@@ -270,17 +283,26 @@ function measureTimeBonus(mistakeCount: number, elapsedMilliseconds: number) {
 	);
 }
 
-/** The breakdown after one more placement. Each mistake costs a point at once, up to the points a card can lose; further mistakes on the same card cost nothing. */
+/** The breakdown after one more placement. Each mistake costs a point at once, up to the points a card can lose; further mistakes on the same card cost nothing. A correct card also earns half the cards on the timeline before it joined, rounded up. */
 function extendScoreBreakdown(
 	previous: ScoreBreakdown,
 	{
 		isCorrect,
 		mistakeCount,
-		timeBonus
-	}: { isCorrect: boolean; mistakeCount: number; timeBonus: 0 | 1 | 2 }
+		timeBonus,
+		timelineLength
+	}: {
+		isCorrect: boolean;
+		mistakeCount: number;
+		timeBonus: 0 | 1 | 2;
+		timelineLength: number;
+	}
 ) {
 	return toScoreBreakdown({
 		placed: previous.placed.count + (isCorrect ? 1 : 0),
+		cardDifficulty:
+			previous.cardDifficulty.subtotal +
+			(isCorrect ? Math.ceil(timelineLength / 2) : 0),
 		mistakes:
 			previous.mistakes.count +
 			(!isCorrect && mistakeCount < pointsByAttempt.length ? 1 : 0),
@@ -331,7 +353,8 @@ function judgePlacement(
 	const scoreBreakdown = extendScoreBreakdown(game.scoreBreakdown, {
 		isCorrect,
 		mistakeCount,
-		timeBonus
+		timeBonus,
+		timelineLength: game.timeline.length
 	});
 	const outcome: PlacementOutcome = isCorrect
 		? {

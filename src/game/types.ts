@@ -12,9 +12,14 @@ export type TimelineEntry = HandCard & { date: TimelineDate };
 /** One row of the score breakdown: how many times it applied, the points each time and their sum. */
 export type ScoreLine = { count: number; pointsEach: number; subtotal: number };
 
+/** The points the placed cards earn for the size of the timeline they joined: how many cards earned them and their sum. */
+export type CardDifficultyLine = Pick<ScoreLine, 'count' | 'subtotal'>;
+
 /** Where the score comes from. Mistakes counts only those that cost a point. */
 export type ScoreBreakdown = {
 	placed: ScoreLine;
+	/** Each card placed correctly earns half the cards on the timeline when it was placed, rounded up. */
+	cardDifficulty: CardDifficultyLine;
 	mistakes: ScoreLine;
 	/** Cards placed correctly at the first try within 5 seconds of their reveal. */
 	fast: ScoreLine;
