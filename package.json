@@ -18,7 +18,6 @@
 		"storybook": "storybook dev -p 6006",
 		"build-storybook": "storybook build",
 		"cards:fetch": "tsx scripts/card-bank/fetch-candidates.ts",
-		"cards:fetch": "tsx scripts/card-bank/fetch-candidates.ts",
 		"cards:import": "tsx scripts/card-bank/import.ts",
 		"cards:print": "tsx scripts/card-bank/print-candidates.ts",
 		"cards:apply-review": "tsx scripts/card-bank/apply-review.ts"
@@ -56,7 +55,6 @@
 		"oxlint": "^1",
 		"oxlint-tsgolint": "^7",
 		"storybook": "^11",
-		"sharp": "^0.35.6",
 		"tailwindcss": "^4",
 		"tsx": "^4.23.15",
 		"typescript": "^7",
