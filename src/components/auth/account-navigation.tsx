@@ -23,12 +23,20 @@ export async function AccountNavigation() {
 				{user.name}
 			</Link>
 			{user.role !== 'user' && (
-				<Link
-					href="/admin/roles"
-					className="text-accent font-semibold underline underline-offset-2"
-				>
-					Manage roles
-				</Link>
+				<>
+					<Link
+						href="/admin/cards"
+						className="text-accent font-semibold underline underline-offset-2"
+					>
+						Cards
+					</Link>
+					<Link
+						href="/admin/roles"
+						className="text-accent font-semibold underline underline-offset-2"
+					>
+						Manage roles
+					</Link>
+				</>
 			)}
 			<SignOutButton />
 		</div>
