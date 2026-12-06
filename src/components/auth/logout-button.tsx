@@ -1,22 +1,15 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useActionState, useState } from 'react';
 
+import { signOut } from '@/auth/actions';
 import { FillButton } from '@/components/fill-button';
 import { InkDialog } from '@/components/ink-dialog';
 import { SlipButton } from '@/components/slip-button';
-import { logOut } from '@/user/actions';
 
 export function LogoutButton() {
 	const [isDialogOpen, setDialogOpen] = useState(false);
-	const [isPending, startTransition] = useTransition();
-
-	function confirmLogOut() {
-		startTransition(async () => {
-			await logOut();
-			setDialogOpen(false);
-		});
-	}
+	const [state, action, pending] = useActionState(signOut, {});
 
 	return (
 		<>
@@ -27,18 +20,25 @@ export function LogoutButton() {
 				title="Log out?"
 			>
 				<p>Are you sure you want to log out?</p>
-				<div className="mt-6 flex justify-end gap-4">
-					<FillButton variant="plain" onClick={() => setDialogOpen(false)}>
-						Cancel
-					</FillButton>
-					<FillButton
-						variant="accented"
-						onClick={confirmLogOut}
-						disabled={isPending}
-					>
-						Log out
-					</FillButton>
-				</div>
+				<form action={action} className="mt-6">
+					{state.message && (
+						<p role="alert" className="mb-4 text-sm">
+							{state.message}
+						</p>
+					)}
+					<div className="flex justify-end gap-4">
+						<FillButton
+							type="button"
+							variant="plain"
+							onClick={() => setDialogOpen(false)}
+						>
+							Cancel
+						</FillButton>
+						<FillButton type="submit" variant="accented" disabled={pending}>
+							{pending ? 'Logging out…' : 'Log out'}
+						</FillButton>
+					</div>
+				</form>
 			</InkDialog>
 		</>
 	);

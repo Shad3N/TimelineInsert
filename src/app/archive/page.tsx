@@ -1,10 +1,10 @@
 import { io } from 'next/cache';
 import { Suspense } from 'react';
 
-import { ArchiveCalendar } from '@/app/archive/_components/archive-calendar';
 import { ArchiveCalendarLoading } from '@/app/archive/_components/archive-calendar-loading';
+import { ArchiveData } from '@/app/archive/_components/archive-data';
+import { getRegisteredUser } from '@/auth/session';
 import { SignInPrompt } from '@/components/auth/sign-in-prompt';
-import { getUser } from '@/user/get-user';
 
 export default function ArchivePage() {
 	return (
@@ -18,14 +18,14 @@ export default function ArchivePage() {
 }
 
 async function ArchiveSession() {
-	const user = await getUser();
+	const user = await getRegisteredUser();
 
 	if (!user) {
-		return <SignInPrompt />;
+		return <SignInPrompt returnTo="/archive" />;
 	}
 
 	await io();
 	const today = new Date().toISOString().slice(0, 10);
 
-	return <ArchiveCalendar games={user.playedGames} today={today} />;
+	return <ArchiveData today={today} />;
 }

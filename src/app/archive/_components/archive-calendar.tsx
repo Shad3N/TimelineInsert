@@ -5,9 +5,7 @@ import { useState } from 'react';
 import { FillButton } from '@/components/fill-button';
 import { InkTable } from '@/components/ink-table';
 import { PaperCard } from '@/components/paper-card';
-import type { UserProfile } from '@/user/get-user';
-
-type PlayedGame = UserProfile['playedGames'][number];
+import type { PlayedGame } from '@/user/mock-page-data';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -45,7 +43,7 @@ export function ArchiveCalendar({
 	games,
 	today
 }: {
-	games: UserProfile['playedGames'];
+	games: PlayedGame[];
 	today: string;
 }) {
 	const currentMonth = today.slice(0, 7);

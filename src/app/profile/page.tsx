@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 
 import { ProfileContent } from '@/app/profile/_components/profile-content';
+import { ProfileData } from '@/app/profile/_components/profile-data';
+import { getRegisteredUser } from '@/auth/session';
 import { SignInPrompt } from '@/components/auth/sign-in-prompt';
-import { getUser } from '@/user/get-user';
 
 export default function ProfilePage() {
 	return (
@@ -16,11 +17,11 @@ export default function ProfilePage() {
 }
 
 async function ProfileSession() {
-	const user = await getUser();
+	const user = await getRegisteredUser();
 
-	if (user) {
-		return <ProfileContent user={user} />;
+	if (!user) {
+		return <SignInPrompt returnTo="/profile" />;
 	}
 
-	return <SignInPrompt />;
+	return <ProfileData displayName={user.name} />;
 }

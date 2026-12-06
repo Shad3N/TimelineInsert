@@ -1,11 +1,32 @@
-import 'server-only';
-import { cookies } from 'next/headers';
+export type PlayedGame = {
+	date: string;
+	puzzle: string;
+	moves: number;
+	mistakes: number;
+};
 
-export const mockSessionCookie = 'timeline-insert-mock-session';
+export type ProfileData = {
+	stats: {
+		played: number;
+		dayStreak: number;
+		bestStreak: number;
+		firstTryRate: number;
+	};
+	achievements: {
+		title: string;
+		description: string;
+		earnedOn: string;
+	}[];
+	recentGames: PlayedGame[];
+};
 
 const mockGamesEndDate = '2026-12-05';
 const missedDays = new Set([6, 18, 23, 27, 30, 31]);
-const playedGames = Array.from({ length: 33 }, (_, daysAgo) => daysAgo)
+
+const playedGames: PlayedGame[] = Array.from(
+	{ length: 33 },
+	(_, daysAgo) => daysAgo
+)
 	.filter(daysAgo => !missedDays.has(daysAgo))
 	.map(daysAgo => {
 		const date = new Date(`${mockGamesEndDate}T12:00:00Z`);
@@ -23,8 +44,7 @@ const playedGames = Array.from({ length: 33 }, (_, daysAgo) => daysAgo)
 		};
 	});
 
-const mockUser = {
-	displayName: 'Ada',
+const profileData: ProfileData = {
 	stats: {
 		played: 27,
 		dayStreak: 6,
@@ -48,12 +68,24 @@ const mockUser = {
 			earnedOn: '2 Dec'
 		}
 	],
-	playedGames
+	recentGames: playedGames.slice(0, 4)
 };
 
-export type UserProfile = typeof mockUser;
+const networkDelayMilliseconds = 300;
 
-export async function getUser(): Promise<UserProfile | null> {
-	const sessionCookie = (await cookies()).get(mockSessionCookie)?.value;
-	return sessionCookie === 'signed-out' ? null : mockUser;
+function simulateNetwork() {
+	// oxlint-disable-next-line promise/avoid-new
+	return new Promise<void>(resolve =>
+		setTimeout(resolve, networkDelayMilliseconds)
+	);
+}
+
+export async function getMockProfileData(): Promise<ProfileData> {
+	await simulateNetwork();
+	return profileData;
+}
+
+export async function getMockArchiveGames(): Promise<PlayedGame[]> {
+	await simulateNetwork();
+	return playedGames;
 }

@@ -1,6 +1,9 @@
-import { FillButton } from '@/components/fill-button';
+import Link from 'next/link';
 
-export function SignInPrompt() {
+import { signInHref } from '@/auth/return-path';
+import { InkOutline } from '@/components/ornaments/ink-outline';
+
+export function SignInPrompt({ returnTo }: { returnTo: string }) {
 	return (
 		<div className="border-rule border border-dashed px-6 py-10 text-center">
 			<h2 className="font-display text-xl font-semibold">
@@ -11,9 +14,13 @@ export function SignInPrompt() {
 				and game history.
 			</p>
 			<div className="mt-5">
-				<FillButton variant="accented" disabled>
-					Sign in
-				</FillButton>
+				<Link
+					href={signInHref(returnTo)}
+					className="font-display text-accent relative inline-block px-5 py-2 text-lg"
+				>
+					<InkOutline filled />
+					<span className="text-parchment relative">Sign in</span>
+				</Link>
 			</div>
 		</div>
 	);

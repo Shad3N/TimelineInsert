@@ -4,39 +4,52 @@ import { LogoutButton } from '@/components/auth/logout-button';
 import { InkCard } from '@/components/ink-card';
 import { InkTable } from '@/components/ink-table';
 import { PaperCard } from '@/components/paper-card';
-import type { UserProfile } from '@/user/get-user';
+import type { ProfileData } from '@/user/mock-page-data';
 
-type ProfileContentProps = { user: UserProfile } | { loading: true };
+type ProfileContentProps =
+	| { loading: true }
+	| {
+			displayName: string;
+			data?: ProfileData;
+			loading?: boolean;
+			error?: string;
+	  };
 
 export function ProfileContent(props: ProfileContentProps) {
-	const isLoading = 'loading' in props;
-	const user = isLoading ? null : props.user;
-	const stats = [
-		{ label: 'Played', value: user?.stats.played },
-		{ label: 'Day streak', value: user?.stats.dayStreak },
-		{ label: 'Best streak', value: user?.stats.bestStreak },
-		{
-			label: 'First-try rate',
-			value: user ? `${user.stats.firstTryRate} %` : undefined
-		}
-	];
+	const authLoading = 'loading' in props;
+	const isLoading = authLoading || props.loading === true;
+	const displayName = authLoading ? null : props.displayName;
+	const data = authLoading ? undefined : props.data;
+	const error = authLoading ? undefined : props.error;
+	const stats = data
+		? [
+				{ label: 'Played', value: data.stats.played },
+				{ label: 'Day streak', value: data.stats.dayStreak },
+				{ label: 'Best streak', value: data.stats.bestStreak },
+				{ label: 'First-try rate', value: `${data.stats.firstTryRate} %` }
+			]
+		: ['Played', 'Day streak', 'Best streak', 'First-try rate'].map(label => ({
+				label,
+				value: isLoading ? undefined : '—'
+			}));
 	const achievements =
-		user?.achievements ?? Array.from({ length: 3 }, () => null);
-	const historyRows: ReactNode[][] = user
-		? user.playedGames
-				.slice(0, 4)
-				.map(game => [
-					formatShortDate(game.date),
-					game.puzzle,
-					game.moves,
-					game.mistakes
+		data?.achievements ??
+		(isLoading ? Array.from({ length: 3 }, () => null) : []);
+	const historyRows: ReactNode[][] = data
+		? data.recentGames.map(game => [
+				formatShortDate(game.date),
+				game.puzzle,
+				game.moves,
+				game.mistakes
+			])
+		: isLoading
+			? Array.from({ length: 4 }, () => [
+					<SkeletonBlock key="date" className="h-4 w-12" />,
+					<SkeletonBlock key="puzzle" className="h-4 w-24" />,
+					<SkeletonBlock key="moves" className="h-4 w-8" />,
+					<SkeletonBlock key="mistakes" className="h-4 w-8" />
 				])
-		: Array.from({ length: 4 }, () => [
-				<SkeletonBlock key="date" className="h-4 w-12" />,
-				<SkeletonBlock key="puzzle" className="h-4 w-24" />,
-				<SkeletonBlock key="moves" className="h-4 w-8" />,
-				<SkeletonBlock key="mistakes" className="h-4 w-8" />
-			]);
+			: [];
 
 	return (
 		<div
@@ -46,15 +59,20 @@ export function ProfileContent(props: ProfileContentProps) {
 		>
 			{isLoading && <span className="sr-only">Loading profile</span>}
 			<header className="flex flex-wrap items-end justify-between gap-4">
-				{user ? (
+				{displayName ? (
 					<h2 className="font-display text-2xl">
-						{user.displayName}&apos;s archive of days
+						{displayName}&apos;s archive of days
 					</h2>
 				) : (
 					<SkeletonBlock className="h-7 w-56" />
 				)}
-				{user ? <LogoutButton /> : <SkeletonBlock className="h-10 w-24" />}
+				{displayName ? (
+					<LogoutButton />
+				) : (
+					<SkeletonBlock className="h-10 w-24" />
+				)}
 			</header>
+			{error && <p role="alert">{error}</p>}
 
 			<ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
 				{stats.map(stat => (
