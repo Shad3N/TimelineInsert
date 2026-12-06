@@ -1,5 +1,6 @@
 import type { TimelineCardImage, TimelineDate, TopicTag, UUID } from '@/types';
 
+import type { AchievementId } from './achievements';
 import type { Era } from './eras';
 
 /** A card as the player sees it before placing it: no date, no description. */
@@ -150,5 +151,7 @@ export type EndScreenStats = {
 	};
 	/** The daily streak, or null for a player who is not signed in. */
 	streak: StreakStats | null;
+	/** The achievements this game earned. */
+	earnedAchievementIds: AchievementId[];
 	players: PlayerComparison;
 };

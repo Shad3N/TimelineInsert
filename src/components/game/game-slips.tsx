@@ -16,7 +16,7 @@ import type {
 } from '@/game/types';
 
 /** The pin that holds a slip, centred on its top edge. */
-function Pin({ className }: { className: string }) {
+export function Pin({ className = '' }: { className?: string }) {
 	return (
 		<span
 			aria-hidden="true"

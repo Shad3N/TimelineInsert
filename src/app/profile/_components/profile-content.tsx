@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react';
 
+import { Pin } from '@/components/game/game-slips';
 import { InkCard } from '@/components/surfaces/ink-card';
 import { InkTable } from '@/components/surfaces/ink-table';
 import { PaperCard } from '@/components/surfaces/paper-card';
+import {
+	achievements as achievementConfig,
+	rarities
+} from '@/game/achievements';
 import type { ProfileData } from '@/user/mock-page-data';
 
 type ProfileContentProps =
@@ -13,6 +18,8 @@ type ProfileContentProps =
 			loading?: boolean;
 			error?: string;
 	  };
+
+const statNoteRotations = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2'];
 
 export function ProfileContent(props: ProfileContentProps) {
 	const authLoading = 'loading' in props;
@@ -68,15 +75,17 @@ export function ProfileContent(props: ProfileContentProps) {
 			</header>
 			{error && <p role="alert">{error}</p>}
 
-			<ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-				{stats.map(stat => (
-					<li key={stat.label}>
-						<InkCard>
-							<p className="text-3xl">
-								{stat.value ?? <SkeletonBlock className="h-9 w-12" />}
-							</p>
-							<p className="text-ink-muted font-sans text-sm">{stat.label}</p>
-						</InkCard>
+			<ul className="flex flex-wrap gap-6">
+				{stats.map((stat, index) => (
+					<li
+						key={stat.label}
+						className={`slip-surface min-w-[8em] flex-1 max-sm:basis-[calc(50%-0.75rem)] ${statNoteRotations[index % statNoteRotations.length]}`}
+					>
+						<Pin />
+						<p className="text-3xl tabular-nums">
+							{stat.value ?? <SkeletonBlock className="h-9 w-12" />}
+						</p>
+						<p className="text-ink-muted font-sans text-sm">{stat.label}</p>
 					</li>
 				))}
 			</ul>
@@ -85,13 +94,23 @@ export function ProfileContent(props: ProfileContentProps) {
 				<h2 className="font-display mb-4 text-2xl">Achievements</h2>
 				<ul className="grid gap-4 sm:grid-cols-3">
 					{achievements.map((achievement, index) => (
-						<li key={achievement?.title ?? `loading-${index}`}>
+						<li key={achievement?.id ?? `loading-${index}`}>
 							<InkCard>
 								{achievement ? (
 									<>
-										<p className="text-xl">{achievement.title}</p>
+										<p className="flex items-center gap-2 text-xl">
+											<span
+												className={`${achievementConfig[achievement.id].icon} ${rarities[achievementConfig[achievement.id].rarity].color} size-6 shrink-0`}
+											/>
+											{achievementConfig[achievement.id].title}
+										</p>
+										<p
+											className={`font-sans text-sm tracking-widest uppercase ${rarities[achievementConfig[achievement.id].rarity].color}`}
+										>
+											{rarities[achievementConfig[achievement.id].rarity].label}
+										</p>
 										<p className="font-sans text-base leading-snug">
-											{achievement.description}
+											{achievementConfig[achievement.id].description}
 										</p>
 										<p className="text-ink-muted mt-2 font-sans text-sm">
 											Earned {achievement.earnedOn}

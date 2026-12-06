@@ -3,6 +3,7 @@
 import { motion } from 'motion/react';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { AchievementDialog } from '@/components/game/achievement-dialog';
 import { CardDifficulty } from '@/components/game/end-screen/card-difficulty';
 import { Comparison } from '@/components/game/end-screen/comparison';
 import { NextPuzzle } from '@/components/game/end-screen/next-puzzle';
@@ -59,7 +60,7 @@ export function EndScreen({
 				</div>
 			)
 		);
-	const { own, streak, players } = stats;
+	const { own, streak, earnedAchievementIds, players } = stats;
 	const trickiestCard = players.cards.reduce((trickiest, card) =>
 		card.firstTryPercent < trickiest.firstTryPercent ? card : trickiest
 	);
@@ -70,6 +71,12 @@ export function EndScreen({
 			transition={{ staggerChildren: 0.18 }}
 			className="flex flex-col gap-8"
 		>
+			{isAnimated && (
+				<AchievementDialog
+					achievementIds={earnedAchievementIds}
+					isOpen={isRevealed}
+				/>
+			)}
 			<Reveal>
 				<OwnStats own={own} streak={streak} showsStreak={kind === 'daily'} />
 			</Reveal>

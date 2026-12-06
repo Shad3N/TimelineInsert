@@ -1,3 +1,5 @@
+import type { AchievementId } from '@/game/achievements';
+
 export type PlayedGame = {
 	date: string;
 	puzzle: string;
@@ -12,11 +14,7 @@ export type ProfileData = {
 		bestStreak: number;
 		firstTryRate: number;
 	};
-	achievements: {
-		title: string;
-		description: string;
-		earnedOn: string;
-	}[];
+	achievements: { id: AchievementId; earnedOn: string }[];
 	recentGames: PlayedGame[];
 };
 
@@ -52,21 +50,9 @@ const profileData: ProfileData = {
 		firstTryRate: 78
 	},
 	achievements: [
-		{
-			title: 'First steps',
-			description: 'Finished your first puzzle.',
-			earnedOn: '12 Nov'
-		},
-		{
-			title: 'A week in time',
-			description: 'Played seven days in a row.',
-			earnedOn: '28 Nov'
-		},
-		{
-			title: 'Sharp eye',
-			description: 'Placed ten cards correctly on the first try.',
-			earnedOn: '2 Dec'
-		}
+		{ id: 'first-steps', earnedOn: '12 Nov' },
+		{ id: 'week-in-time', earnedOn: '28 Nov' },
+		{ id: 'sharp-eye', earnedOn: '2 Dec' }
 	],
 	recentGames: playedGames.slice(0, 4)
 };

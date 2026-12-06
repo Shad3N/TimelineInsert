@@ -1,5 +1,6 @@
 import type { TimelineCardImage, TimelineDate, TopicTag, UUID } from '@/types';
 
+import type { AchievementId } from './achievements';
 import type { Era } from './eras';
 import { compareWithPlayers } from './mock-players';
 import ancientPuzzle from './mock/ancient.json';
@@ -457,6 +458,7 @@ export function setMockSignedIn(isSignedIn: boolean) {
 	mockStore.isSignedIn = isSignedIn;
 }
 
+const swiftDurationMilliseconds = 60_000;
 const mockStreak = { current: 6, best: 11 };
 
 /** The stats of a finished game: the player's own numbers and the comparison with the other players of the puzzle. */
@@ -477,6 +479,14 @@ export async function getEndScreenStats(
 			.map(({ cardId }) => cardId)
 	);
 	const durationMilliseconds = finishedAt - startedAt;
+	const mistakeCount = mistakenCardIds.size;
+	// TODO(backend): Work out which achievements this game earned, save them for the player and send only the new ones.
+	const earnedAchievementIds: AchievementId[] = [
+		...(mistakeCount === 0 ? (['flawless'] as const) : []),
+		...(durationMilliseconds < swiftDurationMilliseconds
+			? (['swift'] as const)
+			: [])
+	];
 	return {
 		own: {
 			score: scoreBreakdown,
@@ -496,6 +506,7 @@ export async function getEndScreenStats(
 			averageMillisecondsPerCard: durationMilliseconds / puzzle.hand.length
 		},
 		streak: store.isSignedIn ? mockStreak : null,
+		earnedAchievementIds,
 		players: compareWithPlayers(
 			puzzle.hand.map(({ id }) => id),
 			{ score: scoreBreakdown.total, durationMilliseconds }
