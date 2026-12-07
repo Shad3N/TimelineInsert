@@ -92,7 +92,10 @@ export function Timeline({
 								card={entry}
 								era={era}
 								status={status}
-								date={entry.date ?? outcome?.date}
+								date={
+									entry.date ??
+									(outcome?.type === 'correct' ? outcome.date : undefined)
+								}
 								imageSource={getImageSource(entry.image)}
 								onRejectionSettled={onRejectionSettled}
 								onCorrectSettled={onCorrectSettled}

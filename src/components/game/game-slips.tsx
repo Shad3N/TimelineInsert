@@ -188,23 +188,34 @@ function DurationFigure({
 	startedAt,
 	finishedAt
 }: Pick<GameState, 'startedAt' | 'finishedAt'>) {
-	const [now, setNow] = useState(() => Date.now());
+	const [clock, setClock] = useState<{ startedAt: number; now: number }>();
 
 	useEffect(() => {
 		if (startedAt === null || finishedAt !== null) return;
-		const interval = setInterval(() => setNow(Date.now()), 1000);
-		return () => clearInterval(interval);
+		const update = () => setClock({ startedAt, now: Date.now() });
+		const initialUpdate = setTimeout(update, 0);
+		const interval = setInterval(update, 1000);
+		return () => {
+			clearTimeout(initialUpdate);
+			clearInterval(interval);
+		};
 	}, [startedAt, finishedAt]);
+
+	const duration =
+		startedAt === null
+			? 0
+			: Math.max(
+					0,
+					(finishedAt ??
+						(clock?.startedAt === startedAt ? clock.now : startedAt)) -
+						startedAt
+				);
 
 	return (
 		<p className="font-display compact:text-[1.35em] flex items-center gap-[0.3em] text-[1.6em] leading-tight">
 			<span className="icon-[streamline-freehand--time-stopwatch] size-[0.9em] shrink-0" />
 			<span className="sr-only">Duration</span>
-			<FixedDigits>
-				{formatDuration(
-					startedAt === null ? 0 : Math.max(0, (finishedAt ?? now) - startedAt)
-				)}
-			</FixedDigits>
+			<FixedDigits>{formatDuration(duration)}</FixedDigits>
 		</p>
 	);
 }

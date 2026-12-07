@@ -1,4 +1,4 @@
-import type { TimelineCardImage, TimelineDate, TopicTag, UUID } from '@/types';
+import type { TimelineCardImage, TopicTag, UUID } from '@/types';
 
 import type { AchievementId } from './achievements';
 import type { Era } from './eras';
@@ -8,6 +8,11 @@ import contemporaryPuzzle from './mock/contemporary.json';
 import earlyModernPuzzle from './mock/early-modern.json';
 import medievalPuzzle from './mock/medieval.json';
 import modernPuzzle from './mock/modern.json';
+import {
+	emptyScoreBreakdown,
+	findCorrectGapRange,
+	scorePlacement
+} from './rules';
 import type {
 	EndScreenStats,
 	GameState,
@@ -16,8 +21,6 @@ import type {
 	PlacementResult,
 	PuzzleDifficulty,
 	RevealResult,
-	ScoreBreakdown,
-	ScoreLine,
 	TimelineEntry
 } from './types';
 
@@ -82,54 +85,6 @@ export function createGameStore(
 }
 
 const mockStore = createGameStore({ isSignedIn: true });
-
-const pointsByAttempt = [3, 2, 1];
-const mistakePoints = -1;
-const timeBonuses = [
-	{ limitMilliseconds: 3000, points: 2 },
-	{ limitMilliseconds: 5000, points: 1 }
-] as const;
-
-function toScoreLine(count: number, pointsEach: number): ScoreLine {
-	return { count, pointsEach, subtotal: count * pointsEach };
-}
-
-function toScoreBreakdown(
-	counts: Record<
-		'placed' | 'cardDifficulty' | 'mistakes' | 'fast' | 'veryFast',
-		number
-	>
-): ScoreBreakdown {
-	const placed = toScoreLine(counts.placed, pointsByAttempt[0]!);
-	const cardDifficulty = {
-		count: counts.placed,
-		subtotal: counts.cardDifficulty
-	};
-	const mistakes = toScoreLine(counts.mistakes, mistakePoints);
-	const fast = toScoreLine(counts.fast, 1);
-	const veryFast = toScoreLine(counts.veryFast, 2);
-	return {
-		placed,
-		cardDifficulty,
-		mistakes,
-		fast,
-		veryFast,
-		total:
-			placed.subtotal +
-			cardDifficulty.subtotal +
-			mistakes.subtotal +
-			fast.subtotal +
-			veryFast.subtotal
-	};
-}
-
-const emptyScoreBreakdown = toScoreBreakdown({
-	placed: 0,
-	cardDifficulty: 0,
-	mistakes: 0,
-	fast: 0,
-	veryFast: 0
-});
 
 const imageSourceById = new Map(
 	puzzles.flatMap(({ anchor, hand }) =>
@@ -205,22 +160,6 @@ function readGame(puzzle: MockPuzzle, store = mockStore): GameState {
 	);
 }
 
-/** Negative when `first` is earlier than `second`; a missing month or day counts as 0. */
-function compareDates(
-	first: TimelineDate,
-	second: TimelineDate,
-	yearOnly: boolean
-) {
-	const fields = yearOnly
-		? (['year'] as const)
-		: (['year', 'month', 'day'] as const);
-	for (const field of fields) {
-		const difference = (first[field] ?? 0) - (second[field] ?? 0);
-		if (difference !== 0) return difference;
-	}
-	return 0;
-}
-
 export async function getUserGame(
 	puzzleId: UUID,
 	store = mockStore
@@ -275,58 +214,6 @@ export async function revealCard(
 	return { type: 'revealed', card: revealedCard, startedAt };
 }
 
-/** The bonus for placing a card at the first try soon after it was dealt; none once the card has a mistake. */
-function measureTimeBonus(mistakeCount: number, elapsedMilliseconds: number) {
-	if (mistakeCount > 0) return 0;
-	return (
-		timeBonuses.find(
-			({ limitMilliseconds }) => elapsedMilliseconds <= limitMilliseconds
-		)?.points ?? 0
-	);
-}
-
-/** The breakdown after one more placement. Each mistake costs a point at once, up to the points a card can lose; further mistakes on the same card cost nothing. A correct card also earns half the cards on the timeline before it joined, rounded up. */
-function extendScoreBreakdown(
-	previous: ScoreBreakdown,
-	{
-		isCorrect,
-		mistakeCount,
-		timeBonus,
-		timelineLength
-	}: {
-		isCorrect: boolean;
-		mistakeCount: number;
-		timeBonus: 0 | 1 | 2;
-		timelineLength: number;
-	}
-) {
-	return toScoreBreakdown({
-		placed: previous.placed.count + (isCorrect ? 1 : 0),
-		cardDifficulty:
-			previous.cardDifficulty.subtotal +
-			(isCorrect ? Math.ceil(timelineLength / 2) : 0),
-		mistakes:
-			previous.mistakes.count +
-			(!isCorrect && mistakeCount < pointsByAttempt.length ? 1 : 0),
-		fast: previous.fast.count + (timeBonus === 1 ? 1 : 0),
-		veryFast: previous.veryFast.count + (timeBonus === 2 ? 1 : 0)
-	});
-}
-
-/** The gaps a card of this date may go in: the first and the last, both inclusive. Every gap between entries equal in date to the card counts. */
-function findCorrectGapRange(
-	timeline: TimelineEntry[],
-	card: MockCard,
-	yearOnly: boolean
-) {
-	const compareToCard = (entry: TimelineEntry) =>
-		compareDates(entry.date, card.date, yearOnly);
-	return {
-		first: timeline.filter(entry => compareToCard(entry) < 0).length,
-		last: timeline.findLastIndex(entry => compareToCard(entry) <= 0) + 1
-	};
-}
-
 /**
  * Judges the revealed card against the gap and returns the outcome with the game as it stands afterwards.
  * A correct card joins the timeline at the gap; an incorrect one stays revealed and its gap is blocked.
@@ -342,20 +229,18 @@ function judgePlacement(
 ) {
 	const { first, last } = findCorrectGapRange(
 		game.timeline,
-		card,
+		card.date,
 		puzzle.yearOnly
 	);
 	const isCorrect = gapIndex >= first && gapIndex <= last;
 	const mistakeCount = game.placements.filter(
 		placement => placement.cardId === card.id
 	).length;
-	const timeBonus = isCorrect
-		? measureTimeBonus(mistakeCount, elapsedMilliseconds)
-		: 0;
-	const scoreBreakdown = extendScoreBreakdown(game.scoreBreakdown, {
+	const { scoreBreakdown, timeBonus } = scorePlacement({
+		previous: game.scoreBreakdown,
 		isCorrect,
-		mistakeCount,
-		timeBonus,
+		previousAttemptCount: mistakeCount,
+		elapsedMilliseconds,
 		timelineLength: game.timeline.length
 	});
 	const outcome: PlacementOutcome = isCorrect
@@ -371,8 +256,6 @@ function judgePlacement(
 				type: 'incorrect',
 				cardId: card.id,
 				gapIndex,
-				correctGapIndex: first,
-				date: card.date,
 				scoreBreakdown
 			};
 	const isFinished = isCorrect && game.handCount === 0;
@@ -453,7 +336,7 @@ export function setMockGameProgress(
 		const placedAt = startedAt + (index + 1) * 9000;
 		const { first, last } = findCorrectGapRange(
 			game.timeline,
-			card,
+			card.date,
 			puzzle.yearOnly
 		);
 		game = {

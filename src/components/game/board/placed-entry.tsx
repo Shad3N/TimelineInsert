@@ -41,6 +41,26 @@ type Stage = 'trace' | 'met' | 'drawn' | 'undrawn';
 
 type Flight = { from: DOMRect; to: DOMRect | undefined };
 
+export function shouldRenderYearElement({
+	date,
+	isJudgedLive,
+	isJudged,
+	isRejected,
+	stage
+}: {
+	date: TimelineDate | undefined;
+	isJudgedLive: boolean;
+	isJudged: boolean;
+	isRejected: boolean;
+	stage: Stage;
+}) {
+	return (
+		(date !== undefined &&
+			(!isJudgedLive || (isJudged && stage !== 'trace'))) ||
+		(isRejected && isJudgedLive && stage !== 'trace')
+	);
+}
+
 const crossHalfSize = 9;
 const connectorDuration = 0.06;
 const crossDuration = 0.05;
@@ -289,8 +309,13 @@ export function PlacedEntry({
 	const endsDrawing = (event: AnimationEvent) => {
 		if (event.animationName === 'trace-draw') setStage('drawn');
 	};
-	const hasYearElement =
-		date && (!isJudgedLive || (isJudged && stage !== 'trace'));
+	const hasYearElement = shouldRenderYearElement({
+		date,
+		isJudgedLive,
+		isJudged,
+		isRejected,
+		stage
+	});
 	const isYearHidden = isJudgedLive && (isRejected || phase === 'judged');
 
 	if (isLeftover) return null;
@@ -396,7 +421,7 @@ export function PlacedEntry({
 						isJudgedLive ? (isYearHidden ? 'hidden' : 'shown') : undefined
 					}
 				>
-					{formatYear(date)}
+					{date ? formatYear(date) : null}
 				</span>
 			)}
 			{flight &&

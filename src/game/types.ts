@@ -42,8 +42,6 @@ export type PlacementOutcome = { scoreBreakdown: ScoreBreakdown } & (
 			type: 'incorrect';
 			cardId: UUID;
 			gapIndex: number;
-			correctGapIndex: number;
-			date: TimelineDate;
 	  }
 );
 

@@ -126,6 +126,7 @@ pnpm dev
 - `pnpm fmt-lint` – formátovanie (oxfmt) a lint (oxlint)
 - `pnpm test` – testy (vitest)
 - `pnpm cards:import` – naplní banku kariet z `data/cards.json` (pridá nové karty, admin úpravy neprepíše)
+- `pnpm puzzle:seed-local` – po `pnpm cards:import` vytvorí lokálnu dennú demo hru z aspoň šiestich aktívnych kariet s obrázkami; odmietne vzdialenú databázu
 
 ### Admin kariet (demo)
 
