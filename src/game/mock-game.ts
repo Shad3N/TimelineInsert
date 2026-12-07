@@ -412,6 +412,8 @@ export async function getEndScreenStats(
 		//   signed in.
 		streak: store.isSignedIn ? mockStreak : null,
 		earnedAchievementIds,
+		puzzleKind: 'daily',
+		isArchive: false,
 		players: compareWithPlayers(
 			puzzle.hand.map(({ id }) => id),
 			{ score: scoreBreakdown.total, durationMilliseconds }

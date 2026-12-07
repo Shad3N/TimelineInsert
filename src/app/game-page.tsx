@@ -52,18 +52,21 @@ async function LoadedGame({ kind }: { kind: 'daily' | 'weekly' }) {
 	);
 }
 
+/** The spinner a game page shows while its game loads. */
+export function GameLoading({ screenName }: { screenName: string }) {
+	return (
+		<div className="flex flex-1 items-center justify-center">
+			<div className="w-full max-w-2xl">
+				<HatchSpinner shape="rectangle" screenName={screenName} />
+			</div>
+		</div>
+	);
+}
+
 /** The page of the daily or the weekly game; the game streams in once the server has answered. */
 export function GamePage({ kind }: { kind: 'daily' | 'weekly' }) {
 	return (
-		<Suspense
-			fallback={
-				<div className="flex flex-1 items-center justify-center">
-					<div className="w-full max-w-2xl">
-						<HatchSpinner shape="rectangle" screenName={`${kind} puzzle`} />
-					</div>
-				</div>
-			}
-		>
+		<Suspense fallback={<GameLoading screenName={`${kind} puzzle`} />}>
 			<LoadedGame kind={kind} />
 		</Suspense>
 	);

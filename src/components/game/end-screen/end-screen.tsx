@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
+import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { AchievementDialog } from '@/components/game/achievement-dialog';
@@ -53,10 +54,13 @@ export function EndScreen({
 }) {
 	const stats = useEndScreenStats(puzzleId, getEndScreenStats);
 	if (!stats) return isRevealed && <EndScreenLoading />;
-	const { own, streak, earnedAchievementIds, players } = stats;
-	const trickiestCard = players.cards.reduce((trickiest, card) =>
+	const { own, streak, earnedAchievementIds, players, puzzleKind, isArchive } =
+		stats;
+	const trickiestCard = players?.cards.reduce((trickiest, card) =>
 		card.firstTryPercent < trickiest.firstTryPercent ? card : trickiest
 	);
+	const showsNextPuzzle = !isArchive;
+	const hasClosingRow = trickiestCard !== undefined || showsNextPuzzle;
 	return (
 		<motion.div
 			initial={isAnimated ? 'hidden' : false}
@@ -71,33 +75,69 @@ export function EndScreen({
 				/>
 			)}
 			<Reveal>
-				<OwnStats own={own} streak={streak} showsStreak={kind === 'daily'} />
-			</Reveal>
-			<Reveal>
-				<Comparison own={own} players={players} kind={kind} />
-			</Reveal>
-			<Reveal>
-				<CardDifficulty
-					cards={players.cards}
-					timeline={timeline}
-					era={era}
-					getImageSource={getImageSource}
-					triesByCardId={own.triesByCardId}
+				<OwnStats
+					own={own}
+					streak={streak}
+					showsStreak={!isArchive && puzzleKind === 'daily'}
 				/>
 			</Reveal>
-			<Reveal>
-				<div className="grid gap-8 md:grid-cols-2">
+			{players ? (
+				<>
+					<Reveal>
+						<Comparison
+							own={own}
+							players={players}
+							kind={kind === 'archive' ? 'archive' : puzzleKind}
+						/>
+					</Reveal>
+					<Reveal>
+						<CardDifficulty
+							cards={players.cards}
+							timeline={timeline}
+							era={era}
+							getImageSource={getImageSource}
+							triesByCardId={own.triesByCardId}
+						/>
+					</Reveal>
+				</>
+			) : (
+				<Reveal>
 					<PaperCard>
-						<h2 className="font-display text-2xl">Did you know?</h2>
-						<p className="mt-2 font-sans">
-							Only {trickiestCard.firstTryPercent} % of players placed “
-							{timeline.find(({ id }) => id === trickiestCard.cardId)?.title}”
-							right at the first try.
+						<p className="font-sans">
+							No statistic data available for this game
 						</p>
 					</PaperCard>
-					{kind !== 'archive' && <NextPuzzle kind={kind} />}
-				</div>
-			</Reveal>
+				</Reveal>
+			)}
+			{hasClosingRow && (
+				<Reveal>
+					<div
+						className={`grid gap-8 ${trickiestCard && showsNextPuzzle ? 'md:grid-cols-2' : ''}`}
+					>
+						{trickiestCard && (
+							<PaperCard>
+								<h2 className="font-display text-2xl">Did you know?</h2>
+								<p className="mt-2 font-sans">
+									Only {trickiestCard.firstTryPercent} % of players placed “
+									{
+										timeline.find(({ id }) => id === trickiestCard.cardId)
+											?.title
+									}
+									” right at the first try.
+								</p>
+							</PaperCard>
+						)}
+						{showsNextPuzzle && <NextPuzzle kind={puzzleKind} />}
+					</div>
+				</Reveal>
+			)}
+			{kind === 'archive' && (
+				<Reveal>
+					<Link href="/archive" className="text-accent font-sans underline">
+						Back to the archive
+					</Link>
+				</Reveal>
+			)}
 		</motion.div>
 	);
 }

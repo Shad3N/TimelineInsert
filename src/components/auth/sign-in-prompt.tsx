@@ -3,16 +3,32 @@ import Link from 'next/link';
 import { signInHref } from '@/auth/return-path';
 import { InkOutline } from '@/components/ornaments/strokes/ink-outline';
 
-export function SignInPrompt({ returnTo }: { returnTo: string }) {
+const wordingByPurpose = {
+	account: {
+		heading: 'Keep your streak with an account',
+		description:
+			'You are not signed in. Sign in to track your statistics, achievements, and game history.'
+	},
+	archive: {
+		heading: 'Sign in to play the archive',
+		description:
+			'Closed puzzles are open to signed-in players only. Sign in or create an account to play them.'
+	}
+};
+
+/** Asks the visitor to sign in and return to `returnTo`; `purpose` selects the wording. */
+export function SignInPrompt({
+	returnTo,
+	purpose = 'account'
+}: {
+	returnTo: string;
+	purpose?: keyof typeof wordingByPurpose;
+}) {
+	const { heading, description } = wordingByPurpose[purpose];
 	return (
 		<div className="border-rule border border-dashed px-6 py-10 text-center">
-			<h2 className="font-display text-xl font-semibold">
-				Keep your streak with an account
-			</h2>
-			<p className="text-ink-muted mx-auto mt-1 max-w-sm">
-				You are not signed in. Sign in to track your statistics, achievements,
-				and game history.
-			</p>
+			<h2 className="font-display text-xl font-semibold">{heading}</h2>
+			<p className="text-ink-muted mx-auto mt-1 max-w-sm">{description}</p>
 			<div className="mt-5">
 				<Link
 					href={signInHref(returnTo)}

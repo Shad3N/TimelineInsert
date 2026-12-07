@@ -20,5 +20,5 @@ export function ArchiveData({ today }: { today: string }) {
 		);
 	}
 
-	return <ArchiveCalendar games={result.data} today={today} />;
+	return <ArchiveCalendar puzzles={result.data} today={today} />;
 }

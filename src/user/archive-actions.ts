@@ -3,11 +3,11 @@
 import { getRegisteredUser } from '@/auth/session';
 import { database } from '@/database/client';
 
-import { getArchiveGamesFromDatabase } from './archive';
+import { getArchivePuzzlesFromDatabase } from './archive';
 
-export async function getArchiveGames() {
+export async function getArchivePuzzles() {
 	const user = await getRegisteredUser();
 	if (!user) throw new Error('You must be signed in to view the archive.');
 
-	return await getArchiveGamesFromDatabase(database, user.id);
+	return await getArchivePuzzlesFromDatabase(database, user.id, new Date());
 }

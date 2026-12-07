@@ -1,11 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { FillButton } from '@/components/buttons/fill-button';
 import { InkTable } from '@/components/surfaces/ink-table';
 import { PaperCard } from '@/components/surfaces/paper-card';
-import type { PlayedGame } from '@/user/types';
+import type { ArchivePuzzle } from '@/user/types';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -39,45 +40,50 @@ function formatDate(dateKey: string, options: Intl.DateTimeFormatOptions) {
 	});
 }
 
+function gameActionLabel(result: ArchivePuzzle['result']) {
+	if (!result) return 'Play';
+	return result.isFinished ? 'View result' : 'Resume';
+}
+
 export function ArchiveCalendar({
-	games,
+	puzzles,
 	today
 }: {
-	games: PlayedGame[];
+	puzzles: ArchivePuzzle[];
 	today: string;
 }) {
 	const currentMonth = today.slice(0, 7);
-	const earliestMonth = games.reduce(
-		(earliest, game) =>
-			game.date.slice(0, 7) < earliest ? game.date.slice(0, 7) : earliest,
+	const earliestMonth = puzzles.reduce(
+		(earliest, puzzle) =>
+			puzzle.date.slice(0, 7) < earliest ? puzzle.date.slice(0, 7) : earliest,
 		currentMonth
 	);
+	const firstDateInMonth = (monthKey: string) =>
+		puzzles.find(puzzle => puzzle.date.startsWith(monthKey))?.date ?? null;
 	const [visibleMonth, setVisibleMonth] = useState(currentMonth);
-	const [selectedDate, setSelectedDate] = useState<string | null>(
-		() => games.find(game => game.date.startsWith(currentMonth))?.date ?? null
+	const [selectedDate, setSelectedDate] = useState(() =>
+		firstDateInMonth(currentMonth)
 	);
-	const gamesByDate = new Map<string, PlayedGame[]>();
+	const puzzlesByDate = new Map<string, ArchivePuzzle[]>();
 
-	for (const game of games) {
-		const dayGames = gamesByDate.get(game.date) ?? [];
-		dayGames.push(game);
-		gamesByDate.set(game.date, dayGames);
+	for (const puzzle of puzzles) {
+		const dayPuzzles = puzzlesByDate.get(puzzle.date) ?? [];
+		dayPuzzles.push(puzzle);
+		puzzlesByDate.set(puzzle.date, dayPuzzles);
 	}
 
 	const monthTitle = formatDate(`${visibleMonth}-01`, {
 		month: 'long',
 		year: 'numeric'
 	});
-	const selectedGames = selectedDate
-		? (gamesByDate.get(selectedDate) ?? [])
+	const selectedPuzzles = selectedDate
+		? (puzzlesByDate.get(selectedDate) ?? [])
 		: [];
 
 	function changeMonth(offset: number) {
 		const nextMonth = addMonth(visibleMonth, offset);
 		setVisibleMonth(nextMonth);
-		setSelectedDate(
-			games.find(game => game.date.startsWith(nextMonth))?.date ?? null
-		);
+		setSelectedDate(firstDateInMonth(nextMonth));
 	}
 
 	return (
@@ -114,12 +120,15 @@ export function ArchiveCalendar({
 							return <div key={`empty-${index}`} aria-hidden="true" />;
 						}
 
-						const dayGames = gamesByDate.get(dateKey) ?? [];
+						const dayPuzzles = puzzlesByDate.get(dateKey) ?? [];
+						const finishedCount = dayPuzzles.filter(
+							puzzle => puzzle.result?.isFinished
+						).length;
 						const isFuture = dateKey > today;
 						const isSelected = dateKey === selectedDate;
 						const dayClass = isFuture
 							? 'border-transparent text-ink-muted/50'
-							: dayGames.length > 0
+							: dayPuzzles.length > 0
 								? 'border-rule bg-parchment hover:bg-paper'
 								: 'border-rule border-dashed text-ink-muted hover:border-accent';
 
@@ -133,9 +142,9 @@ export function ArchiveCalendar({
 									weekday: 'long',
 									day: 'numeric',
 									month: 'long'
-								})}: ${dayGames.length} ${
-									dayGames.length === 1 ? 'game' : 'games'
-								} played`}
+								})}: ${finishedCount} of ${dayPuzzles.length} ${
+									dayPuzzles.length === 1 ? 'puzzle' : 'puzzles'
+								} finished`}
 								onClick={() => setSelectedDate(dateKey)}
 								className={`flex min-h-14 flex-col items-center justify-center border text-sm transition-colors disabled:cursor-not-allowed ${dayClass} ${
 									isSelected
@@ -146,9 +155,9 @@ export function ArchiveCalendar({
 								}`}
 							>
 								<span className="tabular-nums">{Number(dateKey.slice(8))}</span>
-								{dayGames.length > 0 && (
+								{dayPuzzles.length > 0 && (
 									<span className="text-accent text-xs font-semibold tabular-nums">
-										{dayGames.length}
+										{finishedCount}/{dayPuzzles.length}
 									</span>
 								)}
 							</button>
@@ -157,8 +166,8 @@ export function ArchiveCalendar({
 				</div>
 
 				<p className="text-ink-muted mt-3 text-sm">
-					The number on a date shows how many games you played. Select a date to
-					view its results.
+					Each date shows the puzzles you finished out of those it had. Select a
+					date to play them or view your results.
 				</p>
 			</PaperCard>
 
@@ -172,20 +181,28 @@ export function ArchiveCalendar({
 							})
 						: 'Select a date'}
 				</h2>
-				{selectedGames.length > 0 ? (
+				{selectedPuzzles.length > 0 ? (
 					<InkTable
-						columns={['Puzzle', 'Moves', 'Mistakes']}
-						rows={selectedGames.map(game => [
-							game.puzzle,
-							game.moves,
-							game.mistakes
+						columns={['Puzzle', 'Moves', 'Mistakes', 'Game']}
+						rows={selectedPuzzles.map(puzzle => [
+							puzzle.puzzle,
+							puzzle.result?.moves ?? '–',
+							puzzle.result?.mistakes ?? '–',
+							<Link
+								key={puzzle.puzzleId}
+								href={`/archive/${puzzle.puzzleId}`}
+								aria-label={`${gameActionLabel(puzzle.result)}: ${puzzle.puzzle}`}
+								className="text-accent underline"
+							>
+								{gameActionLabel(puzzle.result)}
+							</Link>
 						])}
 					/>
 				) : (
 					<p className="text-ink-muted">
 						{selectedDate
-							? 'You did not play a game on this date.'
-							: 'Choose a date on the calendar to see its games.'}
+							? 'No closed puzzle for this date.'
+							: 'Choose a date on the calendar to see its puzzles.'}
 					</p>
 				)}
 			</PaperCard>

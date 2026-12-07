@@ -1,12 +1,12 @@
 import { ComparisonChart } from '@/components/game/end-screen/comparison-chart';
 import { formatDuration } from '@/components/game/format';
 import { PaperCard } from '@/components/surfaces/paper-card';
-import type { EndScreenStats, GameKind } from '@/game/types';
+import type { EndScreenStats, GameKind, PlayerComparison } from '@/game/types';
 
 const playerGroupByKind: Record<GameKind, string> = {
 	daily: 'Players today',
 	weekly: 'Players this week',
-	archive: 'Daily players on that day'
+	archive: 'Players while it was open'
 };
 
 /** The player's score and time set against everyone who played the puzzle. */
@@ -14,7 +14,10 @@ export function Comparison({
 	own,
 	players,
 	kind
-}: Pick<EndScreenStats, 'own' | 'players'> & { kind: GameKind }) {
+}: Pick<EndScreenStats, 'own'> & {
+	players: PlayerComparison;
+	kind: GameKind;
+}) {
 	const { durationCurve, beatenScorePercent, beatenTimePercent } = players;
 	const score = own.score.total;
 	return (

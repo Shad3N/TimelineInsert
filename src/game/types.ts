@@ -93,7 +93,7 @@ export type GameState = {
 	finishedAt: number | null;
 };
 
-/** Which puzzle a game belongs to: the one of the day, the weekly challenge or a past daily from the archive. */
+/** Which puzzle a game belongs to: the one of the day, the weekly challenge or a closed puzzle played from the archive. */
 export type GameKind = 'daily' | 'weekly' | 'archive';
 
 /** How one card went for all players: the share who placed it right at the first try and how many needed 1, 2, 3, 4 and 5 or more tries. */
@@ -160,5 +160,10 @@ export type EndScreenStats = {
 	streak: StreakStats | null;
 	/** The achievements this game earned. */
 	earnedAchievementIds: AchievementId[];
-	players: PlayerComparison;
+	/** The kind of the puzzle the game belongs to. */
+	puzzleKind: Exclude<GameKind, 'archive'>;
+	/** Whether the game was finished after its puzzle closed, which keeps it out of the streak and the comparison. */
+	isArchive: boolean;
+	/** How the players who finished the puzzle while it was open fared; null when none did. */
+	players: PlayerComparison | null;
 };

@@ -3,8 +3,9 @@ import { and, asc, eq, isNotNull } from 'drizzle-orm';
 import { playerGameEvents, playerGames, puzzles } from '@/database/schema';
 import type { AppDatabase } from '@/database/test-database';
 import { achievementThresholds, type AchievementId } from '@/game/achievements';
+import { isArchiveGame } from '@/game/archive-rule';
 
-import { getArchiveGamesFromDatabase } from './archive';
+import { getPlayedGamesFromDatabase } from './played-games';
 import { calculateDailyStreak, utcDayOrdinal } from './streak';
 import type { ProfileData } from './types';
 
@@ -17,6 +18,7 @@ type ProfileGame = {
 	finishedAt: Date | null;
 	durationMilliseconds: number | null;
 	mistakeCardCount: number;
+	isArchive: boolean;
 };
 
 type CompletedProfileGame = Omit<
@@ -62,7 +64,7 @@ function getAchievementDates(
 	if (firstGame) earned.push({ id: 'first-steps', date: firstGame.finishedAt });
 
 	const dailyGames = games
-		.filter(game => game.kind === 'daily')
+		.filter(game => game.kind === 'daily' && !game.isArchive)
 		.toSorted(
 			(first, second) => first.opensAt.getTime() - second.opensAt.getTime()
 		);
@@ -123,7 +125,7 @@ export async function getProfileDataFromDatabase(
 	now: Date
 ): Promise<ProfileData> {
 	const [playedGames, gameRows, attempts] = await Promise.all([
-		getArchiveGamesFromDatabase(database, playerId),
+		getPlayedGamesFromDatabase(database, playerId),
 		database
 			.select({
 				kind: puzzles.kind,
@@ -131,7 +133,8 @@ export async function getProfileDataFromDatabase(
 				status: playerGames.status,
 				finishedAt: playerGames.finishedAt,
 				durationMilliseconds: playerGames.durationMilliseconds,
-				mistakeCardCount: playerGames.mistakeCardCount
+				mistakeCardCount: playerGames.mistakeCardCount,
+				isArchive: isArchiveGame
 			})
 			.from(playerGames)
 			.innerJoin(puzzles, eq(playerGames.puzzleId, puzzles.id))
@@ -164,7 +167,7 @@ export async function getProfileDataFromDatabase(
 
 	const completedGames = gameRows.filter(isCompletedGame);
 	const completedDailyGames = completedGames.filter(
-		game => game.kind === 'daily'
+		game => game.kind === 'daily' && !game.isArchive
 	);
 	const streak = calculateDailyStreak(
 		completedDailyGames.map(game => game.opensAt),

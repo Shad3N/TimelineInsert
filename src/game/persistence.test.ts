@@ -1,18 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
-import type { PlayerIdentity } from '@/auth/session';
 import {
-	cards,
-	images,
 	playerGameEvents,
 	playerGames,
-	puzzleCards,
 	puzzles,
 	user
 } from '@/database/schema';
-import { createTestDatabase } from '@/database/test-database';
-import { getArchiveGamesFromDatabase } from '@/user/archive';
+import { getPlayedGamesFromDatabase } from '@/user/played-games';
 import { getProfileDataFromDatabase } from '@/user/profile';
 
 import { NoActivePuzzleError } from './errors';
@@ -23,105 +18,15 @@ import {
 	previewNextCardFromDatabase,
 	revealCardInDatabase
 } from './persistence';
-
-const puzzleId = '00000000-0000-4000-8000-000000000001';
-const anchorCardId = '00000000-0000-4000-8000-000000000002';
-const handCardId = '00000000-0000-4000-8000-000000000003';
-const anchorPuzzleCardId = '00000000-0000-4000-8000-000000000004';
-const handPuzzleCardId = '00000000-0000-4000-8000-000000000005';
-const imageId = '00000000-0000-4000-8000-000000000006';
-const player: PlayerIdentity = { id: 'guest-player', isAnonymous: true };
-
-async function seedPuzzle() {
-	const database = await createTestDatabase();
-	await database.insert(images).values({
-		id: imageId,
-		data: Buffer.from([1, 2, 3]),
-		author: 'Artist',
-		license: 'Public domain',
-		sourceUrl: 'https://commons.wikimedia.org/wiki/File:History.jpg',
-		commonsFile: 'History.jpg'
-	});
-	await database.insert(cards).values([
-		{
-			id: anchorCardId,
-			title: 'Anchor',
-			year: 1000,
-			precision: 'year',
-			approximate: false,
-			area: 'history',
-			sitelinks: 100,
-			wikidataItem: 'Q1000',
-			dateSource: { type: 'item', property: 'P585' },
-			imageId
-		},
-		{
-			id: handCardId,
-			title: 'Later event',
-			year: 1100,
-			precision: 'year',
-			approximate: false,
-			area: 'history',
-			sitelinks: 100,
-			wikidataItem: 'Q1100',
-			dateSource: { type: 'item', property: 'P585' },
-			imageId
-		}
-	]);
-	await database.insert(user).values({
-		id: player.id,
-		name: 'Guest',
-		email: 'guest@example.com',
-		emailVerified: false,
-		createdAt: new Date('2026-12-07T09:00:00.000Z'),
-		updatedAt: new Date('2026-12-07T09:00:00.000Z'),
-		isAnonymous: true
-	});
-	await database.insert(puzzles).values({
-		id: puzzleId,
-		kind: 'daily',
-		status: 'published',
-		opensAt: new Date('2026-12-07T00:00:00.000Z'),
-		closesAt: new Date('2026-12-08T00:00:00.000Z'),
-		themeId: 'Q100',
-		themeLabel: 'History',
-		era: 'medieval',
-		difficulty: 'easy'
-	});
-	await database.insert(puzzleCards).values([
-		{
-			id: anchorPuzzleCardId,
-			puzzleId,
-			cardId: anchorCardId,
-			position: 0,
-			role: 'anchor',
-			title: 'Anchor',
-			year: 1000,
-			precision: 'year',
-			approximate: false,
-			imageId,
-			imageAuthor: 'Artist',
-			imageLicense: 'Public domain',
-			imageSourceUrl: 'https://commons.wikimedia.org/wiki/File:History.jpg'
-		},
-		{
-			id: handPuzzleCardId,
-			puzzleId,
-			cardId: handCardId,
-			position: 1,
-			role: 'hand',
-			title: 'Later event',
-			year: 1100,
-			precision: 'year',
-			approximate: false,
-			imageId,
-			imageAuthor: 'Artist',
-			imageLicense: 'Public domain',
-			imageSourceUrl: 'https://commons.wikimedia.org/wiki/File:History.jpg'
-		}
-	]);
-	return database;
-}
+import {
+	anchorCardId,
+	handCardId,
+	handPuzzleCardId,
+	imageId,
+	player,
+	puzzleId,
+	seedPuzzle
+} from './persistence-test-seed';
 
 describe('database-backed game', () => {
 	it('does not expose a draft puzzle to players', async () => {
@@ -136,7 +41,7 @@ describe('database-backed game', () => {
 		).rejects.toBeInstanceOf(NoActivePuzzleError);
 	});
 
-	it('shows a weekly game in the archive on the day it was played', async () => {
+	it('lists a started weekly game among the played games on the day it started', async () => {
 		const database = await seedPuzzle();
 		const weeklyPuzzleId = '00000000-0000-4000-8000-000000000007';
 		const startedAt = new Date('2026-12-08T10:00:00.000Z');
@@ -161,7 +66,7 @@ describe('database-backed game', () => {
 		});
 
 		await expect(
-			getArchiveGamesFromDatabase(database, player.id)
+			getPlayedGamesFromDatabase(database, player.id)
 		).resolves.toEqual([
 			{
 				date: '2026-12-08',
@@ -292,8 +197,8 @@ describe('database-backed game', () => {
 		);
 		expect(stats.own.mistakeCount).toBe(1);
 		expect(stats.own.triesByCardId[handCardId]).toBe(2);
-		expect(stats.players.playerCount).toBe(1);
-		expect(stats.players.cards[0]?.tryCounts).toEqual([0, 1, 0, 0, 0]);
+		expect(stats.players?.playerCount).toBe(1);
+		expect(stats.players?.cards[0]?.tryCounts).toEqual([0, 1, 0, 0, 0]);
 		expect(stats.streak).toBeNull();
 
 		await database.insert(user).values({
@@ -357,15 +262,15 @@ describe('database-backed game', () => {
 			puzzleId,
 			finishTime
 		);
-		expect(comparedStats.players.playerCount).toBe(2);
-		expect(comparedStats.players.scoreCounts[3]).toBe(1);
-		expect(comparedStats.players.scoreCounts[6]).toBe(1);
-		expect(comparedStats.players.cards[0]?.tryCounts).toEqual([1, 1, 0, 0, 0]);
-		expect(comparedStats.players.cards[0]?.firstTryPercent).toBe(50);
-		expect(comparedStats.players.beatenTimePercent).toBe(50);
+		expect(comparedStats.players?.playerCount).toBe(2);
+		expect(comparedStats.players?.scoreCounts[3]).toBe(1);
+		expect(comparedStats.players?.scoreCounts[6]).toBe(1);
+		expect(comparedStats.players?.cards[0]?.tryCounts).toEqual([1, 1, 0, 0, 0]);
+		expect(comparedStats.players?.cards[0]?.firstTryPercent).toBe(50);
+		expect(comparedStats.players?.beatenTimePercent).toBe(50);
 
 		await expect(
-			getArchiveGamesFromDatabase(database, player.id)
+			getPlayedGamesFromDatabase(database, player.id)
 		).resolves.toEqual([
 			{
 				date: '2026-12-07',

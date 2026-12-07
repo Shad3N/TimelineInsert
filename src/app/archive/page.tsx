@@ -21,7 +21,7 @@ async function ArchiveSession() {
 	const user = await getRegisteredUser();
 
 	if (!user) {
-		return <SignInPrompt returnTo="/archive" />;
+		return <SignInPrompt returnTo="/archive" purpose="archive" />;
 	}
 
 	await io();

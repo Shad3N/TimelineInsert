@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, gt, inArray, isNotNull, lte } from 'drizzle-orm';
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	gt,
+	inArray,
+	isNotNull,
+	lte,
+	not
+} from 'drizzle-orm';
 
 import type { PlayerIdentity } from '@/auth/session';
 import { getCardImageUrl } from '@/card-bank/image-url';
@@ -16,6 +26,7 @@ import { achievementThresholds } from '@/game/achievements';
 import type { UUID } from '@/types';
 import { calculateDailyStreak } from '@/user/streak';
 
+import { isArchiveGame } from './archive-rule';
 import { NoActivePuzzleError } from './errors';
 import {
 	dateComparisonModeForCards,
@@ -126,29 +137,14 @@ async function findPlayerGame(
 async function ensurePlayerGame(
 	database: DatabaseExecutor,
 	player: PlayerIdentity,
-	puzzleId: UUID,
+	puzzle: typeof puzzles.$inferSelect,
 	now: Date
 ) {
-	let game = await findPlayerGame(database, player.id, puzzleId);
-	if (game) return game;
-
-	const [puzzle] = await database
-		.select({
-			id: puzzles.id,
-			status: puzzles.status,
-			opensAt: puzzles.opensAt,
-			closesAt: puzzles.closesAt
-		})
-		.from(puzzles)
-		.where(eq(puzzles.id, puzzleId))
-		.limit(1);
-	if (
-		puzzle?.status !== 'published' ||
-		puzzle.opensAt > now ||
-		puzzle.closesAt <= now
-	) {
-		throw new Error('This puzzle is not currently available to start.');
+	if (puzzle.opensAt > now || (puzzle.closesAt <= now && player.isAnonymous)) {
+		throw new Error('This puzzle is not available to play.');
 	}
+	let game = await findPlayerGame(database, player.id, puzzle.id);
+	if (game) return game;
 
 	await database
 		.insert(playerGames)
@@ -156,11 +152,11 @@ async function ensurePlayerGame(
 			id: randomUUID() as UUID,
 			playerId: player.id,
 			playerType: player.isAnonymous ? 'guest' : 'account',
-			puzzleId,
+			puzzleId: puzzle.id,
 			status: 'in_progress'
 		})
 		.onConflictDoNothing();
-	game = await findPlayerGame(database, player.id, puzzleId);
+	game = await findPlayerGame(database, player.id, puzzle.id);
 	if (!game) throw new Error('Could not create or load the player game.');
 	return game;
 }
@@ -310,13 +306,11 @@ function buildImageSources(cards: (typeof puzzleCards.$inferSelect)[]) {
 	return imageSourceById;
 }
 
-export async function loadGameFromDatabase(
-	database: AppDatabase,
-	kind: PuzzleKind,
-	player: PlayerIdentity | null,
-	now: Date
+async function loadPuzzleGame(
+	database: DatabaseExecutor,
+	puzzle: typeof puzzles.$inferSelect,
+	player: PlayerIdentity | null
 ) {
-	const puzzle = await findActivePuzzle(database, kind, now);
 	const cards = await loadPuzzleCards(database, puzzle.id);
 	const game = player
 		? await findPlayerGame(database, player.id, puzzle.id)
@@ -329,6 +323,47 @@ export async function loadGameFromDatabase(
 	};
 }
 
+export async function loadGameFromDatabase(
+	database: AppDatabase,
+	kind: PuzzleKind,
+	player: PlayerIdentity | null,
+	now: Date
+) {
+	const puzzle = await findActivePuzzle(database, kind, now);
+	return await loadPuzzleGame(database, puzzle, player);
+}
+
+/**
+ * Loads a closed puzzle to play from the archive, with the player's saved progress.
+ *
+ * @returns The game once loaded; `open` with the puzzle kind for a puzzle still open; `account-required` for a guest or a visitor without a session; `unavailable` for a puzzle that is unknown, unpublished or not yet open.
+ */
+export async function loadArchiveGameFromDatabase(
+	database: AppDatabase,
+	puzzleId: UUID,
+	player: PlayerIdentity | null,
+	now: Date
+) {
+	const [puzzle] = await database
+		.select()
+		.from(puzzles)
+		.where(eq(puzzles.id, puzzleId))
+		.limit(1);
+	if (puzzle?.status !== 'published' || puzzle.opensAt > now) {
+		return { type: 'unavailable' } as const;
+	}
+	if (puzzle.closesAt > now) {
+		return { type: 'open', kind: puzzle.kind } as const;
+	}
+	if (!player || player.isAnonymous) {
+		return { type: 'account-required' } as const;
+	}
+	return {
+		type: 'loaded' as const,
+		...(await loadPuzzleGame(database, puzzle, player))
+	};
+}
+
 async function loadActionContext(
 	database: DatabaseExecutor,
 	player: PlayerIdentity,
@@ -336,7 +371,7 @@ async function loadActionContext(
 	now: Date
 ) {
 	const puzzle = await findPuzzle(database, puzzleId);
-	const game = await ensurePlayerGame(database, player, puzzleId, now);
+	const game = await ensurePlayerGame(database, player, puzzle, now);
 	const cards = await loadPuzzleCards(database, puzzleId);
 	const events = await loadGameEvents(database, game.id);
 	return { puzzle, game, cards, events };
@@ -603,15 +638,13 @@ function buildPlayerComparison(
 		type: 'placement_attempted';
 		attemptNumber: number | null;
 	}[],
-	ownGameId: UUID
-): PlayerComparison {
+	own: { score: number; durationMilliseconds: number }
+): PlayerComparison | null {
 	const completedGames = games.filter(
 		(game): game is typeof game & { durationMilliseconds: number } =>
 			game.durationMilliseconds !== null
 	);
-	if (completedGames.length === 0) {
-		throw new Error('There are no completed games to compare.');
-	}
+	if (completedGames.length === 0) return null;
 	const maxScore = maximumScore(handCards.length);
 	const scoreCounts = Array.from({ length: maxScore + 1 }, () => 0);
 	const durations = completedGames.map(game => game.durationMilliseconds);
@@ -650,20 +683,17 @@ function buildPlayerComparison(
 	});
 	const sortedScores = scores.toSorted((first, second) => first - second);
 	const sortedDurations = durations.toSorted((first, second) => first - second);
-	const ownGame = completedGames.find(game => game.id === ownGameId);
-	if (!ownGame) throw new Error('The player has no completed game.');
 	return {
 		playerCount: completedGames.length,
 		scoreCounts,
 		medianScore: sortedScores[Math.floor(sortedScores.length / 2)]!,
 		bestScore: sortedScores.at(-1)!,
 		beatenScorePercent: percentile(
-			scores.filter(score => score < ownGame.score).length,
+			scores.filter(score => score < own.score).length,
 			completedGames.length
 		),
 		beatenTimePercent: percentile(
-			durations.filter(duration => duration > ownGame.durationMilliseconds)
-				.length,
+			durations.filter(duration => duration > own.durationMilliseconds).length,
 			completedGames.length
 		),
 		medianDurationMilliseconds:
@@ -687,7 +717,8 @@ async function getPlayerStreak(
 			and(
 				eq(playerGames.playerId, playerId),
 				eq(playerGames.status, 'completed'),
-				eq(puzzles.kind, 'daily')
+				eq(puzzles.kind, 'daily'),
+				not(isArchiveGame)
 			)
 		);
 	return calculateDailyStreak(
@@ -702,7 +733,7 @@ export async function getEndScreenStatsFromDatabase(
 	puzzleId: UUID,
 	now = new Date()
 ): Promise<EndScreenStats> {
-	await findPuzzle(database, puzzleId);
+	const puzzle = await findPuzzle(database, puzzleId);
 	const game = await findPlayerGame(database, player.id, puzzleId);
 	if (game?.status !== 'completed') {
 		throw new Error('The player’s game has not ended.');
@@ -744,11 +775,13 @@ export async function getEndScreenStatsFromDatabase(
 			durationMilliseconds: playerGames.durationMilliseconds
 		})
 		.from(playerGames)
+		.innerJoin(puzzles, eq(playerGames.puzzleId, puzzles.id))
 		.where(
 			and(
 				eq(playerGames.puzzleId, puzzleId),
 				eq(playerGames.status, 'completed'),
-				isNotNull(playerGames.durationMilliseconds)
+				isNotNull(playerGames.durationMilliseconds),
+				not(isArchiveGame)
 			)
 		);
 	const gameIds = completedGames.map(completed => completed.id);
@@ -777,9 +810,16 @@ export async function getEndScreenStatsFromDatabase(
 			type: 'placement_attempted' as const,
 			attemptNumber: event.attemptNumber
 		})),
-		game.id
+		{ score: game.score, durationMilliseconds: game.durationMilliseconds }
 	);
 	const durationMilliseconds = game.durationMilliseconds;
+	const [archiveFlag] = await database
+		.select({ isArchive: isArchiveGame })
+		.from(playerGames)
+		.innerJoin(puzzles, eq(playerGames.puzzleId, puzzles.id))
+		.where(eq(playerGames.id, game.id))
+		.limit(1);
+	const isArchive = archiveFlag?.isArchive ?? false;
 	const earnedAchievementIds = [
 		...(firstTryCardIds.length === handCards.length
 			? (['flawless'] as const)
@@ -805,6 +845,8 @@ export async function getEndScreenStatsFromDatabase(
 		},
 		streak,
 		earnedAchievementIds,
+		puzzleKind: puzzle.kind,
+		isArchive,
 		players
 	};
 }
