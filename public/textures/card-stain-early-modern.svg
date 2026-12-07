@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280">
+	<filter id="f"><feGaussianBlur stdDeviation="1.2"/></filter>
+	<g fill="rgb(160 105 50)" filter="url(#f)">
+		<circle cx="30" cy="40" r="3" fill-opacity="0.3"/>
+		<circle cx="38" cy="46" r="1.6" fill-opacity="0.25"/>
+		<circle cx="160" cy="120" r="2.4" fill-opacity="0.22"/>
+		<circle cx="120" cy="230" r="3.5" fill-opacity="0.25"/>
+		<circle cx="128" cy="238" r="1.5" fill-opacity="0.3"/>
+		<circle cx="60" cy="170" r="1.8" fill-opacity="0.2"/>
+		<circle cx="175" cy="20" r="2" fill-opacity="0.22"/>
+	</g>
+</svg>

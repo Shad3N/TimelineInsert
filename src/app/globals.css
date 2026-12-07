@@ -1,26 +1,127 @@
 @import 'tailwindcss';
+@import './theme.css';
+@plugin '@iconify/tailwind4';
 
-:root {
-	--background: #ffffff;
-	--foreground: #171717;
-}
-
-@theme inline {
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
-	--font-sans: var(--font-geist-sans);
-	--font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--background: #0a0a0a;
-		--foreground: #ededed;
+/* Short or narrow screens, where the game chrome shrinks to leave room for the board. */
+@custom-variant compact {
+	@media (max-height: 899px), (max-width: 639px) {
+		@slot;
 	}
 }
 
+/* The width of the navbar, which the finished game's cloth matches. */
+:root {
+	--navbar-width: min(72rem, 100vw - 3rem);
+}
+
+@utility glued-paper-strip {
+	background-image:
+		linear-gradient(to bottom, transparent 0.1rem, rgb(70 48 12 / 0.07)),
+		var(--texture-paper-grain);
+}
+
+@utility parchment-text-outline {
+	-webkit-text-stroke: 6px var(--color-parchment);
+	paint-order: stroke fill;
+}
+
+@utility faded-ink {
+	cursor: not-allowed;
+	color: var(--color-faded-ink);
+	--color-ink: var(--color-faded-ink);
+	--color-ink-muted: var(--color-faded-ink);
+	--color-accent: var(--color-faded-ink);
+}
+
+@utility paper-flap {
+	background-image:
+		linear-gradient(to bottom, rgb(70 48 12 / 0.07), transparent 5px),
+		var(--texture-paper-grain);
+}
+
+@utility slip-surface {
+	@apply bg-parchment drop-shadow-lift compact:px-[0.8em] compact:pt-[1em] compact:pb-[0.6em] compact:text-[clamp(0.75rem,0.4vw+0.5rem,0.875rem)] relative z-10 bg-(image:--texture-paper-grain) px-[1em] pt-[1.25em] pb-[0.9em] text-[clamp(0.875rem,1vw+0.5rem,1.25rem)];
+}
+
+@utility worn-sheet {
+	clip-path: polygon(
+		0 0,
+		100% 0,
+		100% 2rem,
+		calc(100% - 10px) calc(2rem + 1px),
+		calc(100% - 21px) calc(2rem + 1.5px),
+		calc(100% - 32px) calc(2rem + 3px),
+		calc(100% - 44px) calc(2rem + 4.5px),
+		calc(100% - 58px) calc(2rem + 6px),
+		calc(100% - 45px) calc(2rem + 6.3px),
+		calc(100% - 33px) calc(2rem + 6.1px),
+		calc(100% - 21px) calc(2rem + 6.6px),
+		calc(100% - 10px) calc(2rem + 6.9px),
+		100% calc(2rem + 7.5px),
+		100% 100%,
+		16px 100%,
+		6px calc(100% - 3px),
+		2px calc(100% - 8px),
+		0 calc(100% - 14px)
+	);
+}
+
+html {
+	font-size: clamp(100%, 0.8333vw, 200%);
+}
+
 body {
-	background: var(--background);
-	color: var(--foreground);
-	font-family: Arial, Helvetica, sans-serif;
+	--edge-fade-strength: 0;
+	background-color: var(--color-paper);
+	background-image:
+		radial-gradient(ellipse at center, transparent 55%, rgb(120 80 30 / 0.16)),
+		linear-gradient(
+			to right,
+			rgb(100 60 20 / var(--edge-fade-strength)),
+			transparent calc(50% - 36rem),
+			transparent calc(50% + 36rem),
+			rgb(100 60 20 / var(--edge-fade-strength))
+		),
+		url('/textures/paper-foxing.svg'), url('/textures/paper-specks.svg'),
+		var(--texture-paper-grain);
+	background-attachment: fixed, fixed, scroll, scroll, scroll;
+	color: var(--color-ink);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+/* Page scrollbar: a parchment strip holding a hatched, hand-outlined card. */
+html::-webkit-scrollbar {
+	width: 14px;
+	height: 14px;
+}
+
+html::-webkit-scrollbar-track {
+	background: var(--texture-paper-grain), var(--color-parchment);
+}
+
+html::-webkit-scrollbar-thumb {
+	border: 4px solid transparent;
+	border-image: url('/textures/scrollbar-thumb-outline.svg') 4 / 4px stretch;
+	background: url('/textures/scrollbar-hatch.svg') padding-box;
+}
+
+/* Firefox ignores the parts above and, unlike Chrome, matches this prefixed property. */
+@supports (-moz-appearance: none) {
+	html {
+		scrollbar-color: var(--color-ink) var(--color-parchment);
+	}
+}
+
+/* Darkens the page edges beyond the content column on wide screens. */
+@media (min-width: 100rem) {
+	body {
+		--edge-fade-strength: 0.2;
+	}
+}
+
+@media (min-width: 200rem) {
+	body {
+		--edge-fade-strength: 0.45;
+	}
 }

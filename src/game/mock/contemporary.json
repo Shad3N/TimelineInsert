@@ -1,0 +1,90 @@
+{
+	"id": "a893e007-da69-4033-9530-1e0fb432c72a",
+	"theme": {
+		"id": "Q186075",
+		"label": "Contemporary"
+	},
+	"era": "contemporary",
+	"anchor": {
+		"id": "e260f2c4-d32c-43e3-bb1d-615cc9623a10",
+		"title": "Stephen Hawking dies",
+		"date": {
+			"year": 2018,
+			"month": 3,
+			"day": 14,
+			"precision": "day",
+			"approximate": false
+		},
+		"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Relative_time_%282886233692%29_%28Stephen_Hawking_cropped%29.jpg/960px-Relative_time_%282886233692%29_%28Stephen_Hawking_cropped%29.jpg",
+		"image": {
+			"id": "fdc676fb-af6b-4b13-b20f-6ae4cc2d6d9f",
+			"author": "Tanya Hart",
+			"license": "CC BY-SA 2.0",
+			"sourceUrl": "https://commons.wikimedia.org/wiki/File:Relative_time_(2886233692)_(Stephen_Hawking_cropped).jpg",
+			"width": 640,
+			"height": 480
+		}
+	},
+	"hand": [
+		{
+			"id": "25027ded-3c7d-4b07-8c61-6900483d4699",
+			"title": "Millau Viaduct opens",
+			"date": {
+				"year": 2004,
+				"month": 12,
+				"day": 14,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/00_0237_Millau_-_D%C3%A9partement_Aveyron.jpg/960px-00_0237_Millau_-_D%C3%A9partement_Aveyron.jpg",
+			"image": {
+				"id": "cb812ac2-82e0-4f0f-a158-d00dcc09299a",
+				"author": "W. Bulach",
+				"license": "CC BY-SA 4.0",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:00_0237_Millau_-_D%C3%A9partement_Aveyron.jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "1a192e0c-a82a-4080-b41d-00241f9250f9",
+			"title": "full-scale Russo-Ukrainian war begins",
+			"date": {
+				"year": 2022,
+				"month": 2,
+				"day": 24,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D1%81%D1%82%D0%B2%D0%B8%D1%8F_%D1%83%D0%B4%D0%B0%D1%80%D0%B0_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D1%8B_%D0%BF%D0%BE_%D0%93%D0%BE%D0%BB%D0%BE%D1%81%D0%B5%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%BC%D1%83_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%D1%83_%D0%9A%D0%B8%D0%B5%D0%B2%D0%B0_%286%29.jpg/960px-%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D1%81%D1%82%D0%B2%D0%B8%D1%8F_%D1%83%D0%B4%D0%B0%D1%80%D0%B0_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D1%8B_%D0%BF%D0%BE_%D0%93%D0%BE%D0%BB%D0%BE%D1%81%D0%B5%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%BC%D1%83_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%D1%83_%D0%9A%D0%B8%D0%B5%D0%B2%D0%B0_%286%29.jpg",
+			"image": {
+				"id": "b3d3b718-dc18-4eaf-bd15-6ead3a849ccf",
+				"author": "Arrikel",
+				"license": "CC BY-SA 4.0",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D1%81%D1%82%D0%B2%D0%B8%D1%8F_%D1%83%D0%B4%D0%B0%D1%80%D0%B0_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D1%8B_%D0%BF%D0%BE_%D0%93%D0%BE%D0%BB%D0%BE%D1%81%D0%B5%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%BC%D1%83_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%D1%83_%D0%9A%D0%B8%D0%B5%D0%B2%D0%B0_(6).jpg",
+				"width": 640,
+				"height": 480
+			}
+		},
+		{
+			"id": "59af839e-cd3b-451f-a0b7-46076821972b",
+			"title": "Chandrayaan-3 is launched",
+			"date": {
+				"year": 2023,
+				"month": 7,
+				"day": 14,
+				"precision": "day",
+				"approximate": false
+			},
+			"imageSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Chandrayaan-3_Integrated_Module_in_clean-room_01.webp/960px-Chandrayaan-3_Integrated_Module_in_clean-room_01.webp",
+			"image": {
+				"id": "c7d71f21-c78a-4e6a-a81b-eb6095731cad",
+				"author": "Indian Space Research Organisation",
+				"license": "GODL-India",
+				"sourceUrl": "https://commons.wikimedia.org/wiki/File:Chandrayaan-3_Integrated_Module_in_clean-room_01.webp",
+				"width": 640,
+				"height": 480
+			}
+		}
+	]
+}

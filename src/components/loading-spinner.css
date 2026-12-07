@@ -1,0 +1,34 @@
+/* Softens the hatch toward an elliptical shape with no hard edge. */
+.hatch-layer {
+	mask-image: radial-gradient(ellipse closest-side, black 60%, transparent);
+	animation: hatch-layer linear infinite;
+}
+
+.hatch-stroke {
+	stroke-dasharray: 1 2;
+	stroke-dashoffset: 1.05;
+	animation: hatch-stroke linear infinite backwards;
+}
+
+@keyframes hatch-layer {
+	0% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes hatch-stroke {
+	0% {
+		stroke-dashoffset: 1.05;
+	}
+	50% {
+		stroke-dashoffset: 0;
+	}
+	50.1%,
+	100% {
+		stroke-dashoffset: 1.05;
+	}
+}

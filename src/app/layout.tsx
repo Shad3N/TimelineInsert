@@ -1,29 +1,58 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Suspense } from 'react';
+
+import { bodyFont, titleFont } from '@/app/fonts';
+import { AppHeader } from '@/components/app-header';
+import { AccountNavigation } from '@/components/auth/account-navigation';
+import { AncientGradientMap } from '@/components/ornaments/strokes/ancient-gradient-map';
+import { InkToaster } from '@/components/overlays/ink-toast';
 
 import './globals.css';
 
-const geistSans = Geist({
-	variable: '--font-geist-sans',
-	subsets: ['latin']
-});
-
-const geistMono = Geist_Mono({
-	variable: '--font-geist-mono',
-	subsets: ['latin']
-});
-
 export const metadata: Metadata = {
-	title: 'Create Next App'
+	title: 'TimelineInsert'
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
 		<html
 			lang="en"
-			className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+			className={`${titleFont.variable} ${bodyFont.variable} h-full antialiased`}
 		>
-			<body className="flex min-h-full flex-col">{children}</body>
+			<body className="flex min-h-full flex-col overflow-x-clip">
+				<AncientGradientMap />
+				<Suspense>
+					<AppHeader
+						account={
+							<Suspense>
+								<AccountNavigation />
+							</Suspense>
+						}
+					/>
+				</Suspense>
+				<InkToaster />
+				<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-16">
+					{children}
+				</main>
+				<footer className="text-ink-muted flex flex-col items-end p-4 text-xs">
+					<span>
+						Icons by{' '}
+						<a
+							className="underline"
+							href="https://github.com/webalys-hq/streamline-vectors"
+						>
+							Streamline
+						</a>
+						, licensed{' '}
+						<a
+							className="underline"
+							href="https://creativecommons.org/licenses/by/4.0/"
+						>
+							CC BY 4.0
+						</a>
+					</span>
+				</footer>
+			</body>
 		</html>
 	);
 }
