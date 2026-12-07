@@ -12,7 +12,7 @@ import { cards } from '@/database/schema/cards';
 import { images } from '@/database/schema/images';
 import type { Era } from '@/game/eras';
 import type { PuzzleDifficulty } from '@/game/types';
-import type { DatePrecision, UUID, WikidataId } from '@/types';
+import type { DatePrecision, UUID } from '@/types';
 
 export const puzzles = sqliteTable(
 	'puzzles',
@@ -26,7 +26,7 @@ export const puzzles = sqliteTable(
 			.default('draft'),
 		opensAt: integer('opens_at', { mode: 'timestamp_ms' }).notNull(),
 		closesAt: integer('closes_at', { mode: 'timestamp_ms' }).notNull(),
-		themeId: text('theme_id').$type<WikidataId>().notNull(),
+		themeId: text('theme_id').notNull(),
 		themeLabel: text('theme_label').notNull(),
 		era: text('era', {
 			enum: [
@@ -40,9 +40,6 @@ export const puzzles = sqliteTable(
 		})
 			.$type<Era | 'mixed'>()
 			.notNull(),
-		yearOnly: integer('year_only', { mode: 'boolean' })
-			.notNull()
-			.default(false),
 		difficulty: text('difficulty', {
 			enum: ['easy', 'medium', 'hard']
 		})

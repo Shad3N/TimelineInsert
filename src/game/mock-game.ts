@@ -9,6 +9,7 @@ import earlyModernPuzzle from './mock/early-modern.json';
 import medievalPuzzle from './mock/medieval.json';
 import modernPuzzle from './mock/modern.json';
 import {
+	dateComparisonModeForCards,
 	emptyScoreBreakdown,
 	findCorrectGapRange,
 	scorePlacement
@@ -30,7 +31,6 @@ type MockPuzzle = {
 	id: UUID;
 	theme: TopicTag;
 	era: Era | 'mixed';
-	yearOnly: boolean;
 	anchor: MockCard;
 	/** Cards in the order they are revealed. */
 	hand: MockCard[];
@@ -145,7 +145,9 @@ function readGame(puzzle: MockPuzzle, store = mockStore): GameState {
 			puzzleId: puzzle.id,
 			theme: puzzle.theme,
 			era: puzzle.era,
-			yearOnly: puzzle.yearOnly,
+			comparisonMode: dateComparisonModeForCards(
+				[puzzle.anchor, ...puzzle.hand].map(card => card.date)
+			),
 			difficulty: difficultyByPuzzleId[puzzle.id]!,
 			timeline: [toTimelineEntry(puzzle.anchor)],
 			handCount: puzzle.hand.length,
@@ -220,7 +222,6 @@ export async function revealCard(
  * The time bonus is measured over `elapsedMilliseconds` from the moment the card was dealt.
  */
 function judgePlacement(
-	puzzle: MockPuzzle,
 	game: GameState,
 	card: MockCard,
 	gapIndex: number,
@@ -230,7 +231,7 @@ function judgePlacement(
 	const { first, last } = findCorrectGapRange(
 		game.timeline,
 		card.date,
-		puzzle.yearOnly
+		game.comparisonMode
 	);
 	const isCorrect = gapIndex >= first && gapIndex <= last;
 	const mistakeCount = game.placements.filter(
@@ -296,7 +297,6 @@ export async function placeCard(
 	if (game.blockedGapIndices.includes(gapIndex)) return { type: 'refused' };
 	const now = Date.now();
 	const judged = judgePlacement(
-		puzzle,
 		game,
 		card,
 		gapIndex,
@@ -337,7 +337,7 @@ export function setMockGameProgress(
 		const { first, last } = findCorrectGapRange(
 			game.timeline,
 			card.date,
-			puzzle.yearOnly
+			game.comparisonMode
 		);
 		game = {
 			...game,
@@ -347,16 +347,9 @@ export function setMockGameProgress(
 		};
 		const wrongGapIndex = first > 0 ? 0 : game.timeline.length;
 		if (index % 3 === 2 && (wrongGapIndex < first || wrongGapIndex > last)) {
-			game = judgePlacement(
-				puzzle,
-				game,
-				card,
-				wrongGapIndex,
-				elapsed,
-				placedAt
-			).game;
+			game = judgePlacement(game, card, wrongGapIndex, elapsed, placedAt).game;
 		}
-		game = judgePlacement(puzzle, game, card, first, elapsed, placedAt).game;
+		game = judgePlacement(game, card, first, elapsed, placedAt).game;
 	});
 	mockStore.gameByPuzzleId.set(puzzleId, game);
 }

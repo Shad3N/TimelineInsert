@@ -131,3 +131,5 @@ pnpm dev
 ### Admin kariet (demo)
 
 Správa kariet beží na `/admin/cards` (zoznam s filtrami, úprava názvu, oblasti a obrázka, vyradenie a obnovenie). Stránky aj akcie vyžadujú rolu správcu (`requireAdmin`). Návrh je v [docs/admin-cards-design.md](docs/admin-cards-design.md).
+
+Správa puzzle beží na `/admin/puzzles`. Správca môže vytvoriť alebo pregenerovať budúcu dennú či týždennú výzvu z aktívnych kariet s obrázkami, alebo ju zostaviť a zoradiť ručne.

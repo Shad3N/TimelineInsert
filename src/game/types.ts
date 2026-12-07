@@ -1,7 +1,9 @@
-import type { TimelineCardImage, TimelineDate, TopicTag, UUID } from '@/types';
+import type { TimelineCardImage, TimelineDate, UUID } from '@/types';
 
 import type { AchievementId } from './achievements';
 import type { Era } from './eras';
+
+export type DateComparisonMode = 'year' | 'full-date';
 
 /** A card as the player sees it before placing it: no date, no description. */
 export type HandCard = { id: UUID; title: string; image: TimelineCardImage };
@@ -63,13 +65,15 @@ export type RevealResult =
 /** How hard a puzzle is judged to be. */
 export type PuzzleDifficulty = 'easy' | 'medium' | 'hard';
 
+export type PuzzleTheme = { id: string; label: string };
+
 export type GameState = {
 	puzzleId: UUID;
-	theme: TopicTag;
+	theme: PuzzleTheme;
 	/** The era every card of the puzzle belongs to, or 'mixed' when it spans several. */
 	era: Era | 'mixed';
-	/** Whether cards are compared by year alone instead of the full date. */
-	yearOnly: boolean;
+	/** Derived from the least precise date among the puzzle's cards. */
+	comparisonMode: DateComparisonMode;
 	difficulty: PuzzleDifficulty;
 	/** The anchor card first, then every placed card, in time order. */
 	timeline: TimelineEntry[];

@@ -18,6 +18,7 @@ import { calculateDailyStreak } from '@/user/streak';
 
 import { NoActivePuzzleError } from './errors';
 import {
+	dateComparisonModeForCards,
 	emptyScoreBreakdown,
 	findCorrectGapRange,
 	scorePlacement
@@ -287,7 +288,7 @@ function toGameState(
 		puzzleId: puzzle.id,
 		theme: { id: puzzle.themeId, label: puzzle.themeLabel },
 		era: puzzle.era,
-		yearOnly: puzzle.yearOnly,
+		comparisonMode: dateComparisonModeForCards(cards),
 		difficulty: puzzle.difficulty,
 		timeline: reconstructed.timeline,
 		handCount: remainingHandCount,
@@ -468,7 +469,7 @@ export async function placeCardInDatabase(
 		const { first, last } = findCorrectGapRange(
 			state.timeline,
 			toTimelineEntry(card).date,
-			puzzle.yearOnly
+			state.comparisonMode
 		);
 		const isCorrect = gapIndex >= first && gapIndex <= last;
 		const previousAttemptCount = events.filter(

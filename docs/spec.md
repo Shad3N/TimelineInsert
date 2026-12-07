@@ -84,7 +84,7 @@ Optional: built if implemented.
   - dates closer together;
   - themed on one topic or one series of events.
 - Anyone can play it, guests included, once per week.
-- It is built the same way as dailies: generated ahead by the scheduled job, admins can rebuild or hand-build future weeks, and it is snapshotted when it opens.
+- It is built the same way as dailies: generated ahead by the scheduled job, admins can rebuild or hand-build future weeks, and can create a missing puzzle for the current window.
 - Past weekly challenges go to the archive for signed-in players.
 
 ## Players and accounts
@@ -222,7 +222,7 @@ _Status: undecided._
 
 ### Puzzles
 
-- A daily scheduled job builds puzzles some days ahead, so admins can review and rebuild them.
+- A daily scheduled job builds puzzles some days ahead, so admins can review and rebuild them. If today's daily or the current weekly puzzle is missing, admins can create it during its open window.
 - By default each puzzle is generated with no input. The generator picks a theme node from the tag hierarchy, queries the catalogue under it, and saves its picks as cards, so the game runs on its own.
 - Each puzzle gets a difficulty label from a score combining its cards' sitelink tiers with how close their dates are. Closeness counts only where the order is certain, and it is measured relative to the puzzle's time scale: 10 years apart is close in one century, but not across 4,000 years.
 - When a puzzle's day starts, it snapshots its cards: text, date and credit, plus a reference to the image. Later card edits affect only future puzzles.

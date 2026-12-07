@@ -31,6 +31,12 @@ export async function AccountNavigation() {
 						Cards
 					</Link>
 					<Link
+						href="/admin/puzzles"
+						className="text-accent font-semibold underline underline-offset-2"
+					>
+						Puzzles
+					</Link>
+					<Link
 						href="/admin/roles"
 						className="text-accent font-semibold underline underline-offset-2"
 					>

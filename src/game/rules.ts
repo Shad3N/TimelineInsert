@@ -1,6 +1,23 @@
-import type { TimelineDate } from '@/types';
+import type { DatePrecision, TimelineDate } from '@/types';
 
-import type { ScoreBreakdown, ScoreLine, TimelineEntry } from './types';
+import type {
+	DateComparisonMode,
+	ScoreBreakdown,
+	ScoreLine,
+	TimelineEntry
+} from './types';
+
+export function needsYearComparison(precision: DatePrecision): boolean {
+	return precision !== 'month' && precision !== 'day';
+}
+
+export function dateComparisonModeForCards(
+	cards: readonly { precision: DatePrecision }[]
+): DateComparisonMode {
+	return cards.some(card => needsYearComparison(card.precision))
+		? 'year'
+		: 'full-date';
+}
 
 const pointsByAttempt = [3, 2, 1] as const;
 const mistakePoints = -1;
@@ -91,11 +108,12 @@ export function scorePlacement({
 function compareDates(
 	first: TimelineDate,
 	second: TimelineDate,
-	yearOnly: boolean
+	comparisonMode: DateComparisonMode
 ) {
-	const fields = yearOnly
-		? (['year'] as const)
-		: (['year', 'month', 'day'] as const);
+	const fields =
+		comparisonMode === 'year'
+			? (['year'] as const)
+			: (['year', 'month', 'day'] as const);
 	for (const field of fields) {
 		const difference = (first[field] ?? 0) - (second[field] ?? 0);
 		if (difference !== 0) return difference;
@@ -107,10 +125,10 @@ function compareDates(
 export function findCorrectGapRange(
 	timeline: Pick<TimelineEntry, 'date'>[],
 	date: TimelineDate,
-	yearOnly: boolean
+	comparisonMode: DateComparisonMode
 ) {
 	const compareToDate = (entry: Pick<TimelineEntry, 'date'>) =>
-		compareDates(entry.date, date, yearOnly);
+		compareDates(entry.date, date, comparisonMode);
 	return {
 		first: timeline.filter(entry => compareToDate(entry) < 0).length,
 		last: timeline.findLastIndex(entry => compareToDate(entry) <= 0) + 1

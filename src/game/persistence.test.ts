@@ -86,7 +86,6 @@ async function seedPuzzle() {
 		themeId: 'Q100',
 		themeLabel: 'History',
 		era: 'medieval',
-		yearOnly: true,
 		difficulty: 'easy'
 	});
 	await database.insert(puzzleCards).values([
@@ -143,6 +142,7 @@ describe('database-backed game', () => {
 			startedAt
 		);
 		expect(initial.initialState.handCount).toBe(1);
+		expect(initial.initialState.comparisonMode).toBe('year');
 		expect(initial.imageSourceById[imageId]).toBe(`/api/images/${imageId}`);
 
 		const preview = await previewNextCardFromDatabase(

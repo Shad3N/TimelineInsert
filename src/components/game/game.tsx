@@ -81,7 +81,7 @@ export function Game({
 		>
 			<GameSlips
 				theme={state.theme}
-				yearOnly={state.yearOnly}
+				comparisonMode={state.comparisonMode}
 				difficulty={state.difficulty}
 				placements={settledPlacements}
 				scoreBreakdown={settledScoreBreakdown}

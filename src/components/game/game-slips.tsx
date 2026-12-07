@@ -73,9 +73,9 @@ function DifficultyMarker({ difficulty }: Pick<GameState, 'difficulty'>) {
 /** The theme of the puzzle, how its dates are compared and its difficulty. */
 function PuzzleDetails({
 	theme,
-	yearOnly,
+	comparisonMode,
 	difficulty
-}: Pick<GameState, 'theme' | 'yearOnly' | 'difficulty'>) {
+}: Pick<GameState, 'theme' | 'comparisonMode' | 'difficulty'>) {
 	return (
 		<div>
 			<div className="flex items-center justify-between gap-[1em]">
@@ -88,7 +88,7 @@ function PuzzleDetails({
 			</h1>
 			<p className="text-ink-muted compact:mt-[0.2em] mt-[0.4em] flex items-center gap-[0.4em] text-[0.875em]">
 				<span className="icon-[streamline-freehand--calendar-date] size-[1.1em] shrink-0" />
-				Compared by {yearOnly ? 'year' : 'full date'}
+				Compared by {comparisonMode === 'year' ? 'year' : 'full date'}
 			</p>
 		</div>
 	);
@@ -357,7 +357,7 @@ function ScoreDetails({
 /** Two slips side by side, merged into one pinned slip on narrow screens. A stamp, when given, is pressed onto the score slip. */
 export function GameSlips({
 	theme,
-	yearOnly,
+	comparisonMode,
 	difficulty,
 	placements,
 	scoreBreakdown,
@@ -368,7 +368,7 @@ export function GameSlips({
 }: Pick<
 	GameState,
 	| 'theme'
-	| 'yearOnly'
+	| 'comparisonMode'
 	| 'difficulty'
 	| 'placements'
 	| 'scoreBreakdown'
@@ -386,7 +386,7 @@ export function GameSlips({
 				<Pin className="max-sm:hidden" />
 				<PuzzleDetails
 					theme={theme}
-					yearOnly={yearOnly}
+					comparisonMode={comparisonMode}
 					difficulty={difficulty}
 				/>
 			</div>

@@ -133,7 +133,6 @@ export async function createLocalDemoPuzzle(
 			themeId: anchor.wikidataItem,
 			themeLabel: 'Local development puzzle',
 			era: 'mixed',
-			yearOnly: true,
 			difficulty: 'medium'
 		});
 
