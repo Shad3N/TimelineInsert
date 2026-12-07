@@ -12,7 +12,9 @@ import {
 	puzzles
 } from '@/database/schema';
 import type { AppDatabase } from '@/database/test-database';
+import { achievementThresholds } from '@/game/achievements';
 import type { UUID } from '@/types';
+import { calculateDailyStreak } from '@/user/streak';
 
 import { NoActivePuzzleError } from './errors';
 import {
@@ -32,9 +34,6 @@ import type {
 
 type DatabaseExecutor = Pick<AppDatabase, 'select' | 'insert' | 'update'>;
 type PuzzleKind = Exclude<GameKind, 'archive'>;
-
-const millisecondsPerDay = 86_400_000;
-const quickGameMilliseconds = 60_000;
 
 function toTimelineDate(card: typeof puzzleCards.$inferSelect) {
 	return {
@@ -674,13 +673,6 @@ function buildPlayerComparison(
 	};
 }
 
-function dayOrdinal(date: Date) {
-	return Math.floor(
-		Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) /
-			millisecondsPerDay
-	);
-}
-
 async function getPlayerStreak(
 	database: DatabaseExecutor,
 	playerId: string,
@@ -697,25 +689,10 @@ async function getPlayerStreak(
 				eq(puzzles.kind, 'daily')
 			)
 		);
-	const days = [
-		...new Set(completedDays.map(({ opensAt }) => dayOrdinal(opensAt)))
-	].toSorted((first, second) => first - second);
-	let best = 0;
-	let run = 0;
-	for (let index = 0; index < days.length; index += 1) {
-		run = index > 0 && days[index] === days[index - 1]! + 1 ? run + 1 : 1;
-		best = Math.max(best, run);
-	}
-	const latestDay = days.at(-1);
-	let current = 0;
-	if (latestDay !== undefined && latestDay >= dayOrdinal(now) - 1) {
-		current = 1;
-		for (let index = days.length - 1; index > 0; index -= 1) {
-			if (days[index] !== days[index - 1]! + 1) break;
-			current += 1;
-		}
-	}
-	return { current, best };
+	return calculateDailyStreak(
+		completedDays.map(({ opensAt }) => opensAt),
+		now
+	);
 }
 
 export async function getEndScreenStatsFromDatabase(
@@ -806,7 +783,7 @@ export async function getEndScreenStatsFromDatabase(
 		...(firstTryCardIds.length === handCards.length
 			? (['flawless'] as const)
 			: []),
-		...(durationMilliseconds < quickGameMilliseconds
+		...(durationMilliseconds < achievementThresholds.swiftMilliseconds
 			? (['swift'] as const)
 			: [])
 	];

@@ -9,7 +9,7 @@ import {
 	achievements as achievementConfig,
 	rarities
 } from '@/game/achievements';
-import type { ProfileData } from '@/user/mock-page-data';
+import type { ProfileData } from '@/user/types';
 
 type ProfileContentProps =
 	| { loading: true }
@@ -41,7 +41,7 @@ export function ProfileContent(props: ProfileContentProps) {
 			}));
 	const achievements =
 		data?.achievements ??
-		(isLoading ? Array.from({ length: 3 }, () => null) : []);
+		(isLoading ? Array.from({ length: 5 }, () => null) : []);
 	const historyRows: ReactNode[][] = data
 		? data.recentGames.map(game => [
 				formatShortDate(game.date),

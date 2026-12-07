@@ -54,3 +54,9 @@ export const achievements = {
 } as const satisfies Record<string, Achievement>;
 
 export type AchievementId = keyof typeof achievements;
+
+export const achievementThresholds = {
+	weekInTimeDays: 7,
+	sharpEyeFirstTryCards: 10,
+	swiftMilliseconds: 60_000
+} as const;

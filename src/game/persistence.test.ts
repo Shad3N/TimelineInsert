@@ -13,6 +13,7 @@ import {
 } from '@/database/schema';
 import { createTestDatabase } from '@/database/test-database';
 import { getArchiveGamesFromDatabase } from '@/user/archive';
+import { getProfileDataFromDatabase } from '@/user/profile';
 
 import { NoActivePuzzleError } from './errors';
 import {
@@ -326,6 +327,30 @@ describe('database-backed game', () => {
 		await expect(
 			getArchiveGamesFromDatabase(database, player.id)
 		).resolves.toEqual([
+			{
+				date: '2026-12-07',
+				puzzle: 'Daily · History',
+				moves: 2,
+				mistakes: 1
+			}
+		]);
+
+		const profile = await getProfileDataFromDatabase(
+			database,
+			player.id,
+			finishTime
+		);
+		expect(profile.stats).toEqual({
+			played: 1,
+			dayStreak: 1,
+			bestStreak: 1,
+			firstTryRate: 0
+		});
+		expect(profile.achievements).toEqual([
+			{ id: 'first-steps', earnedOn: '7 Dec' },
+			{ id: 'swift', earnedOn: '7 Dec' }
+		]);
+		expect(profile.recentGames).toEqual([
 			{
 				date: '2026-12-07',
 				puzzle: 'Daily · History',
