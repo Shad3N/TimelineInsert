@@ -1,11 +1,6 @@
 import type { AchievementId } from '@/game/achievements';
 
-export type PlayedGame = {
-	date: string;
-	puzzle: string;
-	moves: number;
-	mistakes: number;
-};
+import type { PlayedGame } from './types';
 
 export type ProfileData = {
 	stats: {
@@ -69,9 +64,4 @@ function simulateNetwork() {
 export async function getMockProfileData(): Promise<ProfileData> {
 	await simulateNetwork();
 	return profileData;
-}
-
-export async function getMockArchiveGames(): Promise<PlayedGame[]> {
-	await simulateNetwork();
-	return playedGames;
 }

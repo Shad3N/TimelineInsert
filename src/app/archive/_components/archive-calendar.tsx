@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { FillButton } from '@/components/buttons/fill-button';
 import { InkTable } from '@/components/surfaces/ink-table';
 import { PaperCard } from '@/components/surfaces/paper-card';
-import type { PlayedGame } from '@/user/mock-page-data';
+import type { PlayedGame } from '@/user/types';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 

@@ -12,6 +12,7 @@ import {
 	user
 } from '@/database/schema';
 import { createTestDatabase } from '@/database/test-database';
+import { getArchiveGamesFromDatabase } from '@/user/archive';
 
 import { NoActivePuzzleError } from './errors';
 import {
@@ -321,5 +322,16 @@ describe('database-backed game', () => {
 		expect(comparedStats.players.cards[0]?.tryCounts).toEqual([1, 1, 0, 0, 0]);
 		expect(comparedStats.players.cards[0]?.firstTryPercent).toBe(50);
 		expect(comparedStats.players.beatenTimePercent).toBe(50);
+
+		await expect(
+			getArchiveGamesFromDatabase(database, player.id)
+		).resolves.toEqual([
+			{
+				date: '2026-12-07',
+				puzzle: 'Daily · History',
+				moves: 2,
+				mistakes: 1
+			}
+		]);
 	});
 });
