@@ -132,6 +132,42 @@ describe('database-backed game', () => {
 		).rejects.toBeInstanceOf(NoActivePuzzleError);
 	});
 
+	it('shows a weekly game in the archive on the day it was played', async () => {
+		const database = await seedPuzzle();
+		const weeklyPuzzleId = '00000000-0000-4000-8000-000000000007';
+		const startedAt = new Date('2026-12-08T10:00:00.000Z');
+		await database.insert(puzzles).values({
+			id: weeklyPuzzleId,
+			kind: 'weekly',
+			status: 'published',
+			opensAt: new Date('2026-12-06T00:00:00.000Z'),
+			closesAt: new Date('2026-12-13T00:00:00.000Z'),
+			themeId: 'Q100',
+			themeLabel: 'History',
+			era: 'medieval',
+			difficulty: 'easy'
+		});
+		await database.insert(playerGames).values({
+			id: '00000000-0000-4000-8000-000000000008',
+			playerId: player.id,
+			playerType: 'guest',
+			puzzleId: weeklyPuzzleId,
+			status: 'in_progress',
+			startedAt
+		});
+
+		await expect(
+			getArchiveGamesFromDatabase(database, player.id)
+		).resolves.toEqual([
+			{
+				date: '2026-12-08',
+				puzzle: 'Weekly · History',
+				moves: 0,
+				mistakes: 0
+			}
+		]);
+	});
+
 	it('persists reveals and judgments, resumes progress, and returns database stats', async () => {
 		const database = await seedPuzzle();
 		const startedAt = new Date('2026-12-07T10:00:00.000Z');
