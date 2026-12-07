@@ -5,7 +5,7 @@ export default defineConfig({
 	schema: './src/database/schema/index.ts',
 	out: './.drizzle',
 	dbCredentials: {
-		url: process.env['DATABASE_URL']!,
-		authToken: process.env['AUTH_TOKEN']
+		url: process.env['TURSO_DATABASE_URL']!,
+		authToken: process.env['TURSO_AUTH_TOKEN']
 	}
 });

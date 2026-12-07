@@ -9,8 +9,8 @@ function readRequiredVariable(name: string): string {
 }
 
 export const environment = {
-	databaseUrl: readRequiredVariable('DATABASE_URL'),
-	databaseAuthToken: process.env['AUTH_TOKEN'],
+	databaseUrl: readRequiredVariable('TURSO_DATABASE_URL'),
+	databaseAuthToken: process.env['TURSO_AUTH_TOKEN'],
 	ownerUserId: process.env['OWNER_USER_ID']?.trim(),
 	get betterAuthUrl() {
 		return readRequiredVariable('BETTER_AUTH_URL');

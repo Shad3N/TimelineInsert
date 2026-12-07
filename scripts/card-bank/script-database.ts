@@ -21,7 +21,7 @@ export function isLocalDatabaseUrl(url: string) {
 }
 
 /**
- * Opens the database named by `DATABASE_URL` (and `AUTH_TOKEN` for Turso) for scripts,
+ * Opens the database named by `TURSO_DATABASE_URL` (and `TURSO_AUTH_TOKEN` for Turso) for scripts,
  * reading `.env` when it exists. Unlike the app's client it does not need Next.js.
  */
 export function openScriptDatabase({
@@ -30,9 +30,9 @@ export function openScriptDatabase({
 	if (existsSync('.env')) {
 		process.loadEnvFile('.env');
 	}
-	const url = process.env['DATABASE_URL'];
+	const url = process.env['TURSO_DATABASE_URL'];
 	if (!url) {
-		throw new Error('Environment variable DATABASE_URL is not set');
+		throw new Error('Environment variable TURSO_DATABASE_URL is not set');
 	}
 	if (localOnly && !isLocalDatabaseUrl(url)) {
 		throw new Error(
@@ -40,6 +40,6 @@ export function openScriptDatabase({
 		);
 	}
 	return drizzle({
-		client: createClient({ url, authToken: process.env['AUTH_TOKEN'] })
+		client: createClient({ url, authToken: process.env['TURSO_AUTH_TOKEN'] })
 	});
 }

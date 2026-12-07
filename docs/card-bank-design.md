@@ -163,7 +163,7 @@ Images stay out of git: ~100 MB of binary files would bloat the repository, and 
    5. Never delete or retire cards. The database is the source of truth once a card is in it (see [admin-cards-design.md](admin-cards-design.md#source-of-truth)): the import only inserts new cards and refreshes the Wikidata fields (date, description, sitelinks) and the Wikipedia lead (`summary`, fetched through the TextExtracts API, 20 articles per request) of existing ones; a lead Wikipedia does not return keeps the stored one; title, area, image and retirement belong to the admin.
    6. Print a summary: inserted, updated, unchanged, skipped with reasons.
 
-The same import runs against a local SQLite file (`DATABASE_URL=file:local.db`) for development and against Turso for production.
+The same import runs against a local SQLite file (`TURSO_DATABASE_URL=file:local.db`) for development and against Turso for production.
 
 ## Left to the builder
 

@@ -83,15 +83,15 @@ node -p "require('node:crypto').randomBytes(32).toString('base64')"
 Pre bezpečný lokálny test nastav v `.env` nasledujúce hodnoty. Databáza bude v súbore vedľa priečinka repozitára a nepotrebuje bežiaci server Turso.
 
 ```dotenv
-DATABASE_URL=file:../timelineinsert-auth-local.db
-AUTH_TOKEN=
+TURSO_DATABASE_URL=file:../timelineinsert-auth-local.db
+TURSO_AUTH_TOKEN=
 BETTER_AUTH_URL=http://localhost:3000
 BETTER_AUTH_SECRET=
 OWNER_USER_ID=
 ```
 
-- `DATABASE_URL` je povinná adresa databázy. Túto lokálnu adresu použi aj pri migrácii, aby sa zmeny nedostali do zdieľanej databázy.
-- `AUTH_TOKEN` je potrebný pre Turso Cloud. Pri lokálnom súbore ho nechaj prázdny.
+- `TURSO_DATABASE_URL` je povinná adresa databázy. Túto lokálnu adresu použi aj pri migrácii, aby sa zmeny nedostali do zdieľanej databázy.
+- `TURSO_AUTH_TOKEN` je potrebný pre Turso Cloud. Pri lokálnom súbore ho nechaj prázdny.
 - `BETTER_AUTH_URL` je povinná základná adresa aplikácie. V prehliadači použi rovnaký protokol, hostiteľa a port.
 - `BETTER_AUTH_SECRET` je povinný tajný kľúč pre Better Auth. Vlož výstup z príkazu vyššie a súbor `.env` nepridávaj do Gitu.
 - `OWNER_USER_ID` je voliteľné ID registrovaného účtu vlastníka. Pri prvom spustení ho nechaj prázdne.
@@ -99,7 +99,7 @@ OWNER_USER_ID=
 Pred migráciou nastav lokálnu adresu aj v termináli, z ktorého spustíš Drizzle a Next.js:
 
 ```bash
-export DATABASE_URL=file:../timelineinsert-auth-local.db
+export TURSO_DATABASE_URL=file:../timelineinsert-auth-local.db
 pnpm run database:migrate
 pnpm dev
 ```
@@ -107,7 +107,7 @@ pnpm dev
 V PowerShelli:
 
 ```powershell
-$env:DATABASE_URL = 'file:../timelineinsert-auth-local.db'
+$env:TURSO_DATABASE_URL = 'file:../timelineinsert-auth-local.db'
 pnpm run database:migrate
 pnpm dev
 ```
