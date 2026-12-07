@@ -8,6 +8,7 @@ import type { UUID } from '@/types';
 import {
 	generatePuzzleOperation,
 	PuzzleValidationError,
+	publishPuzzleOperation,
 	savePuzzleOperation
 } from './operations';
 
@@ -59,7 +60,7 @@ beforeEach(async () => {
 });
 
 describe('generatePuzzleOperation', () => {
-	it('publishes the same ordered six-card puzzle for its opening date', async () => {
+	it('creates a draft with the same ordered six-card puzzle for its opening date', async () => {
 		await seedCards({ count: 8 });
 
 		const result = await generatePuzzleOperation(
@@ -79,7 +80,7 @@ describe('generatePuzzleOperation', () => {
 			.orderBy(puzzleCards.position);
 
 		expect(puzzle).toMatchObject({
-			status: 'published',
+			status: 'draft',
 			kind: 'daily',
 			themeLabel: 'History · Medieval',
 			themeId: 'area:history:era:medieval',
@@ -171,7 +172,7 @@ describe('generatePuzzleOperation', () => {
 
 		expect(puzzle).toMatchObject({
 			kind: 'weekly',
-			status: 'published',
+			status: 'draft',
 			difficulty: 'medium',
 			opensAt: new Date('2026-01-04T00:00:00.000Z'),
 			closesAt: new Date('2026-01-11T00:00:00.000Z')
@@ -179,7 +180,7 @@ describe('generatePuzzleOperation', () => {
 		expect(savedCards).toHaveLength(8);
 	});
 
-	it('generates missing puzzles for the currently open daily and weekly windows', async () => {
+	it('creates editable drafts for the currently open daily and weekly windows', async () => {
 		await seedCards({ count: 10 });
 
 		const daily = await generatePuzzleOperation(
@@ -195,11 +196,30 @@ describe('generatePuzzleOperation', () => {
 			now
 		);
 
-		expect(daily.puzzleId).toBeDefined();
-		expect(weekly.puzzleId).toBeDefined();
+		const regeneratedDaily = await generatePuzzleOperation(
+			database,
+			'daily',
+			'2026-01-01',
+			now
+		);
+		const regeneratedWeekly = await generatePuzzleOperation(
+			database,
+			'weekly',
+			'2025-12-28',
+			now
+		);
+
+		expect(regeneratedDaily.puzzleId).toBe(daily.puzzleId);
+		expect(regeneratedWeekly.puzzleId).toBe(weekly.puzzleId);
+		await database
+			.update(puzzles)
+			.set({ status: 'published' })
+			.where(eq(puzzles.id, weekly.puzzleId));
 		await expect(
 			generatePuzzleOperation(database, 'weekly', '2025-12-28', now)
-		).rejects.toThrow('The currently open puzzle cannot be regenerated.');
+		).rejects.toThrow(
+			'The currently open published puzzle cannot be regenerated.'
+		);
 	});
 
 	it('rejects expired dates and non-Sunday weekly openings', async () => {
@@ -232,7 +252,7 @@ describe('savePuzzleOperation', () => {
 				era: 'medieval',
 				cardIds: [uuid(100), uuid(101), uuid(102)]
 			},
-			now
+			{ now }
 		);
 		const [puzzle] = await database
 			.select()
@@ -246,7 +266,7 @@ describe('savePuzzleOperation', () => {
 
 		expect(result.created).toBe(true);
 		expect(puzzle).toMatchObject({
-			status: 'published',
+			status: 'draft',
 			themeLabel: 'History · Medieval',
 			themeId: 'area:history:era:medieval',
 			era: 'medieval',
@@ -270,7 +290,7 @@ describe('savePuzzleOperation', () => {
 				era: 'medieval',
 				cardIds: [uuid(100), uuid(101)]
 			},
-			now
+			{ now }
 		);
 		const updated = await savePuzzleOperation(
 			database,
@@ -282,7 +302,7 @@ describe('savePuzzleOperation', () => {
 				era: 'medieval',
 				cardIds: [uuid(101), uuid(102)]
 			},
-			now
+			{ now }
 		);
 		const [puzzle] = await database
 			.select()
@@ -295,9 +315,22 @@ describe('savePuzzleOperation', () => {
 			.orderBy(puzzleCards.position);
 
 		expect(updated).toEqual({ puzzleId: created.puzzleId, created: false });
+		expect(puzzle?.status).toBe('draft');
 		expect(puzzle?.themeLabel).toBe('History · Medieval');
 		expect(puzzle?.difficulty).toBe('medium');
 		expect(savedCards.map(card => card.cardId)).toEqual([uuid(101), uuid(102)]);
+		await savePuzzleOperation(
+			database,
+			{
+				puzzleId: created.puzzleId,
+				kind: 'daily',
+				date: '2026-01-02',
+				area: 'history',
+				era: 'medieval',
+				cardIds: [uuid(101), uuid(102)]
+			},
+			{ now, status: 'published' }
+		);
 		await expect(
 			savePuzzleOperation(
 				database,
@@ -309,12 +342,12 @@ describe('savePuzzleOperation', () => {
 					era: 'medieval',
 					cardIds: [uuid(100), uuid(101)]
 				},
-				new Date('2026-01-02T12:00:00.000Z')
+				{ now: new Date('2026-01-02T12:00:00.000Z') }
 			)
-		).rejects.toThrow('The currently open puzzle cannot be changed.');
+		).rejects.toThrow('The currently open published puzzle cannot be changed.');
 	});
 
-	it('allows creating a missing puzzle during the current daily window', async () => {
+	it('allows editing a current-window draft and publishing it', async () => {
 		await seedCards({ count: 3 });
 
 		const created = await savePuzzleOperation(
@@ -326,10 +359,39 @@ describe('savePuzzleOperation', () => {
 				era: 'medieval',
 				cardIds: [uuid(100), uuid(101), uuid(102)]
 			},
-			now
+			{ now }
 		);
 
 		expect(created.created).toBe(true);
+		await savePuzzleOperation(
+			database,
+			{
+				puzzleId: created.puzzleId,
+				kind: 'daily',
+				date: '2026-01-01',
+				area: 'history',
+				era: 'medieval',
+				cardIds: [uuid(100), uuid(102)]
+			},
+			{ now }
+		);
+		await savePuzzleOperation(
+			database,
+			{
+				puzzleId: created.puzzleId,
+				kind: 'daily',
+				date: '2026-01-01',
+				area: 'history',
+				era: 'medieval',
+				cardIds: [uuid(100), uuid(102)]
+			},
+			{ now, status: 'published' }
+		);
+		const [publishedPuzzle] = await database
+			.select()
+			.from(puzzles)
+			.where(eq(puzzles.id, created.puzzleId));
+		expect(publishedPuzzle?.status).toBe('published');
 		await expect(
 			savePuzzleOperation(
 				database,
@@ -341,9 +403,9 @@ describe('savePuzzleOperation', () => {
 					era: 'medieval',
 					cardIds: [uuid(100), uuid(101), uuid(102)]
 				},
-				now
+				{ now }
 			)
-		).rejects.toThrow('The currently open puzzle cannot be changed.');
+		).rejects.toThrow('The currently open published puzzle cannot be changed.');
 	});
 
 	it('refuses to add retired cards', async () => {
@@ -363,7 +425,7 @@ describe('savePuzzleOperation', () => {
 					era: 'medieval',
 					cardIds: [uuid(100), uuid(101)]
 				},
-				now
+				{ now }
 			)
 		).rejects.toThrow('Retired cards cannot be added to a puzzle.');
 	});
@@ -381,10 +443,81 @@ describe('savePuzzleOperation', () => {
 					era: 'ancient',
 					cardIds: [uuid(100), uuid(101)]
 				},
-				now
+				{ now }
 			)
 		).rejects.toThrow(
 			'Every selected card must match the chosen area and era.'
 		);
+	});
+});
+
+describe('publishPuzzleOperation', () => {
+	it('publishes a complete draft for the current window', async () => {
+		await seedCards({ count: 3 });
+		const draft = await savePuzzleOperation(
+			database,
+			{
+				kind: 'daily',
+				date: '2026-01-01',
+				area: 'history',
+				era: 'medieval',
+				cardIds: [uuid(100), uuid(101)]
+			},
+			{ now }
+		);
+
+		await publishPuzzleOperation(database, draft.puzzleId, now);
+
+		const [puzzle] = await database
+			.select()
+			.from(puzzles)
+			.where(eq(puzzles.id, draft.puzzleId));
+		expect(puzzle?.status).toBe('published');
+	});
+
+	it('does not publish drafts with no playable cards', async () => {
+		const draftId = uuid(900);
+		await database.insert(puzzles).values({
+			id: draftId,
+			kind: 'daily',
+			status: 'draft',
+			opensAt: new Date('2026-01-01T00:00:00.000Z'),
+			closesAt: new Date('2026-01-02T00:00:00.000Z'),
+			themeId: 'area:history:era:medieval',
+			themeLabel: 'History · Medieval',
+			era: 'medieval',
+			difficulty: 'medium'
+		});
+
+		await expect(
+			publishPuzzleOperation(database, draftId, now)
+		).rejects.toThrow('Add a starting card and at least one hand card');
+	});
+
+	it('publishes scheduled puzzles that have not yet been published', async () => {
+		await seedCards({ count: 2 });
+		const scheduled = await savePuzzleOperation(
+			database,
+			{
+				kind: 'daily',
+				date: '2026-01-02',
+				area: 'history',
+				era: 'medieval',
+				cardIds: [uuid(100), uuid(101)]
+			},
+			{ now }
+		);
+		await database
+			.update(puzzles)
+			.set({ status: 'scheduled' })
+			.where(eq(puzzles.id, scheduled.puzzleId));
+
+		await publishPuzzleOperation(database, scheduled.puzzleId, now);
+
+		const [puzzle] = await database
+			.select()
+			.from(puzzles)
+			.where(eq(puzzles.id, scheduled.puzzleId));
+		expect(puzzle?.status).toBe('published');
 	});
 });

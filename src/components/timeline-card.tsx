@@ -44,7 +44,7 @@ function wearAttributesOf(id: string) {
 	};
 }
 
-export function formatYear({ year }: TimelineDate) {
+export function formatYear({ year }: Pick<TimelineDate, 'year'>) {
 	const magnitude = Math.abs(year);
 	const text =
 		magnitude >= 1_000_000

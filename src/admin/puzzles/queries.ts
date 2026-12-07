@@ -17,7 +17,7 @@ import { eraOf, formatCardDate, type Era } from '@/card-bank/format';
 import { cardImageSize } from '@/const';
 import { cards, images, puzzleCards, puzzles } from '@/database/schema';
 import type { AppDatabase } from '@/database/test-database';
-import type { TimelineCardImage, UUID } from '@/types';
+import type { TimelineCardImage, TimelineDate, UUID } from '@/types';
 
 import {
 	puzzleScheduleWindows,
@@ -37,6 +37,7 @@ export type PuzzleScheduleEntry = PuzzleWindow & {
 export type PuzzleEditorCard = {
 	id: UUID;
 	title: string;
+	date: TimelineDate;
 	area: Area;
 	era: Era;
 	dateLabel: string;
@@ -150,6 +151,13 @@ async function loadPuzzleEditorCards(
 	return rows.map(row => ({
 		id: row.id,
 		title: row.title,
+		date: {
+			year: row.year,
+			precision: row.precision,
+			approximate: row.approximate,
+			...(row.month === null ? {} : { month: row.month }),
+			...(row.day === null ? {} : { day: row.day })
+		},
 		area: row.area,
 		era: eraOf(row.year),
 		image: {

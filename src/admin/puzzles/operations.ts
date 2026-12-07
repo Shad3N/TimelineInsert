@@ -179,6 +179,7 @@ async function persistPuzzle(
 	window: ReturnType<typeof puzzleWindowForDate>,
 	metadata: {
 		id: UUID;
+		status: 'draft' | 'published';
 		themeId: string;
 		themeLabel: string;
 		era: (typeof puzzles.$inferInsert)['era'];
@@ -195,7 +196,7 @@ async function persistPuzzle(
 		)
 		.limit(1);
 	const values = {
-		status: 'published' as const,
+		status: metadata.status,
 		closesAt: window.closesAt,
 		themeId: metadata.themeId,
 		themeLabel: metadata.themeLabel,
@@ -210,7 +211,7 @@ async function persistPuzzle(
 		await database.insert(puzzles).values({
 			id: savedId,
 			kind: window.kind,
-			status: 'published',
+			status: metadata.status,
 			opensAt: window.opensAt,
 			closesAt: window.closesAt,
 			themeId: metadata.themeId,
@@ -298,21 +299,22 @@ export async function generatePuzzleOperation(
 		const puzzleId = randomUUID() as UUID;
 
 		const existing = await transaction
-			.select({ id: puzzles.id })
+			.select({ id: puzzles.id, status: puzzles.status })
 			.from(puzzles)
 			.where(and(eq(puzzles.kind, kind), eq(puzzles.opensAt, window.opensAt)))
 			.limit(1);
-		const existingId = existing[0]?.id;
-		if (existingId) {
-			if (isCurrentlyOpen(window, now)) {
+		const existingPuzzle = existing[0];
+		const existingId = existingPuzzle?.id;
+		if (existingPuzzle) {
+			if (isCurrentlyOpen(window, now) && existingPuzzle.status !== 'draft') {
 				throw new PuzzleValidationError(
-					'The currently open puzzle cannot be regenerated.'
+					'The currently open published puzzle cannot be regenerated.'
 				);
 			}
 			const [game] = await transaction
 				.select({ id: playerGames.id })
 				.from(playerGames)
-				.where(eq(playerGames.puzzleId, existingId))
+				.where(eq(playerGames.puzzleId, existingPuzzle.id))
 				.limit(1);
 			if (game) {
 				throw new PuzzleValidationError(
@@ -326,6 +328,7 @@ export async function generatePuzzleOperation(
 			window,
 			{
 				id: existingId ?? puzzleId,
+				status: 'draft',
 				themeId,
 				themeLabel,
 				era,
@@ -351,7 +354,10 @@ function parsePuzzleInput(input: unknown): PuzzleInput {
 export async function savePuzzleOperation(
 	database: AppDatabase,
 	input: unknown,
-	now = new Date()
+	{
+		now = new Date(),
+		status = 'draft'
+	}: { now?: Date; status?: 'draft' | 'published' } = {}
 ): Promise<{ puzzleId: UUID; created: boolean }> {
 	const data = parsePuzzleInput(input);
 	let window: ReturnType<typeof puzzleWindowForDate>;
@@ -362,11 +368,6 @@ export async function savePuzzleOperation(
 		throw error;
 	}
 	assertCreationWindow(window, now);
-	if (data.puzzleId && isCurrentlyOpen(window, now)) {
-		throw new PuzzleValidationError(
-			'The currently open puzzle cannot be changed.'
-		);
-	}
 
 	return await database.transaction(async transaction => {
 		let puzzleId = data.puzzleId as UUID | undefined;
@@ -384,6 +385,11 @@ export async function savePuzzleOperation(
 			) {
 				throw new PuzzleValidationError(
 					'The selected puzzle no longer exists.'
+				);
+			}
+			if (isCurrentlyOpen(window, now) && existingPuzzle.status !== 'draft') {
+				throw new PuzzleValidationError(
+					'The currently open published puzzle cannot be changed.'
 				);
 			}
 			const savedCards = await transaction
@@ -481,6 +487,7 @@ export async function savePuzzleOperation(
 			window,
 			{
 				id: puzzleId,
+				status,
 				themeId: `area:${data.area}:era:${data.era}`,
 				themeLabel,
 				era: data.era,
@@ -490,5 +497,64 @@ export async function savePuzzleOperation(
 			now
 		);
 		return { puzzleId: savedId, created: !data.puzzleId };
+	});
+}
+
+export async function publishPuzzleOperation(
+	database: AppDatabase,
+	puzzleId: UUID,
+	now = new Date()
+): Promise<void> {
+	await database.transaction(async transaction => {
+		const [puzzle] = await transaction
+			.select({ status: puzzles.status, closesAt: puzzles.closesAt })
+			.from(puzzles)
+			.where(eq(puzzles.id, puzzleId))
+			.limit(1);
+		if (!puzzle) {
+			throw new PuzzleValidationError('The selected puzzle no longer exists.');
+		}
+		if (puzzle.status === 'published') {
+			throw new PuzzleValidationError('This puzzle is already published.');
+		}
+		if (puzzle.closesAt <= now) {
+			throw new PuzzleValidationError(
+				'This puzzle window has closed and cannot be published.'
+			);
+		}
+
+		const savedCards = await transaction
+			.select({ role: puzzleCards.role })
+			.from(puzzleCards)
+			.where(eq(puzzleCards.puzzleId, puzzleId));
+		if (
+			!savedCards.some(card => card.role === 'anchor') ||
+			!savedCards.some(card => card.role === 'hand')
+		) {
+			throw new PuzzleValidationError(
+				'Add a starting card and at least one hand card before publishing.'
+			);
+		}
+
+		const [game] = await transaction
+			.select({ id: playerGames.id })
+			.from(playerGames)
+			.where(eq(playerGames.puzzleId, puzzleId))
+			.limit(1);
+		if (game) {
+			throw new PuzzleValidationError(
+				'This puzzle already has player games and cannot be published.'
+			);
+		}
+
+		await transaction
+			.update(puzzles)
+			.set({ status: 'published', updatedAt: now })
+			.where(
+				and(
+					eq(puzzles.id, puzzleId),
+					inArray(puzzles.status, ['draft', 'scheduled'])
+				)
+			);
 	});
 }

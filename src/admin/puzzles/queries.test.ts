@@ -73,6 +73,11 @@ describe('getPuzzleEditorData', () => {
 
 		expect(data?.candidates[0]).toMatchObject({
 			title: 'Ancient event',
+			date: {
+				year: 100,
+				precision: 'year',
+				approximate: false
+			},
 			image: {
 				id: imageId,
 				author: 'Author',

@@ -71,7 +71,11 @@ async function PuzzleEditorPageContent(props: PuzzleEditorPageProps) {
 	const editor = await getPuzzleEditorData(database, id);
 	if (!editor?.puzzle) notFound();
 
-	const editable = editor.puzzle.opensAt > new Date();
+	const now = new Date();
+	const editable =
+		editor.puzzle.status === 'draft'
+			? editor.puzzle.closesAt > now
+			: editor.puzzle.opensAt > now;
 	return (
 		<PuzzleEditorView
 			kind={editor.puzzle.kind}
@@ -129,38 +133,46 @@ function PuzzleEditorView({
 					Back to schedule
 				</Link>
 			</header>
-			<PaperCard>
-				{editable ? (
-					<PuzzleEditorForm
-						key={editorKey}
-						{...(puzzle
-							? { puzzleId: puzzle.id, themeId: puzzle.themeId }
-							: {})}
-						kind={kind}
-						date={date}
-						selectedCards={editor.selectedCards}
-						candidates={editor.candidates}
-					/>
-				) : (
-					<div className="flex flex-col gap-4">
-						<div>
-							<h2 className="font-display text-2xl">{puzzle?.themeLabel}</h2>
-							<p className="text-ink-muted">
-								{puzzle?.era} · {puzzle?.difficulty} ·{' '}
-								{comparisonMode === 'year' ? 'year only' : 'full dates'}
+			<div
+				className={
+					editable
+						? 'lg:relative lg:left-1/2 lg:w-[min(72rem,calc(100vw_-_3rem))] lg:-translate-x-1/2'
+						: undefined
+				}
+			>
+				<PaperCard>
+					{editable ? (
+						<PuzzleEditorForm
+							key={editorKey}
+							{...(puzzle
+								? { puzzleId: puzzle.id, themeId: puzzle.themeId }
+								: {})}
+							kind={kind}
+							date={date}
+							selectedCards={editor.selectedCards}
+							candidates={editor.candidates}
+						/>
+					) : (
+						<div className="flex flex-col gap-4">
+							<div>
+								<h2 className="font-display text-2xl">{puzzle?.themeLabel}</h2>
+								<p className="text-ink-muted">
+									{puzzle?.era} · {puzzle?.difficulty} ·{' '}
+									{comparisonMode === 'year' ? 'year only' : 'full dates'}
+								</p>
+							</div>
+							<ol className="list-inside list-decimal">
+								{editor.selectedCards.map(card => (
+									<li key={card.id}>{card.title}</li>
+								))}
+							</ol>
+							<p className="text-ink-muted text-sm">
+								This puzzle is frozen because its opening date has arrived.
 							</p>
 						</div>
-						<ol className="list-inside list-decimal">
-							{editor.selectedCards.map(card => (
-								<li key={card.id}>{card.title}</li>
-							))}
-						</ol>
-						<p className="text-ink-muted text-sm">
-							This puzzle is frozen because its opening date has arrived.
-						</p>
-					</div>
-				)}
-			</PaperCard>
+					)}
+				</PaperCard>
+			</div>
 		</div>
 	);
 }

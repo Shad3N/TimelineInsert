@@ -21,7 +21,7 @@ import { eras } from '@/card-bank/format';
 import { getCardImageUrl } from '@/card-bank/image-url';
 import { FillButton } from '@/components/buttons/fill-button';
 import { InkInput } from '@/components/form/ink-input';
-import { TimelineCard } from '@/components/timeline-card';
+import { formatYear, TimelineCard } from '@/components/timeline-card';
 import type { DatePrecision, UUID } from '@/types';
 
 import { PuzzleGenerateForm } from './puzzle-generate-form';
@@ -293,7 +293,7 @@ export function PuzzleEditorForm({
 							<TimelineCard
 								card={dragPreviewCard}
 								era={dragPreviewCard.era}
-								variant="hand"
+								variant="placed"
 								imageSource={getCardImageUrl(dragPreviewCard.image.id)}
 							/>
 						) : (
@@ -437,6 +437,12 @@ export function PuzzleEditorForm({
 														: `Card ${visibleIndex}`}
 												</span>
 												{title}
+												{card && (
+													<span className="text-ink-muted text-sm">
+														{' '}
+														· {formatYear(card.date)}
+													</span>
+												)}
 												{card?.retired && (
 													<span className="text-accent ml-2 text-xs">
 														retired
@@ -503,12 +509,25 @@ export function PuzzleEditorForm({
 					<div className="flex flex-wrap items-center gap-4">
 						<FillButton
 							type="submit"
+							name="intent"
+							value="draft"
+							variant="plain"
+							disabled={
+								isPending || !area || !era || selectedOutsideScope.length > 0
+							}
+						>
+							{isPending ? 'Working…' : 'Save draft'}
+						</FillButton>
+						<FillButton
+							type="submit"
+							name="intent"
+							value="publish"
 							variant="accented"
 							disabled={
 								isPending || !area || !era || selectedOutsideScope.length > 0
 							}
 						>
-							{isPending ? 'Saving…' : 'Save'}
+							{isPending ? 'Working…' : 'Publish'}
 						</FillButton>
 					</div>
 				</form>

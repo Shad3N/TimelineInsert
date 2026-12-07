@@ -6,11 +6,13 @@ import { z } from 'zod';
 
 import { requireAdmin } from '@/auth/authorization';
 import { database } from '@/database/client';
+import type { UUID } from '@/types';
 
 import { puzzleKinds } from './dates';
 import {
 	generatePuzzleOperation,
 	PuzzleValidationError,
+	publishPuzzleOperation,
 	savePuzzleOperation
 } from './operations';
 
@@ -68,6 +70,12 @@ export async function savePuzzleAction(
 	formData: FormData
 ): Promise<PuzzleActionState> {
 	await requireAdmin();
+	const intent = z
+		.enum(['draft', 'publish'])
+		.safeParse(formString(formData, 'intent') || 'draft');
+	if (!intent.success) {
+		return { error: 'Choose whether to save the draft or publish it.' };
+	}
 	const puzzleId = formString(formData, 'puzzleId');
 	const input = {
 		...(puzzleId ? { puzzleId } : {}),
@@ -82,7 +90,9 @@ export async function savePuzzleAction(
 
 	let result: Awaited<ReturnType<typeof savePuzzleOperation>>;
 	try {
-		result = await savePuzzleOperation(database, input);
+		result = await savePuzzleOperation(database, input, {
+			status: intent.data === 'publish' ? 'published' : 'draft'
+		});
 	} catch (error) {
 		if (error instanceof PuzzleValidationError) {
 			return { error: error.message };
@@ -92,5 +102,28 @@ export async function savePuzzleAction(
 
 	revalidatePath('/admin/puzzles');
 	revalidatePath(`/admin/puzzles/${result.puzzleId}`);
+	redirect('/admin/puzzles');
+}
+
+export async function publishPuzzleAction(
+	_previousState: PuzzleActionState,
+	formData: FormData
+): Promise<PuzzleActionState> {
+	await requireAdmin();
+	const parsedId = z.uuid().safeParse(formString(formData, 'puzzleId'));
+	if (!parsedId.success) return { error: 'Choose a valid puzzle.' };
+
+	const puzzleId = parsedId.data as UUID;
+	try {
+		await publishPuzzleOperation(database, puzzleId);
+	} catch (error) {
+		if (error instanceof PuzzleValidationError) {
+			return { error: error.message };
+		}
+		throw error;
+	}
+
+	revalidatePath('/admin/puzzles');
+	revalidatePath(`/admin/puzzles/${puzzleId}`);
 	redirect('/admin/puzzles');
 }

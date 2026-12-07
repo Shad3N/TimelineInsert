@@ -12,6 +12,7 @@ import { PaperCard } from '@/components/surfaces/paper-card';
 import { database } from '@/database/client';
 
 import { PuzzleGenerateForm } from './puzzle-generate-form';
+import { PuzzlePublishForm } from './puzzle-publish-form';
 
 export const metadata: Metadata = { title: 'Puzzle admin' };
 
@@ -49,7 +50,9 @@ function ScheduleSection({
 					columns={['Opens (UTC)', 'Puzzle', 'Cards', 'Actions']}
 					rows={entries.map(entry => {
 						const editable = entry.id
-							? entry.opensAt > now
+							? entry.status !== 'published'
+								? entry.closesAt > now
+								: entry.opensAt > now
 							: entry.closesAt > now;
 						const puzzleName = entry.themeLabel ?? 'No puzzle';
 						const date = formatUtcDate(entry.opensAt, {
@@ -58,28 +61,52 @@ function ScheduleSection({
 							month: 'short',
 							day: 'numeric'
 						});
-						const status = entry.status
-							? `${entry.status}${entry.era ? ` · ${entry.era}` : ''}`
-							: 'Not created';
+						const status =
+							entry.status === 'draft'
+								? 'Draft'
+								: entry.status === 'published'
+									? 'Published'
+									: entry.status === 'scheduled'
+										? 'Scheduled'
+										: null;
 
 						return [
 							<span key="date" className="whitespace-nowrap">
 								{date}
 							</span>,
-							<span key="puzzle" className="flex flex-col">
+							<span key="puzzle" className="flex flex-col gap-1">
 								<span>{puzzleName}</span>
-								<span className="text-ink-muted text-sm">{status}</span>
+								<span className="flex flex-wrap items-center gap-2">
+									{status ? (
+										<span
+											className={`font-display w-fit border px-2 py-0.5 text-xs tracking-wide uppercase ${entry.status === 'published' ? 'border-ink bg-ink text-parchment' : 'border-accent bg-accent/10 text-accent'}`}
+										>
+											{status}
+										</span>
+									) : (
+										<span className="text-ink-muted text-sm">Not created</span>
+									)}
+									{entry.era && (
+										<span className="text-ink-muted text-sm">{entry.era}</span>
+									)}
+								</span>
 							</span>,
 							entry.id ? entry.cardCount : '—',
-							<span key="actions" className="flex flex-wrap items-center gap-3">
+							<div key="actions" className="flex flex-wrap items-center gap-3">
 								{entry.id ? (
 									editable ? (
-										<Link
-											href={`/admin/puzzles/${entry.id}`}
-											className="text-accent underline underline-offset-2"
-										>
-											Edit
-										</Link>
+										<>
+											<Link
+												href={`/admin/puzzles/${entry.id}`}
+												className="text-accent underline underline-offset-2"
+											>
+												Edit
+											</Link>
+											{entry.status !== null &&
+												entry.status !== 'published' && (
+													<PuzzlePublishForm puzzleId={entry.id} />
+												)}
+										</>
 									) : (
 										<span className="text-ink-muted">Frozen</span>
 									)
@@ -101,7 +128,7 @@ function ScheduleSection({
 								) : (
 									<span className="text-ink-muted">Closed date</span>
 								)}
-							</span>
+							</div>
 						];
 					})}
 				/>
@@ -146,8 +173,9 @@ export default function PuzzlesPage() {
 			<header className="flex flex-col gap-2">
 				<h1 className="font-display text-4xl">Puzzle schedule</h1>
 				<p className="text-ink-muted">
-					Generate or hand-build future puzzles. Published puzzles open at
-					midnight UTC; a puzzle becomes read-only when its date opens.
+					Generate or hand-build puzzles as drafts, then publish when ready.
+					Published puzzles open at midnight UTC and become read-only when their
+					date opens.
 				</p>
 			</header>
 			<Suspense fallback={<PuzzleScheduleSkeleton />}>

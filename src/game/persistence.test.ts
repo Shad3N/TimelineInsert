@@ -124,8 +124,12 @@ async function seedPuzzle() {
 }
 
 describe('database-backed game', () => {
-	it('reports a missing active puzzle with a typed error', async () => {
-		const database = await createTestDatabase();
+	it('does not expose a draft puzzle to players', async () => {
+		const database = await seedPuzzle();
+		await database
+			.update(puzzles)
+			.set({ status: 'draft' })
+			.where(eq(puzzles.id, puzzleId));
 
 		await expect(
 			loadGameFromDatabase(database, 'daily', player, new Date())
