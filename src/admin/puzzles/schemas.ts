@@ -6,7 +6,7 @@ import { eras } from '@/card-bank/format';
 
 export const puzzleInputSchema = z
 	.object({
-		puzzleId: z.uuid().optional(),
+		puzzleId: z.uuid(),
 		kind: z.enum(puzzleKinds),
 		date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 		area: z.enum(areas),

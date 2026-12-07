@@ -20,6 +20,7 @@ import type { AppDatabase } from '@/database/test-database';
 import type { TimelineCardImage, TimelineDate, UUID } from '@/types';
 
 import {
+	type PuzzleStatus,
 	puzzleScheduleWindows,
 	type AdminPuzzleKind,
 	type PuzzleWindow
@@ -27,7 +28,7 @@ import {
 
 export type PuzzleScheduleEntry = PuzzleWindow & {
 	id: UUID | null;
-	status: 'draft' | 'scheduled' | 'published' | null;
+	status: PuzzleStatus | null;
 	themeLabel: string | null;
 	era: string | null;
 	difficulty: 'easy' | 'medium' | 'hard' | null;
@@ -148,35 +149,32 @@ async function loadPuzzleEditorCards(
 			asc(cards.day),
 			asc(cards.title)
 		);
-	return rows.map(row => ({
-		id: row.id,
-		title: row.title,
-		date: {
+	return rows.map(row => {
+		const date: TimelineDate = {
 			year: row.year,
 			precision: row.precision,
 			approximate: row.approximate,
 			...(row.month === null ? {} : { month: row.month }),
 			...(row.day === null ? {} : { day: row.day })
-		},
-		area: row.area,
-		era: eraOf(row.year),
-		image: {
-			id: row.imageId as UUID,
-			author: row.imageAuthor,
-			license: row.imageLicense,
-			sourceUrl: row.imageSourceUrl,
-			width: cardImageSize.width,
-			height: cardImageSize.height
-		},
-		dateLabel: formatCardDate({
-			year: row.year,
-			...(row.month === null ? {} : { month: row.month }),
-			...(row.day === null ? {} : { day: row.day }),
-			precision: row.precision,
-			approximate: row.approximate
-		}),
-		retired: row.retiredAt !== null
-	}));
+		};
+		return {
+			id: row.id,
+			title: row.title,
+			date,
+			area: row.area,
+			era: eraOf(row.year),
+			image: {
+				id: row.imageId as UUID,
+				author: row.imageAuthor,
+				license: row.imageLicense,
+				sourceUrl: row.imageSourceUrl,
+				width: cardImageSize.width,
+				height: cardImageSize.height
+			},
+			dateLabel: formatCardDate(date),
+			retired: row.retiredAt !== null
+		};
+	});
 }
 
 export async function getPuzzleEditorData(

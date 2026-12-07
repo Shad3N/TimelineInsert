@@ -3,6 +3,7 @@ import { io } from 'next/cache';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { canEditPuzzle } from '@/admin/puzzles/dates';
 import {
 	listPuzzleSchedule,
 	type PuzzleScheduleEntry
@@ -11,6 +12,7 @@ import { InkTable } from '@/components/surfaces/ink-table';
 import { PaperCard } from '@/components/surfaces/paper-card';
 import { database } from '@/database/client';
 
+import { PuzzleCreateDraftForm } from './puzzle-create-draft-form';
 import { PuzzleGenerateForm } from './puzzle-generate-form';
 import { PuzzlePublishForm } from './puzzle-publish-form';
 
@@ -49,11 +51,7 @@ function ScheduleSection({
 				<InkTable
 					columns={['Opens (UTC)', 'Puzzle', 'Cards', 'Actions']}
 					rows={entries.map(entry => {
-						const editable = entry.id
-							? entry.status !== 'published'
-								? entry.closesAt > now
-								: entry.opensAt > now
-							: entry.closesAt > now;
+						const editable = canEditPuzzle(entry, now);
 						const puzzleName = entry.themeLabel ?? 'No puzzle';
 						const date = formatUtcDate(entry.opensAt, {
 							weekday: 'short',
@@ -94,22 +92,24 @@ function ScheduleSection({
 							entry.id ? entry.cardCount : '—',
 							<div key="actions" className="flex flex-wrap items-center gap-3">
 								{entry.id ? (
-									editable ? (
-										<>
+									<>
+										{editable ? (
 											<Link
 												href={`/admin/puzzles/${entry.id}`}
 												className="text-accent underline underline-offset-2"
 											>
 												Edit
 											</Link>
-											{entry.status !== null &&
-												entry.status !== 'published' && (
-													<PuzzlePublishForm puzzleId={entry.id} />
-												)}
-										</>
-									) : (
-										<span className="text-ink-muted">Frozen</span>
-									)
+										) : (
+											<span className="text-ink-muted">Frozen</span>
+										)}
+										{entry.status !== null &&
+											entry.status !== 'published' &&
+											entry.closesAt > now &&
+											entry.cardCount >= 2 && (
+												<PuzzlePublishForm puzzleId={entry.id} />
+											)}
+									</>
 								) : editable ? (
 									<>
 										<PuzzleGenerateForm
@@ -118,12 +118,10 @@ function ScheduleSection({
 											label="Generate"
 											openGeneratedPuzzle
 										/>
-										<Link
-											href={`/admin/puzzles/new?kind=${entry.kind}&date=${entry.date}`}
-											className="text-accent underline underline-offset-2"
-										>
-											Build manually
-										</Link>
+										<PuzzleCreateDraftForm
+											kind={entry.kind}
+											date={entry.date}
+										/>
 									</>
 								) : (
 									<span className="text-ink-muted">Closed date</span>

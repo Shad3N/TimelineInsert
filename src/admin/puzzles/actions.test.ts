@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({ database: null as unknown }));
 const requireAdminMock = vi.hoisted(() => vi.fn());
 const PuzzleValidationErrorMock = vi.hoisted(() => class extends Error {});
 const operationMocks = vi.hoisted(() => ({
+	createEmptyPuzzleDraftOperation: vi.fn(),
 	generatePuzzleOperation: vi.fn(),
 	publishPuzzleOperation: vi.fn(),
 	redirect: vi.fn(),
@@ -22,14 +23,20 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect: operationMocks.redirect }));
 vi.mock('@/auth/authorization', () => ({ requireAdmin: requireAdminMock }));
 vi.mock('./operations', () => ({
+	createEmptyPuzzleDraftOperation:
+		operationMocks.createEmptyPuzzleDraftOperation,
 	generatePuzzleOperation: operationMocks.generatePuzzleOperation,
 	PuzzleValidationError: PuzzleValidationErrorMock,
 	publishPuzzleOperation: operationMocks.publishPuzzleOperation,
 	savePuzzleOperation: operationMocks.savePuzzleOperation
 }));
 
-const { generatePuzzleAction, publishPuzzleAction, savePuzzleAction } =
-	await import('@/admin/puzzles/actions');
+const {
+	createEmptyPuzzleDraftAction,
+	generatePuzzleAction,
+	publishPuzzleAction,
+	savePuzzleAction
+} = await import('@/admin/puzzles/actions');
 
 let database: AppDatabase;
 
@@ -48,6 +55,9 @@ describe('puzzle actions without an admin', () => {
 		const generateData = new FormData();
 		generateData.set('kind', 'daily');
 		generateData.set('date', '2026-01-02');
+		const createDraftData = new FormData();
+		createDraftData.set('kind', 'daily');
+		createDraftData.set('date', '2026-01-02');
 		const saveData = new FormData();
 		saveData.set('kind', 'daily');
 		saveData.set('date', '2026-01-02');
@@ -59,6 +69,9 @@ describe('puzzle actions without an admin', () => {
 		await expect(generatePuzzleAction({}, generateData)).rejects.toThrow(
 			'Access denied.'
 		);
+		await expect(
+			createEmptyPuzzleDraftAction({}, createDraftData)
+		).rejects.toThrow('Access denied.');
 		await expect(savePuzzleAction({}, saveData)).rejects.toThrow(
 			'Access denied.'
 		);
@@ -66,6 +79,30 @@ describe('puzzle actions without an admin', () => {
 			'Access denied.'
 		);
 		expect(await database.select().from(puzzles)).toEqual([]);
+	});
+});
+
+describe('createEmptyPuzzleDraftAction', () => {
+	it('redirects to the newly created empty draft', async () => {
+		const puzzleId = '00000000-0000-4000-8000-000000000001';
+		operationMocks.createEmptyPuzzleDraftOperation.mockResolvedValue({
+			puzzleId
+		});
+		operationMocks.redirect.mockImplementation((destination: string) => {
+			throw new Error(`Redirected to ${destination}`);
+		});
+		const formData = new FormData();
+		formData.set('kind', 'daily');
+		formData.set('date', '2026-01-02');
+
+		await expect(createEmptyPuzzleDraftAction({}, formData)).rejects.toThrow(
+			`Redirected to /admin/puzzles/${puzzleId}`
+		);
+		expect(operationMocks.createEmptyPuzzleDraftOperation).toHaveBeenCalledWith(
+			database,
+			'daily',
+			'2026-01-02'
+		);
 	});
 });
 
@@ -94,14 +131,14 @@ describe('savePuzzleAction', () => {
 	it('saves the submitted puzzle as published when Publish is selected', async () => {
 		const puzzleId = '00000000-0000-4000-8000-000000000001';
 		operationMocks.savePuzzleOperation.mockResolvedValue({
-			puzzleId,
-			created: true
+			puzzleId
 		});
 		operationMocks.redirect.mockImplementation((destination: string) => {
 			throw new Error(`Redirected to ${destination}`);
 		});
 		const formData = new FormData();
 		formData.set('intent', 'publish');
+		formData.set('puzzleId', puzzleId);
 		formData.set('kind', 'daily');
 		formData.set('date', '2026-01-02');
 		formData.set('area', 'history');

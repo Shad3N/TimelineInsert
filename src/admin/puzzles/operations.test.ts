@@ -6,6 +6,7 @@ import { type AppDatabase, createTestDatabase } from '@/database/test-database';
 import type { UUID } from '@/types';
 
 import {
+	createEmptyPuzzleDraftOperation,
 	generatePuzzleOperation,
 	PuzzleValidationError,
 	publishPuzzleOperation,
@@ -53,6 +54,10 @@ async function seedCards({
 			imageId: uuid(index + 1)
 		}))
 	);
+}
+
+function createDraft(kind: 'daily' | 'weekly', date: string) {
+	return createEmptyPuzzleDraftOperation(database, kind, date, now);
 }
 
 beforeEach(async () => {
@@ -236,9 +241,62 @@ describe('generatePuzzleOperation', () => {
 	});
 });
 
+describe('createEmptyPuzzleDraftOperation', () => {
+	it('creates an editable empty draft for the selected schedule slot', async () => {
+		const result = await createEmptyPuzzleDraftOperation(
+			database,
+			'daily',
+			'2026-01-02',
+			now
+		);
+		const [puzzle] = await database
+			.select()
+			.from(puzzles)
+			.where(eq(puzzles.id, result.puzzleId));
+		const savedCards = await database
+			.select()
+			.from(puzzleCards)
+			.where(eq(puzzleCards.puzzleId, result.puzzleId));
+
+		expect(puzzle).toMatchObject({
+			status: 'draft',
+			kind: 'daily',
+			themeLabel: 'Untitled draft',
+			opensAt: new Date('2026-01-02T00:00:00.000Z'),
+			closesAt: new Date('2026-01-03T00:00:00.000Z')
+		});
+		expect(savedCards).toEqual([]);
+	});
+
+	it('does not create another draft for a slot that already has a puzzle', async () => {
+		await createEmptyPuzzleDraftOperation(database, 'daily', '2026-01-02', now);
+
+		await expect(
+			createEmptyPuzzleDraftOperation(database, 'daily', '2026-01-02', now)
+		).rejects.toThrow('A puzzle already exists for this date.');
+	});
+});
+
 describe('savePuzzleOperation', () => {
+	it('requires an existing draft before saving puzzle contents', async () => {
+		await expect(
+			savePuzzleOperation(
+				database,
+				{
+					kind: 'daily',
+					date: '2026-01-02',
+					area: 'history',
+					era: 'medieval',
+					cardIds: [uuid(100), uuid(101)]
+				},
+				{ now }
+			)
+		).rejects.toThrow();
+	});
+
 	it('saves selected order and derives era and difficulty from the selected cards', async () => {
 		await seedCards({ count: 3, startYear: 1497 });
+		const draft = await createDraft('weekly', '2026-01-04');
 		await database
 			.update(cards)
 			.set({ precision: 'year' })
@@ -246,6 +304,7 @@ describe('savePuzzleOperation', () => {
 		const result = await savePuzzleOperation(
 			database,
 			{
+				puzzleId: draft.puzzleId,
 				kind: 'weekly',
 				date: '2026-01-04',
 				area: 'history',
@@ -264,7 +323,7 @@ describe('savePuzzleOperation', () => {
 			.where(eq(puzzleCards.puzzleId, result.puzzleId))
 			.orderBy(puzzleCards.position);
 
-		expect(result.created).toBe(true);
+		expect(result.puzzleId).toBe(draft.puzzleId);
 		expect(puzzle).toMatchObject({
 			status: 'draft',
 			themeLabel: 'History · Medieval',
@@ -281,9 +340,11 @@ describe('savePuzzleOperation', () => {
 
 	it('updates a future puzzle while preserving its identity and locking its date', async () => {
 		await seedCards({ count: 3 });
+		const draft = await createDraft('daily', '2026-01-02');
 		const created = await savePuzzleOperation(
 			database,
 			{
+				puzzleId: draft.puzzleId,
 				kind: 'daily',
 				date: '2026-01-02',
 				area: 'history',
@@ -314,7 +375,7 @@ describe('savePuzzleOperation', () => {
 			.where(eq(puzzleCards.puzzleId, created.puzzleId))
 			.orderBy(puzzleCards.position);
 
-		expect(updated).toEqual({ puzzleId: created.puzzleId, created: false });
+		expect(updated).toEqual({ puzzleId: created.puzzleId });
 		expect(puzzle?.status).toBe('draft');
 		expect(puzzle?.themeLabel).toBe('History · Medieval');
 		expect(puzzle?.difficulty).toBe('medium');
@@ -349,10 +410,12 @@ describe('savePuzzleOperation', () => {
 
 	it('allows editing a current-window draft and publishing it', async () => {
 		await seedCards({ count: 3 });
+		const draft = await createDraft('daily', '2026-01-01');
 
 		const created = await savePuzzleOperation(
 			database,
 			{
+				puzzleId: draft.puzzleId,
 				kind: 'daily',
 				date: '2026-01-01',
 				area: 'history',
@@ -362,7 +425,6 @@ describe('savePuzzleOperation', () => {
 			{ now }
 		);
 
-		expect(created.created).toBe(true);
 		await savePuzzleOperation(
 			database,
 			{
@@ -410,6 +472,7 @@ describe('savePuzzleOperation', () => {
 
 	it('refuses to add retired cards', async () => {
 		await seedCards({ count: 2 });
+		const draft = await createDraft('daily', '2026-01-02');
 		await database
 			.update(cards)
 			.set({ retiredAt: new Date('2025-12-01T00:00:00.000Z') })
@@ -419,6 +482,7 @@ describe('savePuzzleOperation', () => {
 			savePuzzleOperation(
 				database,
 				{
+					puzzleId: draft.puzzleId,
 					kind: 'daily',
 					date: '2026-01-02',
 					area: 'history',
@@ -432,11 +496,13 @@ describe('savePuzzleOperation', () => {
 
 	it('refuses selected cards outside the chosen theme', async () => {
 		await seedCards({ count: 2 });
+		const draft = await createDraft('daily', '2026-01-02');
 
 		await expect(
 			savePuzzleOperation(
 				database,
 				{
+					puzzleId: draft.puzzleId,
 					kind: 'daily',
 					date: '2026-01-02',
 					area: 'history',
@@ -454,9 +520,11 @@ describe('savePuzzleOperation', () => {
 describe('publishPuzzleOperation', () => {
 	it('publishes a complete draft for the current window', async () => {
 		await seedCards({ count: 3 });
+		const emptyDraft = await createDraft('daily', '2026-01-01');
 		const draft = await savePuzzleOperation(
 			database,
 			{
+				puzzleId: emptyDraft.puzzleId,
 				kind: 'daily',
 				date: '2026-01-01',
 				area: 'history',
@@ -496,9 +564,11 @@ describe('publishPuzzleOperation', () => {
 
 	it('publishes scheduled puzzles that have not yet been published', async () => {
 		await seedCards({ count: 2 });
+		const emptyDraft = await createDraft('daily', '2026-01-02');
 		const scheduled = await savePuzzleOperation(
 			database,
 			{
+				puzzleId: emptyDraft.puzzleId,
 				kind: 'daily',
 				date: '2026-01-02',
 				area: 'history',

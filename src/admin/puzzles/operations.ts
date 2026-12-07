@@ -15,7 +15,11 @@ import type { AppDatabase } from '@/database/test-database';
 import { needsYearComparison } from '@/game/rules';
 import type { UUID } from '@/types';
 
-import { puzzleWindowForDate, utcDayStart } from './dates';
+import {
+	puzzleWindowForDate,
+	utcDayStart,
+	type AdminPuzzleKind
+} from './dates';
 
 const dailyCardCount = 6;
 const weeklyCardCount = 8;
@@ -115,15 +119,8 @@ function shuffle<T>(items: T[]): T[] {
 	return shuffled;
 }
 
-function areaLabel(area: PuzzleCard['area']): string {
-	return area
-		.split('-')
-		.map(word => word[0]!.toUpperCase() + word.slice(1))
-		.join(' ');
-}
-
-function eraLabel(era: string): string {
-	return era
+function titleCase(value: string): string {
+	return value
 		.split('-')
 		.map(word => word[0]!.toUpperCase() + word.slice(1))
 		.join(' ');
@@ -186,15 +183,9 @@ async function persistPuzzle(
 		difficulty: 'easy' | 'medium' | 'hard';
 		cards: PuzzleCard[];
 	},
-	now: Date
+	now: Date,
+	isExisting: boolean
 ): Promise<UUID> {
-	const [existingPuzzle] = await database
-		.select({ id: puzzles.id })
-		.from(puzzles)
-		.where(
-			and(eq(puzzles.kind, window.kind), eq(puzzles.opensAt, window.opensAt))
-		)
-		.limit(1);
 	const values = {
 		status: metadata.status,
 		closesAt: window.closesAt,
@@ -204,8 +195,8 @@ async function persistPuzzle(
 		difficulty: metadata.difficulty,
 		updatedAt: now
 	};
-	const savedId = existingPuzzle?.id ?? metadata.id;
-	if (existingPuzzle) {
+	const savedId = metadata.id;
+	if (isExisting) {
 		await database.update(puzzles).set(values).where(eq(puzzles.id, savedId));
 	} else {
 		await database.insert(puzzles).values({
@@ -247,19 +238,25 @@ function assertCreationWindow(
 	}
 }
 
-export async function generatePuzzleOperation(
-	database: AppDatabase,
-	kind: 'daily' | 'weekly',
-	date: string,
-	now = new Date()
-): Promise<{ puzzleId: UUID; themeLabel: string }> {
-	let window: ReturnType<typeof puzzleWindowForDate>;
+function validatedPuzzleWindow(
+	kind: AdminPuzzleKind,
+	date: string
+): ReturnType<typeof puzzleWindowForDate> {
 	try {
-		window = puzzleWindowForDate(kind, date);
+		return puzzleWindowForDate(kind, date);
 	} catch (error) {
 		if (error instanceof Error) throw new PuzzleValidationError(error.message);
 		throw error;
 	}
+}
+
+export async function generatePuzzleOperation(
+	database: AppDatabase,
+	kind: AdminPuzzleKind,
+	date: string,
+	now = new Date()
+): Promise<{ puzzleId: UUID; themeLabel: string }> {
+	const window = validatedPuzzleWindow(kind, date);
 	assertCreationWindow(window, now);
 
 	return await database.transaction(async transaction => {
@@ -294,7 +291,7 @@ export async function generatePuzzleOperation(
 		const anchorIndex = Math.floor(selected.length / 2);
 		const [anchor] = selected.splice(anchorIndex, 1);
 		const orderedCards = [anchor!, ...shuffle(selected)];
-		const themeLabel = `${areaLabel(area)} · ${eraLabel(era)}`;
+		const themeLabel = `${titleCase(area)} · ${titleCase(era)}`;
 		const themeId = `area:${area}:era:${era}`;
 		const puzzleId = randomUUID() as UUID;
 
@@ -335,9 +332,48 @@ export async function generatePuzzleOperation(
 				difficulty: difficultyFor(orderedCards, bank),
 				cards: orderedCards
 			},
-			now
+			now,
+			existingPuzzle !== undefined
 		);
 		return { puzzleId: savedId, themeLabel };
+	});
+}
+
+export async function createEmptyPuzzleDraftOperation(
+	database: AppDatabase,
+	kind: AdminPuzzleKind,
+	date: string,
+	now = new Date()
+): Promise<{ puzzleId: UUID }> {
+	const window = validatedPuzzleWindow(kind, date);
+	assertCreationWindow(window, now);
+
+	return await database.transaction(async transaction => {
+		const [existingPuzzle] = await transaction
+			.select({ id: puzzles.id })
+			.from(puzzles)
+			.where(and(eq(puzzles.kind, kind), eq(puzzles.opensAt, window.opensAt)))
+			.limit(1);
+		if (existingPuzzle) {
+			throw new PuzzleValidationError(
+				'A puzzle already exists for this date. Open it from the schedule to edit it.'
+			);
+		}
+
+		const puzzleId = randomUUID() as UUID;
+		await transaction.insert(puzzles).values({
+			id: puzzleId,
+			kind,
+			status: 'draft',
+			opensAt: window.opensAt,
+			closesAt: window.closesAt,
+			themeId: 'unconfigured',
+			themeLabel: 'Untitled draft',
+			era: 'mixed',
+			difficulty: 'medium',
+			updatedAt: now
+		});
+		return { puzzleId };
 	});
 }
 
@@ -358,71 +394,46 @@ export async function savePuzzleOperation(
 		now = new Date(),
 		status = 'draft'
 	}: { now?: Date; status?: 'draft' | 'published' } = {}
-): Promise<{ puzzleId: UUID; created: boolean }> {
+): Promise<{ puzzleId: UUID }> {
 	const data = parsePuzzleInput(input);
-	let window: ReturnType<typeof puzzleWindowForDate>;
-	try {
-		window = puzzleWindowForDate(data.kind, data.date);
-	} catch (error) {
-		if (error instanceof Error) throw new PuzzleValidationError(error.message);
-		throw error;
-	}
+	const window = validatedPuzzleWindow(data.kind, data.date);
 	assertCreationWindow(window, now);
 
 	return await database.transaction(async transaction => {
-		let puzzleId = data.puzzleId as UUID | undefined;
-		let existingCardIds = new Set<UUID>();
-		if (puzzleId) {
-			const [existingPuzzle] = await transaction
-				.select()
-				.from(puzzles)
-				.where(eq(puzzles.id, puzzleId))
-				.limit(1);
-			if (
-				!existingPuzzle ||
-				existingPuzzle.kind !== data.kind ||
-				existingPuzzle.opensAt.getTime() !== window.opensAt.getTime()
-			) {
-				throw new PuzzleValidationError(
-					'The selected puzzle no longer exists.'
-				);
-			}
-			if (isCurrentlyOpen(window, now) && existingPuzzle.status !== 'draft') {
-				throw new PuzzleValidationError(
-					'The currently open published puzzle cannot be changed.'
-				);
-			}
-			const savedCards = await transaction
-				.select({ cardId: puzzleCards.cardId })
-				.from(puzzleCards)
-				.where(eq(puzzleCards.puzzleId, puzzleId));
-			existingCardIds = new Set(savedCards.map(card => card.cardId));
-		} else {
-			const [existingPuzzle] = await transaction
-				.select({ id: puzzles.id })
-				.from(puzzles)
-				.where(
-					and(eq(puzzles.kind, data.kind), eq(puzzles.opensAt, window.opensAt))
-				)
-				.limit(1);
-			if (existingPuzzle) {
-				throw new PuzzleValidationError(
-					'A puzzle already exists for this date. Open it from the schedule to edit it.'
-				);
-			}
+		const puzzleId = data.puzzleId as UUID;
+		const [existingPuzzle] = await transaction
+			.select()
+			.from(puzzles)
+			.where(eq(puzzles.id, puzzleId))
+			.limit(1);
+		if (
+			!existingPuzzle ||
+			existingPuzzle.kind !== data.kind ||
+			existingPuzzle.opensAt.getTime() !== window.opensAt.getTime()
+		) {
+			throw new PuzzleValidationError('The selected puzzle no longer exists.');
+		}
+		if (isCurrentlyOpen(window, now) && existingPuzzle.status !== 'draft') {
+			throw new PuzzleValidationError(
+				'The currently open published puzzle cannot be changed.'
+			);
 		}
 
-		if (puzzleId) {
-			const [game] = await transaction
-				.select({ id: playerGames.id })
-				.from(playerGames)
-				.where(eq(playerGames.puzzleId, puzzleId))
-				.limit(1);
-			if (game) {
-				throw new PuzzleValidationError(
-					'This puzzle has player games and can no longer be changed.'
-				);
-			}
+		const savedCards = await transaction
+			.select({ cardId: puzzleCards.cardId })
+			.from(puzzleCards)
+			.where(eq(puzzleCards.puzzleId, puzzleId));
+		const existingCardIds = new Set(savedCards.map(card => card.cardId));
+
+		const [game] = await transaction
+			.select({ id: playerGames.id })
+			.from(playerGames)
+			.where(eq(playerGames.puzzleId, puzzleId))
+			.limit(1);
+		if (game) {
+			throw new PuzzleValidationError(
+				'This puzzle has player games and can no longer be changed.'
+			);
 		}
 
 		const cardIds = data.cardIds as UUID[];
@@ -479,9 +490,8 @@ export async function savePuzzleOperation(
 			);
 		}
 
-		const themeLabel = `${areaLabel(data.area)} · ${eraLabel(data.era)}`;
+		const themeLabel = `${titleCase(data.area)} · ${titleCase(data.era)}`;
 		const bank = await availableCards(transaction);
-		puzzleId ??= randomUUID() as UUID;
 		const savedId = await persistPuzzle(
 			transaction,
 			window,
@@ -494,9 +504,10 @@ export async function savePuzzleOperation(
 				difficulty: difficultyFor(orderedCards, bank),
 				cards: orderedCards
 			},
-			now
+			now,
+			true
 		);
-		return { puzzleId: savedId, created: !data.puzzleId };
+		return { puzzleId: savedId };
 	});
 }
 

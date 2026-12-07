@@ -2,13 +2,8 @@ import { io } from 'next/cache';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { z } from 'zod';
 
-import {
-	dateString,
-	puzzleKinds,
-	puzzleWindowForDate
-} from '@/admin/puzzles/dates';
+import { canEditPuzzle, dateString } from '@/admin/puzzles/dates';
 import {
 	getPuzzleEditorData,
 	type PuzzleEditorData
@@ -19,63 +14,21 @@ import { dateComparisonModeForCards } from '@/game/rules';
 
 import { PuzzleEditorForm } from './puzzle-editor-form';
 
-type PuzzleEditorPageProps =
-	| {
-			mode: 'new';
-			searchParams: PageProps<'/admin/puzzles/new'>['searchParams'];
-	  }
-	| {
-			mode: 'edit';
-			params: PageProps<'/admin/puzzles/[id]'>['params'];
-	  };
+type PuzzleEditorPageProps = {
+	params: PageProps<'/admin/puzzles/[id]'>['params'];
+};
 
 type Puzzle = NonNullable<PuzzleEditorData['puzzle']>;
 
-async function PuzzleEditorPageContent(props: PuzzleEditorPageProps) {
+async function PuzzleEditorPageContent({ params }: PuzzleEditorPageProps) {
 	await io();
 
-	if (props.mode === 'new') {
-		const params = await props.searchParams;
-		const parsed = z
-			.object({ kind: z.enum(puzzleKinds), date: z.string() })
-			.safeParse({
-				kind: Array.isArray(params['kind'])
-					? params['kind'][0]
-					: params['kind'],
-				date: Array.isArray(params['date']) ? params['date'][0] : params['date']
-			});
-		if (!parsed.success) notFound();
-
-		let window: ReturnType<typeof puzzleWindowForDate>;
-		try {
-			window = puzzleWindowForDate(parsed.data.kind, parsed.data.date);
-		} catch {
-			notFound();
-		}
-		if (window.closesAt <= new Date()) notFound();
-
-		const editor = await getPuzzleEditorData(database);
-		if (!editor) throw new Error('Could not load the card bank.');
-
-		return (
-			<PuzzleEditorView
-				kind={window.kind}
-				date={window.date}
-				editor={editor}
-				editable
-			/>
-		);
-	}
-
-	const { id } = await props.params;
+	const { id } = await params;
 	const editor = await getPuzzleEditorData(database, id);
 	if (!editor?.puzzle) notFound();
 
 	const now = new Date();
-	const editable =
-		editor.puzzle.status === 'draft'
-			? editor.puzzle.closesAt > now
-			: editor.puzzle.opensAt > now;
+	const editable = canEditPuzzle(editor.puzzle, now);
 	return (
 		<PuzzleEditorView
 			kind={editor.puzzle.kind}
@@ -97,26 +50,20 @@ function PuzzleEditorView({
 	kind: Puzzle['kind'];
 	date: string;
 	editor: PuzzleEditorData;
-	puzzle?: Puzzle;
+	puzzle: Puzzle;
 	editable: boolean;
 }) {
-	const heading = puzzle
-		? editable
-			? 'Edit puzzle'
-			: 'Puzzle details'
-		: 'Build a puzzle';
+	const heading = editable ? 'Edit puzzle' : 'Puzzle details';
 	const comparisonMode = dateComparisonModeForCards(editor.selectedCards);
-	const editorKey = puzzle
-		? JSON.stringify({
-				id: puzzle.id,
-				updatedAt: puzzle.updatedAt.getTime(),
-				themeId: puzzle.themeId,
-				themeLabel: puzzle.themeLabel,
-				era: puzzle.era,
-				difficulty: puzzle.difficulty,
-				selectedCards: editor.selectedCards
-			})
-		: 'new';
+	const editorKey = JSON.stringify({
+		id: puzzle.id,
+		updatedAt: puzzle.updatedAt.getTime(),
+		themeId: puzzle.themeId,
+		themeLabel: puzzle.themeLabel,
+		era: puzzle.era,
+		difficulty: puzzle.difficulty,
+		selectedCards: editor.selectedCards
+	});
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -124,7 +71,7 @@ function PuzzleEditorView({
 				<h1 className="font-display text-4xl">{heading}</h1>
 				<p className="text-ink-muted">
 					{kind === 'daily' ? 'Daily puzzle' : 'Weekly challenge'} · {date} UTC
-					{puzzle ? ` · ${puzzle.status}` : ''}
+					· {puzzle.status}
 				</p>
 				<Link
 					href="/admin/puzzles"
@@ -144,9 +91,8 @@ function PuzzleEditorView({
 					{editable ? (
 						<PuzzleEditorForm
 							key={editorKey}
-							{...(puzzle
-								? { puzzleId: puzzle.id, themeId: puzzle.themeId }
-								: {})}
+							puzzleId={puzzle.id}
+							themeId={puzzle.themeId}
 							kind={kind}
 							date={date}
 							selectedCards={editor.selectedCards}
@@ -155,9 +101,9 @@ function PuzzleEditorView({
 					) : (
 						<div className="flex flex-col gap-4">
 							<div>
-								<h2 className="font-display text-2xl">{puzzle?.themeLabel}</h2>
+								<h2 className="font-display text-2xl">{puzzle.themeLabel}</h2>
 								<p className="text-ink-muted">
-									{puzzle?.era} · {puzzle?.difficulty} ·{' '}
+									{puzzle.era} · {puzzle.difficulty} ·{' '}
 									{comparisonMode === 'year' ? 'year only' : 'full dates'}
 								</p>
 							</div>

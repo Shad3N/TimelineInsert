@@ -10,6 +10,7 @@ import type { UUID } from '@/types';
 
 import { puzzleKinds } from './dates';
 import {
+	createEmptyPuzzleDraftOperation,
 	generatePuzzleOperation,
 	PuzzleValidationError,
 	publishPuzzleOperation,
@@ -65,6 +66,38 @@ export async function generatePuzzleAction(
 	};
 }
 
+export async function createEmptyPuzzleDraftAction(
+	_previousState: PuzzleActionState,
+	formData: FormData
+): Promise<PuzzleActionState> {
+	await requireAdmin();
+	const parsed = z
+		.object({ kind: z.enum(puzzleKinds), date: z.string() })
+		.safeParse({
+			kind: formString(formData, 'kind'),
+			date: formString(formData, 'date')
+		});
+	if (!parsed.success) return { error: 'Choose a valid puzzle date and type.' };
+
+	let result: Awaited<ReturnType<typeof createEmptyPuzzleDraftOperation>>;
+	try {
+		result = await createEmptyPuzzleDraftOperation(
+			database,
+			parsed.data.kind,
+			parsed.data.date
+		);
+	} catch (error) {
+		if (error instanceof PuzzleValidationError) {
+			return { error: error.message };
+		}
+		throw error;
+	}
+
+	revalidatePath('/admin/puzzles');
+	revalidatePath(`/admin/puzzles/${result.puzzleId}`);
+	redirect(`/admin/puzzles/${result.puzzleId}`);
+}
+
 export async function savePuzzleAction(
 	_previousState: PuzzleActionState,
 	formData: FormData
@@ -78,7 +111,7 @@ export async function savePuzzleAction(
 	}
 	const puzzleId = formString(formData, 'puzzleId');
 	const input = {
-		...(puzzleId ? { puzzleId } : {}),
+		puzzleId,
 		kind: formString(formData, 'kind'),
 		date: formString(formData, 'date'),
 		area: formString(formData, 'area'),

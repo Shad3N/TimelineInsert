@@ -46,11 +46,11 @@ function categoryLabel(value: string) {
 }
 
 function initialScope(
-	themeId: string | undefined,
+	themeId: string,
 	selectedCards: { id: UUID; title: string }[],
 	candidates: PuzzleEditorCard[]
 ) {
-	const themeParts = /^area:([^:]+):era:([^:]+)$/.exec(themeId ?? '');
+	const themeParts = /^area:([^:]+):era:([^:]+)$/.exec(themeId);
 	const themeArea = areas.find(area => area === themeParts?.[1]);
 	const themeEra = eras.find(era => era === themeParts?.[2]);
 	if (themeArea && themeEra) return { area: themeArea, era: themeEra };
@@ -82,10 +82,10 @@ export function PuzzleEditorForm({
 	selectedCards,
 	candidates
 }: {
-	puzzleId?: UUID;
+	puzzleId: UUID;
 	kind: AdminPuzzleKind;
 	date: string;
-	themeId?: string;
+	themeId: string;
 	selectedCards: {
 		id: UUID;
 		title: string;
@@ -311,16 +311,13 @@ export function PuzzleEditorForm({
 							Generate from the card bank
 						</h2>
 						<p className="text-ink-muted text-sm">
-							{puzzleId
-								? 'Replace this puzzle with a generated set.'
-								: 'Create a generated set, then edit it if you want.'}
+							Replace this puzzle with a generated set.
 						</p>
 					</div>
 					<PuzzleGenerateForm
 						kind={kind}
 						date={date}
-						label={puzzleId ? 'Regenerate' : 'Generate'}
-						openGeneratedPuzzle={!puzzleId}
+						label="Regenerate"
 						showPageLoading
 					/>
 				</section>
@@ -328,7 +325,7 @@ export function PuzzleEditorForm({
 				<form action={action} className="flex flex-col gap-5">
 					<input type="hidden" name="kind" value={kind} />
 					<input type="hidden" name="date" value={date} />
-					{puzzleId && <input type="hidden" name="puzzleId" value={puzzleId} />}
+					<input type="hidden" name="puzzleId" value={puzzleId} />
 					{selectedIds.map(id => (
 						<input key={id} type="hidden" name="cardId" value={id} />
 					))}

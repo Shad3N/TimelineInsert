@@ -1,5 +1,6 @@
 export const puzzleKinds = ['daily', 'weekly'] as const;
 export type AdminPuzzleKind = (typeof puzzleKinds)[number];
+export type PuzzleStatus = 'draft' | 'scheduled' | 'published';
 export const maxPuzzleCardCount = 20;
 
 const dayMilliseconds = 24 * 60 * 60 * 1000;
@@ -10,6 +11,18 @@ export type PuzzleWindow = {
 	opensAt: Date;
 	closesAt: Date;
 };
+
+export function canEditPuzzle(
+	puzzle: Pick<PuzzleWindow, 'opensAt' | 'closesAt'> & {
+		status: PuzzleStatus | null;
+	},
+	now: Date
+): boolean {
+	if (puzzle.status === null) return puzzle.closesAt > now;
+	return puzzle.status === 'draft'
+		? puzzle.closesAt > now
+		: puzzle.opensAt > now;
+}
 
 export function utcDayStart(date: Date): Date {
 	return new Date(
