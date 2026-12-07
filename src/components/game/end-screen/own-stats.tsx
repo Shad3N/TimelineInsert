@@ -37,7 +37,10 @@ function AccountNudge() {
 		<InkCard>
 			<p className="text-ink-muted font-sans text-sm">Streak</p>
 			<p className="font-sans text-base leading-snug">
-				<Link href={signInHref('/profile')} className="text-accent underline">
+				<Link
+					href={`${signInHref('/profile')}&mode=register`}
+					className="text-accent underline"
+				>
 					Create an account
 				</Link>{' '}
 				to keep a streak and play the archive.
