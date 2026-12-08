@@ -1,9 +1,15 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { ProfileContent } from '@/app/profile/_components/profile-content';
 import { ProfileData } from '@/app/profile/_components/profile-data';
 import { getRegisteredUser } from '@/auth/session';
 import { SignInPrompt } from '@/components/auth/sign-in-prompt';
+
+export const metadata: Metadata = {
+	title: 'Profile',
+	description: 'Your statistics, achievements and game history.'
+};
 
 export default function ProfilePage() {
 	return (

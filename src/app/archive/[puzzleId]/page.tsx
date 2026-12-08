@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { io } from 'next/cache';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
@@ -8,6 +9,11 @@ import { SignInPrompt } from '@/components/auth/sign-in-prompt';
 import { LiveGame } from '@/components/game/live-game';
 import { loadArchiveGame } from '@/game/game-server';
 import type { UUID } from '@/types';
+
+export const metadata: Metadata = {
+	title: 'Archive puzzle',
+	description: 'Play an earlier TimelineInsert puzzle from the archive.'
+};
 
 type ArchiveGamePageProps = { params: Promise<{ puzzleId: string }> };
 

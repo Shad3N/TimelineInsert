@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
@@ -6,6 +7,11 @@ import { CredentialForm } from '@/app/sign-in/credential-form';
 import { safeReturnPath, signInHref } from '@/auth/return-path';
 import { getRegisteredUser } from '@/auth/session';
 import { PaperCard } from '@/components/surfaces/paper-card';
+
+export const metadata: Metadata = {
+	title: 'Sign in',
+	description: 'Sign in or create an account to save your results.'
+};
 
 export default function SignInPage({ searchParams }: PageProps<'/sign-in'>) {
 	return (

@@ -10,7 +10,12 @@ import { InkToaster } from '@/components/overlays/ink-toast';
 import './globals.css';
 
 export const metadata: Metadata = {
-	title: 'TimelineInsert'
+	metadataBase: new URL('https://timeline-insert.vercel.app'),
+	title: { default: 'TimelineInsert', template: '%s · TimelineInsert' },
+	description:
+		'Place historical events on a timeline. A new challenge every day, no account needed.',
+	openGraph: { siteName: 'TimelineInsert', type: 'website', locale: 'en_US' },
+	twitter: { card: 'summary_large_image' }
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
