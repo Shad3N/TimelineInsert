@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { io } from 'next/cache';
 import { Suspense } from 'react';
 
@@ -5,6 +6,11 @@ import { ArchiveCalendarLoading } from '@/app/archive/_components/archive-calend
 import { ArchiveData } from '@/app/archive/_components/archive-data';
 import { getRegisteredUser } from '@/auth/session';
 import { SignInPrompt } from '@/components/auth/sign-in-prompt';
+
+export const metadata: Metadata = {
+	title: 'Archive',
+	description: 'Play the daily and weekly puzzles you missed.'
+};
 
 export default function ArchivePage() {
 	return (
